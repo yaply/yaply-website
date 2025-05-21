@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 262 83% 58%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 262 83% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .curved-shape-top {
+    @apply absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none;
+    background: linear-gradient(135deg, rgba(var(--primary), 0.1) 0%, rgba(var(--primary), 0.05) 100%);
+    clip-path: ellipse(90% 55% at 50% 40%);
+    z-index: 0;
+  }
+
+  .curved-shape-bottom {
+    @apply absolute bottom-0 left-0 w-full h-full overflow-hidden pointer-events-none;
+    background: linear-gradient(135deg, rgba(var(--primary), 0.08) 0%, rgba(var(--primary), 0.03) 100%);
+    clip-path: ellipse(70% 50% at 50% 120%);
+    z-index: 0;
+  }
+
+  .curved-shape-cta-top {
+    @apply absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none;
+    background: linear-gradient(135deg, rgba(var(--primary), 0.1) 0%, rgba(var(--primary), 0.05) 100%);
+    clip-path: ellipse(150% 70% at 20% 30%);
+    z-index: 0;
+  }
+
+  .curved-shape-cta-bottom {
+    @apply absolute bottom-0 right-0 w-full h-full overflow-hidden pointer-events-none;
+    background: linear-gradient(135deg, rgba(var(--primary), 0.08) 0%, rgba(var(--primary), 0.03) 100%);
+    clip-path: ellipse(150% 70% at 80% 120%);
+    z-index: 0;
+  }
+
+  .dark .curved-shape-top {
+    background: linear-gradient(135deg, rgba(var(--primary), 0.2) 0%, rgba(var(--primary), 0.1) 100%);
+  }
+
+  .dark .curved-shape-bottom {
+    background: linear-gradient(135deg, rgba(var(--primary), 0.15) 0%, rgba(var(--primary), 0.05) 100%);
+  }
+
+  .dark .curved-shape-cta-top {
+    background: linear-gradient(135deg, rgba(var(--primary), 0.2) 0%, rgba(var(--primary), 0.1) 100%);
+  }
+
+  .dark .curved-shape-cta-bottom {
+    background: linear-gradient(135deg, rgba(var(--primary), 0.15) 0%, rgba(var(--primary), 0.05) 100%);
+  }
+
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-500 font-bold px-0.5 mx-[-0.125rem];
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 1s ease-out forwards;
+  }
+
+  .animate-reveal {
+    opacity: 0;
+    animation: reveal 0.8s ease-out 0.2s forwards;
+  }
+
+  .animate-reveal-delay {
+    opacity: 0;
+    animation: reveal 0.8s ease-out 0.4s forwards;
+  }
+
+  .animate-fade-up {
+    opacity: 0;
+    animation: fadeUp 0.8s ease-out 0.6s forwards;
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+    100% {
+      transform: translateY(0px);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
