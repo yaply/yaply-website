@@ -16,7 +16,8 @@ export default function Login() {
   }, []);
 
   const handleOAuthLogin = (provider: string) => {
-    window.location.href = `${BACKEND_URL}/api/auth/oauth/${provider}`;
+    const state = encodeURIComponent(JSON.stringify({ from: 'landing' }));
+    window.location.href = `${BACKEND_URL}/api/auth/oauth/${provider}?state=${state}`;
   };
 
   const handleLogin = async (e: React.FormEvent) => {

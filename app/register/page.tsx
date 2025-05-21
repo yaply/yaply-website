@@ -21,7 +21,8 @@ export default function RegisterPopup() {
   };
 
   const handleOAuthLogin = (provider: string) => {
-    window.location.href = `${BACKEND_URL}/api/auth/oauth/${provider}`;
+    const state = encodeURIComponent(JSON.stringify({ from: 'landing' }));
+    window.location.href = `${BACKEND_URL}/api/auth/oauth/${provider}?state=${state}`;
   };
 
   const handleRegister = async (e: React.FormEvent) => {
