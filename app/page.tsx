@@ -1,3 +1,5 @@
+"use client";
+
 import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -10,8 +12,37 @@ import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import { FeatureCard } from "@/components/feature-card"
+import { useEffect, useState } from "react"
 
 export default function Home() {
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+  const [userData, setUserData] = useState<{
+    userId: string;
+    userName?: string | null;
+    userDisplayName?: string | null;
+    userPfp?: string | null;
+  }>();
+
+  useEffect(() => {
+    const checkUserStatus = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
+          method: "POST",
+          credentials: "include",
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setIsLoggedIn(true);
+          setUserData(data);
+        }
+      } catch (error) {
+        // do nothing
+      }
+    };
+
+    checkUserStatus();
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="container z-40 py-6">
@@ -34,18 +65,74 @@ export default function Home() {
             </Link>
           </nav>
           <div className="flex items-center gap-4">
-            <Link
-              href="/login"
-              className="hidden md:inline-block text-sm font-medium hover:underline underline-offset-4"
-            >
-              Log in
-            </Link>
-            <ThemeToggle />
-            <Button className="hidden md:flex">
-              Sign up
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <MobileNav />
+          {isLoggedIn ? (
+            <>
+              {/* Logged-in user UI */}
+              <button
+              onClick={async () => {
+                try {
+                  await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+                    method: "POST",
+                    credentials: "include",
+                  });
+                  window.location.reload();
+                } catch (error) {
+                  console.error("Logout failed", error);
+                }
+              }}
+              className="text-sm font-medium px-4 py-2 text-white bg-transparent hover:bg-gray-700 transition-colors rounded-md"
+              >
+                Log out
+              </button>
+              <ThemeToggle />
+              <Link href="/user/edit" className="relative group">
+              <img
+                src={userData?.userPfp || "default-avatar.pfp"}
+                alt="User Profile"
+                className="h-8 w-8 rounded-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gray-800/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15.232 5.232l3.536 3.536M9 11l3.536-3.536a2 2 0 112.828 2.828L11 13.828V17H8v-3.172l1-1z"
+                />
+                </svg>
+              </div>
+              <span className="sr-only">Edit your profile</span>
+              </Link>
+              <Button className="hidden md:flex" asChild>
+              <Link href="/dashboard">
+                Dashboard
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+              </Button>
+              <MobileNav />
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden md:inline-block text-sm font-medium hover:underline underline-offset-4"
+              >
+                Log in
+              </Link>
+              <ThemeToggle />
+              <Button className="hidden md:flex">
+                Sign up
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+              <MobileNav />
+            </>
+          )}
           </div>
         </div>
       </header>
