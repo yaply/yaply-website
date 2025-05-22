@@ -67,7 +67,7 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
           <span className="sr-only">Toggle menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm p-0">
+      <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm p-0 mobile-nav-custom-sheet">
         <div className="flex flex-col h-full">
           <SheetHeader className="p-4 border-b border-border/50 flex flex-row items-center justify-between">
             <Link href="/" onClick={() => setOpen(false)} className="flex items-center">

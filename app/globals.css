@@ -190,3 +190,7 @@
     }
   }
 }
+
+.mobile-nav-custom-sheet > button.absolute[class*="right-4"][class*="top-4"][class*="opacity-70"] {
+  display: none !important;
+}

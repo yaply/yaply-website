@@ -12,7 +12,15 @@ import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import { FeatureCard } from "@/components/feature-card"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react" // Added useCallback
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -23,7 +31,21 @@ export default function Home() {
     userPfp?: string | null;
   }>();
 
+  const truncateString = (str: string | null | undefined, num: number): string => {
+  if (!str) return "";
+  if (str.length <= num) {
+    return str;
+  }
+  return str.slice(0, num) + "...";
+};
+
+  // State for header visibility
+  const [showHeader, setShowHeader] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  const [isMounted, setIsMounted] = useState(false); // To prevent SSR issues with window
+
   useEffect(() => {
+    setIsMounted(true); // Component is mounted, safe to use window
     const checkUserStatus = async () => {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
@@ -55,15 +77,46 @@ export default function Home() {
     }
   };
 
+  // Scroll handler for header visibility
+  const controlHeader = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const currentScrollY = window.scrollY;
+      const headerHeight = 56; // Approx height of your header (h-14 is 56px)
+
+      if (currentScrollY <= headerHeight) { // Always show if near top
+        setShowHeader(true);
+      } else if (currentScrollY > lastScrollY && currentScrollY > headerHeight) { // Scrolling down
+        setShowHeader(false);
+      } else { // Scrolling up
+        setShowHeader(true);
+      }
+      setLastScrollY(currentScrollY);
+    }
+  }, [lastScrollY]);
+
+  useEffect(() => {
+    if (isMounted && typeof window !== 'undefined') {
+      window.addEventListener('scroll', controlHeader);
+      return () => {
+        window.removeEventListener('scroll', controlHeader);
+      };
+    }
+  }, [isMounted, controlHeader]);
+
+
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* Updated header classes */}
+      <header 
+        className={`sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-transform duration-300 ease-in-out ${
+          showHeader ? 'translate-y-0' : '-translate-y-full'
+        }`}
+      >
         <div className="container relative flex h-14 items-center"> {/* Added relative for absolute positioning of children */}
 
           {/* Desktop Header Layout */}
           <div className="hidden md:flex w-full items-center">
             {/* Left: Logo (Absolutely positioned) */}
-            {/* Assuming container has md:px-6, so left-6 aligns with container padding edge */}
             <div className="absolute left-6 top-1/2 -translate-y-1/2">
               <Link href="/" aria-label="Yaply Home">
                 <Yaply className="h-7 w-auto" />
@@ -87,20 +140,47 @@ export default function Home() {
             </nav>
 
             {/* Right: Auth, Theme Toggle (Absolutely positioned) */}
-            {/* Assuming container has md:px-6, so right-6 aligns with container padding edge */}
-            <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3">
-              {isLoggedIn ? (
+<div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3">
+              {isLoggedIn && userData ? ( // Ensure userData is available
                 <>
-                  <Button variant="ghost" size="sm" onClick={handleLogout}>
-                    Log out
-                  </Button>
-                  <Link href="/user/edit" aria-label="Edit profile" className="flex items-center">
-                    <img
-                      src={userData?.userPfp || "default-avatar.pfp"}
-                      alt="User Profile"
-                      className="h-8 w-8 rounded-full object-cover"
-                    />
-                  </Link>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
+                        <img
+                          src={userData.userPfp || "/default-avatar.png"} // Use a default avatar in /public
+                          alt={userData.userDisplayName || userData.userName || "User Profile"}
+                          className="h-8 w-8 rounded-full object-cover"
+                        />
+                        <span className="sr-only">Open user menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-46" align="end" forceMount >
+                      <DropdownMenuLabel className="font-normal">
+                        <div className="flex flex-col space-y-1">
+                          <p className="text-sm font-medium leading-none truncate"> {/* Added truncate class */}
+                            {truncateString(userData.userDisplayName || userData.userName, 20)}
+                          </p>
+                          {userData.userName && userData.userDisplayName && userData.userName !== userData.userDisplayName && ( // Show username if different and exists
+                             <p className="text-xs leading-none text-muted-foreground truncate"> {/* Added truncate class */}
+                              @{truncateString(userData.userName, 20)}
+                            </p>
+                          )}
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link href="/user/edit">Edit Profile</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/user/settings">Settings</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleLogout} className="text-red-600 hover:!text-red-600 hover:!bg-red-500/10 focus:!text-red-600 focus:!bg-red-500/10 dark:text-red-500 dark:hover:!text-red-500 dark:focus:!text-red-500">
+                        Log out
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  
                   <Button size="sm" asChild>
                     <Link href="/dashboard">Dashboard</Link>
                   </Button>
@@ -115,7 +195,7 @@ export default function Home() {
                   </Button>
                 </>
               )}
-              <ThemeToggle /> {/* Ensure ThemeToggle button matches h-8/h-9 height of Button size="sm" */}
+              <ThemeToggle />
             </div>
           </div>
 
@@ -766,9 +846,27 @@ export default function Home() {
 
           {/* Bottom Bar: Copyright and Legal Links */}
           <div className="mt-8 pt-6 border-t border-border/50 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-muted-foreground">
-              © {new Date().getFullYear()} Yaply. All rights reserved.
-            </p>
+            <div className="flex items-center gap-4"> {/* Group copyright and social links */}
+              <p className="text-xs text-muted-foreground">
+                © {new Date().getFullYear()} Yaply. All rights reserved.
+              </p>
+              <div className="flex items-center gap-3">
+                <Link href="https://github.com/your-github-repo" target="_blank" rel="noopener noreferrer" aria-label="Yaply on GitHub" className="text-muted-foreground hover:text-primary transition-colors">
+                  {/* GitHub SVG */}
+                  <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className="h-4 w-4">
+                    <title>GitHub</title>
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                  </svg>
+                </Link>
+                <Link href="https://discord.gg/your-discord-invite" target="_blank" rel="noopener noreferrer" aria-label="Yaply Discord Community" className="text-muted-foreground hover:text-primary transition-colors">
+                  {/* Discord SVG */}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-discord" viewBox="0 0 16 16">
+                <title>Discord</title>
+                  <path d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/>
+                </svg>
+                </Link>
+              </div>
+            </div>
             <div className="flex flex-wrap justify-center sm:justify-end gap-x-4 gap-y-1 text-xs">
               <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
                 Terms of Service
