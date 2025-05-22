@@ -86,16 +86,14 @@ export default function ProfilePage() {
         }
 
         const profileData: UserProfileData = {
-          // Core fields from /api/user/me (using camelCase from backendData)
-          userId: backendData.userId,                         // CHANGED to camelCase
-          username: backendData.userName,                     // CHANGED to camelCase
-          displayName: backendData.userDisplayName || backendData.userName, // CHANGED to camelCase
-          profilePictureUrl: backendData.userPfp || null,     // CHANGED to camelCase
+          userId: backendData.userId,
+          username: backendData.userName,
+          displayName: backendData.userDisplayName || backendData.userName,
+          profilePictureUrl: backendData.userPfp || null,
 
-          // Dummy/default values for fields NOT provided by /api/user/me
           bannerUrl: "https://via.placeholder.com/1500x400?text=Profile+Banner", 
-          bio: backendData.bio || "This user hasn't set a bio yet.", // Assuming 'bio' might come as camelCase if it were present
-          frequentedCommunities: backendData.frequentedCommunities || ["General", "Announcements"],
+          bio: backendData.bio || "This user hasn't set a bio yet.",
+          frequentedCommunities: backendData.frequentedCommunities || ["AniKuro", "FreakyWeebs"],
           isModerator: backendData.isModerator || false,
           isBanned: backendData.isBanned || false,
           banInfo: backendData.banInfo || null,
@@ -216,7 +214,7 @@ export default function ProfilePage() {
                     onClick={() => {}}
                     className="p-2 text-muted-foreground hover:text-foreground focus:outline-none rounded-md hover:bg-muted"
                     aria-label="Profile settings"
-                    title="Profile settings"
+                    title="Settings"
                   >
                     <Settings className="h-4 w-4" />
                   </button>

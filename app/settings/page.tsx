@@ -112,8 +112,9 @@ const AccountSettings = () => {
                 type="email"
                 id="email"
                 name="email"
-                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 defaultValue="user@example.com" // Replace with actual user data
+                disabled
               />
             </div>
           </div>
@@ -163,7 +164,7 @@ const AccountSettings = () => {
               <div className="pt-2">
                 <button
                   type="button"
-                  className="w-full sm:w-auto px-4 py-2 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   Save New Password
                 </button>
@@ -216,7 +217,7 @@ const AccountSettings = () => {
       </div>
 
       {/* Delete Account Section */}
-      <div className="border border-destructive/50 rounded-lg p-6 shadow-lg bg-card">
+      <div className="border border-destructive/50 rounded-lg p-6 shadow-lgi bg-card">
         <div className="space-y-6">
           <div>
             <h3 className="text-lg font-medium text-destructive">Delete Account</h3>
