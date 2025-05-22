@@ -9,7 +9,6 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "Yaply - Bring Your Community Closer",
   description: "The easiest way to bring your community closer.",
-    generator: 'v0.dev'
 }
 
 export default function RootLayout({
