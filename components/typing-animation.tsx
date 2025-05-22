@@ -44,13 +44,13 @@ export function TypingAnimation({ texts, className }: TypingAnimationProps) {
   }, [displayText, currentTextIndex, isDeleting, texts])
 
   return (
-    <div className={`inline-flex items-center ${className}`}>
-      <span>{displayText}</span>
+    <span className={`inline-flex items-center min-h-14 ${className}`}>
+      <span>{displayText || '\u200B'}</span>
       <motion.span
         animate={{ opacity: [1, 0] }}
         transition={{ repeat: Number.POSITIVE_INFINITY, duration: 0.8 }}
         className="ml-1 inline-block w-2 h-5 bg-primary"
       />
-    </div>
+    </span>
   )
 }

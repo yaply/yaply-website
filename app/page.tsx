@@ -43,96 +43,95 @@ export default function Home() {
     checkUserStatus();
   }, []);
 
+  const handleLogout = async () => {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      window.location.reload();
+    } catch (error) {
+      console.error("Logout failed", error);
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="container z-40 py-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Yaply className="h-8 w-auto" />
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container relative flex h-14 items-center"> {/* Added relative for absolute positioning of children */}
+
+          {/* Desktop Header Layout */}
+          <div className="hidden md:flex w-full items-center">
+            {/* Left: Logo (Absolutely positioned) */}
+            {/* Assuming container has md:px-6, so left-6 aligns with container padding edge */}
+            <div className="absolute left-6 top-1/2 -translate-y-1/2">
+              <Link href="/" aria-label="Yaply Home">
+                <Yaply className="h-7 w-auto" />
+              </Link>
+            </div>
+
+            {/* Center: Navigation Links (Centered within the full width) */}
+            <nav className="flex w-full items-center justify-center gap-6 text-sm font-medium">
+              <Link href="#features" className="text-muted-foreground transition-colors hover:text-foreground">
+                Features
+              </Link>
+              <Link href="/how-it-works" className="text-muted-foreground transition-colors hover:text-foreground">
+                How It Works
+              </Link>
+              <Link href="/setup-guide" className="text-muted-foreground transition-colors hover:text-foreground">
+                Setup Guide
+              </Link>
+              <Link href="/pricing" className="text-muted-foreground transition-colors hover:text-foreground">
+                Pricing
+              </Link>
+            </nav>
+
+            {/* Right: Auth, Theme Toggle (Absolutely positioned) */}
+            {/* Assuming container has md:px-6, so right-6 aligns with container padding edge */}
+            <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3">
+              {isLoggedIn ? (
+                <>
+                  <Button variant="ghost" size="sm" onClick={handleLogout}>
+                    Log out
+                  </Button>
+                  <Link href="/user/edit" aria-label="Edit profile" className="flex items-center">
+                    <img
+                      src={userData?.userPfp || "default-avatar.pfp"}
+                      alt="User Profile"
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  </Link>
+                  <Button size="sm" asChild>
+                    <Link href="/dashboard">Dashboard</Link>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link href="/login">Log in</Link>
+                  </Button>
+                  <Button size="sm" asChild>
+                    <Link href="/register">Sign up</Link>
+                  </Button>
+                </>
+              )}
+              <ThemeToggle /> {/* Ensure ThemeToggle button matches h-8/h-9 height of Button size="sm" */}
+            </div>
           </div>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">
-              Features
-            </Link>
-            <Link href="/how-it-works" className="text-sm font-medium hover:text-primary transition-colors">
-              How It Works
-            </Link>
-            <Link href="/setup-guide" className="text-sm font-medium hover:text-primary transition-colors">
-              Setup Guide
-            </Link>
-            <Link href="/pricing" className="text-sm font-medium hover:text-primary transition-colors">
-              Pricing
-            </Link>
-          </nav>
-          <div className="flex items-center gap-4">
-          {isLoggedIn ? (
-            <>
-              {/* Logged-in user UI */}
-              <button
-              onClick={async () => {
-                try {
-                  await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
-                    method: "POST",
-                    credentials: "include",
-                  });
-                  window.location.reload();
-                } catch (error) {
-                  console.error("Logout failed", error);
-                }
-              }}
-              className="text-sm font-medium px-4 py-2 text-white bg-transparent hover:bg-gray-700 transition-colors rounded-md"
-              >
-                Log out
-              </button>
+
+          {/* Mobile Header Layout */}
+          <div className="md:hidden flex w-full items-center justify-between">
+            {/* Left: Logo */}
+            <div className="flex items-center">
+              <Link href="/" aria-label="Yaply Home">
+                <Yaply className="h-7 w-auto" />
+              </Link>
+            </div>
+            {/* Right: Theme Toggle & MobileNav trigger */}
+            <div className="flex items-center gap-2">
               <ThemeToggle />
-              <Link href="/user/edit" className="relative group">
-              <img
-                src={userData?.userPfp || "default-avatar.pfp"}
-                alt="User Profile"
-                className="h-8 w-8 rounded-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gray-800/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15.232 5.232l3.536 3.536M9 11l3.536-3.536a2 2 0 112.828 2.828L11 13.828V17H8v-3.172l1-1z"
-                />
-                </svg>
-              </div>
-              <span className="sr-only">Edit your profile</span>
-              </Link>
-              <Button className="hidden md:flex" asChild>
-              <Link href="/dashboard">
-                Dashboard
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-              </Button>
-              <MobileNav />
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="hidden md:inline-block text-sm font-medium hover:underline underline-offset-4"
-              >
-                Log in
-              </Link>
-              <ThemeToggle />
-              <Button className="hidden md:flex">
-                Sign up
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-              <MobileNav />
-            </>
-          )}
+              <MobileNav isLoggedIn={isLoggedIn} userData={userData} handleLogout={handleLogout} />
+            </div>
           </div>
         </div>
       </header>
@@ -149,7 +148,7 @@ export default function Home() {
                 <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter max-w-3xl mx-auto animate-reveal">
                   The <AnimatedGradientText text="easiest" /> way to bring your community closer.
                 </h1>
-                <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto animate-reveal-delay">
+                <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto animate-reveal-delay min-h-20 md:min-h-[5.25rem]">
                   A powerful, lightning-fast commenting system that{" "}
                   <TypingAnimation
                     texts={[
@@ -738,102 +737,47 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="border-t py-12 bg-muted/30">
-        <div className="container px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Yaply className="h-6 w-auto" />
-              </div>
-              <p className="text-sm text-muted-foreground">The easiest way to add comments to your website.</p>
+      <footer className="border-t border-border/50 bg-muted/20">
+        <div className="container px-4 md:px-6 py-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6 md:gap-10">
+            {/* Logo */}
+            <div className="flex-shrink-0">
+              <Link href="/" aria-label="Yaply Home">
+                <Yaply className="h-7 w-auto" />
+              </Link>
             </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Product</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="#features" className="hover:text-foreground transition-colors">
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="hover:text-foreground transition-colors">
-                    Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Integrations
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Changelog
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Resources</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/setup-guide" className="hover:text-foreground transition-colors">
-                    Setup Guide
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    API Reference
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Support
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Status
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Company</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Blog
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Careers
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Contact
-                  </Link>
-                </li>
-              </ul>
-            </div>
+
+            {/* Navigation Links */}
+            <nav className="flex flex-wrap justify-center md:justify-end gap-x-5 sm:gap-x-6 gap-y-2 text-sm">
+              <Link href="#features" className="text-muted-foreground hover:text-primary transition-colors">
+                Features
+              </Link>
+              <Link href="/pricing" className="text-muted-foreground hover:text-primary transition-colors">
+                Pricing
+              </Link>
+              <Link href="/setup-guide" className="text-muted-foreground hover:text-primary transition-colors">
+                Setup Guide
+              </Link>
+              <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                API Reference
+              </Link>
+            </nav>
           </div>
-          <div className="mt-12 pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Yaply. All rights reserved.</p>
-            <div className="flex gap-4">
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Terms
+
+          {/* Bottom Bar: Copyright and Legal Links */}
+          <div className="mt-8 pt-6 border-t border-border/50 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p className="text-xs text-muted-foreground">
+              © {new Date().getFullYear()} Yaply. All rights reserved.
+            </p>
+            <div className="flex flex-wrap justify-center sm:justify-end gap-x-4 gap-y-1 text-xs">
+              <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                Terms of Service
               </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Privacy
+              <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                Privacy Policy
               </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Cookies
+              <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
+                Cookie Policy
               </Link>
             </div>
           </div>

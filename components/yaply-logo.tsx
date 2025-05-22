@@ -18,9 +18,11 @@ export function Yaply({ className, ...props }: YaplyProps) {
     setMounted(true)
   }, [])
 
+  const adjustedViewBox = "360.41 0 1218.28 400" // Or rounded: "360 0 1219 400"
+
   if (!mounted) {
     return (
-      <svg viewBox="0 0 1920 400" xmlns="http://www.w3.org/2000/svg" className={className} {...props}>
+      <svg viewBox={adjustedViewBox} xmlns="http://www.w3.org/2000/svg" className={className} {...props}>
         <path
           d="M453.61,1779.6l-93.2-228.07h61.4l62.5,158.99,60.31-158.99h61.4l-140.35,342.11h-59.21l47.15-114.04Z"
           transform="translate(0, -1450)"
@@ -44,10 +46,11 @@ export function Yaply({ className, ...props }: YaplyProps) {
 
   if (resolvedTheme === "dark") {
     return (
-      <svg viewBox="0 0 1920 400" xmlns="http://www.w3.org/2000/svg" className={className} {...props}>
+      <svg viewBox={adjustedViewBox} xmlns="http://www.w3.org/2000/svg" className={className} {...props}>
         <path
           className="fill-white"
           d="M453.61,1779.6l-93.2-228.07h61.4l62.5,158.99,60.31-158.99h61.4l-140.35,342.11h-59.21l47.15-114.04Z"
+// ...existing code...
           transform="translate(0, -1450)"
         />
         <path
@@ -71,7 +74,7 @@ export function Yaply({ className, ...props }: YaplyProps) {
   }
 
   return (
-    <svg viewBox="0 0 1920 400" xmlns="http://www.w3.org/2000/svg" className={className} {...props}>
+    <svg viewBox={adjustedViewBox} xmlns="http://www.w3.org/2000/svg" className={className} {...props}>
       <path
         d="M453.61,1779.6l-93.2-228.07h61.4l62.5,158.99,60.31-158.99h61.4l-140.35,342.11h-59.21l47.15-114.04Z"
         transform="translate(0, -1450)"
