@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Copy, Check } from "lucide-react";
 
 // Helper function to truncate strings
 const truncateString = (str: string | null | undefined, num: number): string => {
@@ -41,6 +42,7 @@ export function Header() {
   const [isMouseNearTop, setIsMouseNearTop] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const prevScrollYRef = useRef(0);
+  const [copiedUsername, setCopiedUsername] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -129,6 +131,24 @@ export function Header() {
     }
   }, [isMounted, handleScroll, handleMouseMove]);
 
+  const handleCopyUsername = async () => {
+    if (userData?.userName) {
+      try {
+        await navigator.clipboard.writeText(userData.userName);
+        console.log('Username copied to clipboard:', userData.userName); // Log success
+        setCopiedUsername(true);
+        setTimeout(() => setCopiedUsername(false), 2000);
+      } catch (err) {
+        console.error("Failed to copy username to clipboard: ", err); // Log error
+        // You could set an error state here to show a message to the user
+      }
+    } else {
+      console.warn("Attempted to copy username, but userData.userName is not available or is empty."); // Log if no username
+    }
+  };
+
+  
+
   return (
     <header
       className={`sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-transform duration-300 ease-in-out ${
@@ -160,8 +180,8 @@ export function Header() {
           <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3">
             {isLoggedIn && userData ? (
               <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+                <DropdownMenu onOpenChange={(open) => !open && setCopiedUsername(false)}> {/* Reset copied state when menu closes */}
+                                    <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
                       <img
                         src={userData.userPfp || "/default-avatar.png"}
@@ -171,23 +191,40 @@ export function Header() {
                       <span className="sr-only">Open user menu</span>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-46" align="end" forceMount>
-                    <DropdownMenuLabel className="font-normal text-right">
-                      <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none truncate">
-                          {truncateString(userData.userDisplayName || userData.userName, 20)}
-                        </p>
-                        {userData.userName && userData.userDisplayName && userData.userName !== userData.userDisplayName && (
-                           <p className="text-xs leading-none text-muted-foreground truncate">
-                            @{truncateString(userData.userName, 20)}
-                          </p>
-                        )}
-                      </div>
-                    </DropdownMenuLabel>
+                  <DropdownMenuContent className="w-30" align="end" forceMount> {/* Adjusted width slightly */}
+                    {/* User Info and Profile Link Area */}
+                    {userData && (
+                      <DropdownMenuItem asChild className="focus:bg-accent cursor-pointer p-0">
+                        <Link href={`/user/${userData.userName}`} className="w-full px-2 py-1.5">
+                          <div className="flex flex-col space-y-0.5 text-right w-full">
+                            <p className="text-sm font-medium leading-none truncate">
+                              {truncateString(userData.userDisplayName || userData.userName, 20)}
+                            </p>
+                            {userData.userName && (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-5 w-5 text-muted-foreground hover:text-foreground" // Always visible
+                                  onClick={(e) => {
+                                    e.preventDefault(); // Prevent Link navigation
+                                    e.stopPropagation(); // Prevent menu from closing
+                                    handleCopyUsername();
+                                  }}
+                                  aria-label="Copy username"
+                                >
+                                  {copiedUsername ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+                                </Button>
+                                <p className="text-xs leading-none text-muted-foreground truncate">
+                                  @{truncateString(userData.userName, 10)}
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild className="text-right justify-end">
-                      <Link href="/dashboard">Dashboard</Link>
-                    </DropdownMenuItem>
                     <DropdownMenuItem asChild className="text-right justify-end">
                       <Link href="/user/edit">Edit Profile</Link>
                     </DropdownMenuItem>
