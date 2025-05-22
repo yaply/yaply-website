@@ -8,15 +8,15 @@ export default function OAuthRegisterPopup() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
-    const openerTheme = window.opener?.document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    const savedTheme = localStorage.getItem('theme') || openerTheme;
+    // Consistent theme application
+    const savedTheme = localStorage.getItem('theme') || 
+                       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.className = savedTheme; 
-
     window.document.title = "Yaply | Complete Registration";
   }, []);
 
-  const redirectWindow = () => {
-    window.location.href = "/dashboard"
+  const redirectToDashboard = () => { // Renamed for clarity
+    window.location.href = "/dashboard";
   };
 
   const handleRegistration = async (e: React.FormEvent) => {
@@ -52,6 +52,8 @@ export default function OAuthRegisterPopup() {
 
     if (!token) {
       if (errorElement) errorElement.innerText = "Invalid registration link. Please try logging in again.";
+      // Consider redirecting to login or home here
+      // window.location.href = "/login"; 
       return;
     }
 
@@ -65,9 +67,7 @@ export default function OAuthRegisterPopup() {
     })
       .then(async (response) => {
         if (response.ok) {
-          // Optionally send a message back to the opener window before closing
-          // window.opener.postMessage('registration_success', window.location.origin);
-          redirectWindow();
+          redirectToDashboard();
         } else {
           const error = await response.json();
           if (errorElement) {
@@ -78,39 +78,40 @@ export default function OAuthRegisterPopup() {
       })
       .catch(() => {
         if (errorElement) {
-          errorElement.innerText = "An network error occurred. Please try again later.";
+          errorElement.innerText = "A network error occurred. Please try again later.";
         }
       });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background text-text-primary p-4">
-      <div className="relative bg-foreground p-6 pt-10 rounded-lg shadow-xl w-full max-w-sm border border-border">
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-4">
+      <div className="relative bg-card p-6 pt-10 rounded-lg shadow-xl w-full max-w-sm border border-border">
+        {/* The close button now redirects to dashboard, consider if this is the desired UX if they close before completing */}
         <button
-          onClick={redirectWindow}
-          className="absolute top-3 right-3 p-1 rounded-full text-text-secondary hover:text-text-primary hover:bg-foreground-hover transition-all duration-150 ease-in-out hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary"
-          aria-label="Close registration window"
+          onClick={redirectToDashboard} 
+          className="absolute top-3 right-3 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-150 ease-in-out hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring"
+          aria-label="Close and go to dashboard"
         >
           <RiCloseLine size={20} />
         </button>
 
-        <h2 className="text-xl font-semibold mb-2 text-center text-text-primary">Complete Registration</h2>
-        <p className="text-sm text-text-secondary text-center mb-6">Choose a secure password for your new Yaply account.</p>
+        <h2 className="text-xl font-semibold mb-2 text-center text-foreground">Complete Registration</h2>
+        <p className="text-sm text-muted-foreground text-center mb-6">Choose a secure password for your new Yaply account.</p>
 
         <form className="space-y-5" onSubmit={handleRegistration}>
           <div className="relative">
-            <label htmlFor="password" className="block text-sm font-medium text-text-secondary mb-1">Password</label>
+            <label htmlFor="password" className="block text-sm font-medium text-muted-foreground mb-1">Password</label>
             <input
               id="password"
               type={showPassword ? "text" : "password"}
               placeholder="••••••••"
-              className="w-full border border-border rounded-md px-3 py-2 pr-10 bg-background text-text-primary placeholder-placeholder focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-150"
+              className="w-full border border-input rounded-md px-3 py-2 pr-10 bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors duration-150"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-text-secondary hover:text-text-primary hover:bg-foreground-hover focus:outline-none focus:ring-1 focus:ring-primary rounded-r-md transition-colors duration-150"
+              className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-r-md transition-colors duration-150"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <RiEyeOffLine size={20} /> : <RiEyeLine size={20} />}
@@ -118,29 +119,29 @@ export default function OAuthRegisterPopup() {
           </div>
 
           <div className="relative">
-            <label htmlFor="confirm-password" className="block text-sm font-medium text-text-secondary mb-1">Confirm Password</label>
+            <label htmlFor="confirm-password" className="block text-sm font-medium text-muted-foreground mb-1">Confirm Password</label>
             <input
               id="confirm-password"
               type={showConfirmPassword ? "text" : "password"}
               placeholder="••••••••"
-              className="w-full border border-border rounded-md px-3 py-2 pr-10 bg-background text-text-primary placeholder-placeholder focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-150"
+              className="w-full border border-input rounded-md px-3 py-2 pr-10 bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring transition-colors duration-150"
               required
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-text-secondary hover:text-text-primary hover:bg-foreground-hover focus:outline-none focus:ring-1 focus:ring-primary rounded-r-md transition-colors duration-150"
+              className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-r-md transition-colors duration-150"
               aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
             >
               {showConfirmPassword ? <RiEyeOffLine size={20} /> : <RiEyeLine size={20} />}
             </button>
           </div>
 
-          <p className="text-red-500 dark:text-red-400 text-sm min-h-[1.25rem]" id="error"></p>
+          <p className="text-destructive text-sm min-h-[1.25rem]" id="error"></p>
 
           <button
             type="submit"
-            className="w-full bg-primary bg-gradient-to-br from-primary to-blue-600 dark:to-blue-500 text-white py-2 px-4 rounded-md font-medium transition-all duration-150 ease-in-out hover:opacity-90 hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:ring-offset-background"
+            className="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md font-medium transition-all duration-150 ease-in-out hover:opacity-90 hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring focus:ring-offset-background"
           >
             Finish Registration
           </button>
