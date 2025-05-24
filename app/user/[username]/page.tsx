@@ -104,28 +104,19 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
         });
 
         if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            setError("You are not authorized to view this profile or not logged in.");
-            return;
-          }
-          if (response.status === 404) {
-            setError("Profile API endpoint (/api/user/me) not found.");
-            return;
-          }
-          const errorData = await response.json().catch(() => ({ message: `Failed to fetch profile: ${response.statusText} (Status: ${response.status})` }));
-          throw new Error(errorData.message || `Failed to fetch profile: ${response.statusText} (Status: ${response.status})`);
-        }
-        
-        const currentUserbackendData = await response.json();
+          setLoggedInUserProfile(null);
+        } else {         
+          const currentUserbackendData = await response.json();
 
-        const profileData: LoggedInUserProfile = {
-          userId: currentUserbackendData.userId,
-          userName: currentUserbackendData.userName,
-          displayName: currentUserbackendData.userDisplayName || currentUserbackendData.userName,
-          userPfp: currentUserbackendData.userPfp || null,
-        };
-        
-        setLoggedInUserProfile(profileData);
+          const profileData: LoggedInUserProfile = {
+            userId: currentUserbackendData.userId,
+            userName: currentUserbackendData.userName,
+            displayName: currentUserbackendData.userDisplayName || currentUserbackendData.userName,
+            userPfp: currentUserbackendData.userPfp || null,
+          };
+          
+          setLoggedInUserProfile(profileData);
+        }
 
         // now call backendurl/api/user/info POST request send body username to fetch user info
         if (username) {
