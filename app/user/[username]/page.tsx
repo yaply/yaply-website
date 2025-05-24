@@ -393,9 +393,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
                 ) : userProfile?.latestComments?.length ? (
                   <div className="flex flex-col gap-4">
                     {userProfile.latestComments.map((comment) => (
-                      <div
-                        key={comment.id}
-                      >
+                      <>
                         <h1 
                           onClick={() => window.open(comment.commentSection.id.split("$$$<<<>>>...")[1] + '#yaply-comment-id=' + comment.id, '_blank')} 
                           title={`Go to ${comment.commentSection.title}`} 
@@ -404,7 +402,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
                           Comment on {comment.commentSection.title}
                         </h1>
                         <CommentCard key={comment.id} comment={comment} userData={userProfile.userInfo} openImageModal={openImageModal} />
-                      </ div>
+                      </>
                     ))}
                   </div>
                 ) : (

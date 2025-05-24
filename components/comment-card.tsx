@@ -40,6 +40,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [isSpoilerRevealed, setIsSpoilerRevealed] = useState(false);
     const [isTouchDevice, setIsTouchDevice] = useState(false); // State for touch detection
+    const [timestamp, setTimestamp] = useState<string>("Just now");
 
     useEffect(() => {
         // Basic check, consider more robust methods if needed
@@ -80,8 +81,8 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
         // Update the commented_time with the formatted timestamp
         const formattedTime = formatTimestamp(comment.commented_time);
         console.log("Before format:", comment.commented_time);
-        comment.timestamp = formattedTime;
-        console.log("After format:", comment.timestamp);
+        setTimestamp(formattedTime)
+        console.log("After format:", formattedTime);
     }, [comment]);
 
     return (
@@ -128,7 +129,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                   <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-text-secondary mt-0.5">
                     {/* Timestamp */}
                     <span>
-                      {comment.timestamp}
+                      {timestamp}
                     </span>
                     {/* Edited Status */}
                     {comment.is_edited ? (
