@@ -36,23 +36,20 @@ interface UserDataType {
 }
 
 const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentType, userData: UserDataType, openImageModal: (imageUrl: string) => void; }) => {
-    // Required states and handlers here:
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [isSpoilerRevealed, setIsSpoilerRevealed] = useState(false);
-    const [isTouchDevice, setIsTouchDevice] = useState(false); // State for touch detection
+    const [isTouchDevice, setIsTouchDevice] = useState(false);
     const [timestamp, setTimestamp] = useState<string>("Just now");
 
     useEffect(() => {
-        // Basic check, consider more robust methods if needed
         const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
         setIsTouchDevice(touch);
       }, []);
   
     useEffect(() => {
-        // Helper function to format ISO timestamp based on time difference
         function formatTimestamp(isoTimestamp: string) {
             const now: Date = new Date();
-            const commentDate: Date = new Date(isoTimestamp); // Parse ISO timestamp
+            const commentDate: Date = new Date(isoTimestamp);
             const diffInSeconds: number = Math.floor((now.getTime() - commentDate.getTime()) / 1000);
 
             if (diffInSeconds < 60) {
@@ -77,13 +74,9 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                 return `${years} year${years > 1 ? 's' : ''} ago`;
             }
         }
-
-        // Update the commented_time with the formatted timestamp
         const formattedTime = formatTimestamp(comment.commented_time);
-        console.log("Before format:", comment.commented_time);
-        setTimestamp(formattedTime)
-        console.log("After format:", formattedTime);
-    }, [comment]);
+        setTimestamp(formattedTime);
+    }, [comment.commented_time]); // Ensure comment.commented_time is in dependency array
 
     return (
         <>
@@ -97,16 +90,16 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
             className={`group border-b border-border pb-4 last:border-0`}
         >
         <div className="flex gap-2 sm:gap-3">
+          {/* This div seems to be the intended structure for avatar on left, content on right */}
+          {/* The avatar is actually rendered inside the next block, let's keep that structure as it works with existing indents */}
           <div className="flex-1 min-w-0">
             <div className="relative mb-1"> {/* Use relative for positioning the button */}
-              <div className="flex items-start gap-2 sm:gap-3"> {/* Flex for Avatar + Text Block */}
+              <div className="flex items-center gap-2 sm:gap-3"> {/* Flex for Avatar + Text Block */}
                 {/* Avatar */}
                 <div
                     className="relative flex-shrink-0"
-                    // Add cursor pointer for mobile tap indication
                     style={{ cursor: isTouchDevice ? 'pointer' : 'default' }}
                 >
-                {/* 1. Avatar */}
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-foreground-hover flex items-center justify-center">
                     {userData.user_pfp ? (
                         <img
@@ -121,17 +114,13 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
             </div>
                 {/* Username and Timestamp/Edited Block */}
                 <div className="flex-1 min-w-0">
-                  {/* Username */}
                   <span className="font-semibold text-text-primary text-sm sm:text-base flex items-center flex-wrap">
-                      <span>{userData.user_display_name || "Anonymous"}</span> {/* Wrapped name in span */}
+                      <span>{userData.user_display_name || "Anonymous"}</span>
                     </span>
-                  {/* Timestamp & Edited Status Row */}
-                  <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm text-text-secondary mt-0.5">
-                    {/* Timestamp */}
+                  <div className="flex items-center flex-wrap gap-x-2 text-xs sm:text-sm text-text-secondary mt-0.5"> {/* Use flex-wrap and gap-x for better spacing */}
                     <span>
                       {timestamp}
                     </span>
-                    {/* Edited Status */}
                     {comment.is_edited ? (
                       <div className="flex items-center">
                         <span className="text-text-secondary/70">•</span>
@@ -141,11 +130,12 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                       </div>
                     ) : null}
                     {comment.replying_to && (
-                        <div className="items-center gap-1 min-[550px]:flex hidden"> {/* Flex on screens >=550px, hidden otherwise */}
-                        <span className="text-text-secondary/80 text-xs sm:text-sm">
+                        <div className="items-center gap-1 min-[550px]:flex hidden"> {/* This block is conditionally displayed */}
+                        <span className="text-text-secondary/70">•</span> {/* Add dot separator */}
+                        <span className="text-text-secondary/80 mr-0.5"> {/* Adjusted spacing */}
                             replying to
                         </span>
-                        <a href={`/user/${comment.replying_to.user_name}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline cursor-pointer text-sm sm:text-base">
+                        <a href={`/user/${comment.replying_to.user_name}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline cursor-pointer"> {/* Font size will inherit from parent (text-xs sm:text-sm) */}
                             @{comment.replying_to.user_display_name || 'Anonymous'}
                         </a>
                         </div>
@@ -155,14 +145,14 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
               </div>
               {/* Collapse Button (Positioned absolutely relative to the outer header block) */}
               <button
-                className="absolute top-0 right-0 text-text-secondary/70 hover:text-text-secondary rounded p-0.5 hover:bg-foreground-hover" // Position like in Reply.tsx
+                className="absolute top-0 right-0 text-text-secondary/70 hover:text-text-secondary rounded p-0.5 hover:bg-foreground-hover"
                 onClick={() => setIsCollapsed(!isCollapsed)}
                 title={isCollapsed ? "Expand" : "Collapse"}
               >
                 {isCollapsed ? (
                   <svg
-                    className="w-4 h-4" // Use same size as Reply.tsx
-                    viewBox="0 0 20 20" // Use same viewBox as Reply.tsx
+                    className="w-4 h-4"
+                    viewBox="0 0 20 20"
                     fill="currentColor"
                   >
                     <path
@@ -173,8 +163,8 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                   </svg>
                 ) : (
                   <svg
-                    className="w-4 h-4" // Use same size as Reply.tsx
-                    viewBox="0 0 20 20" // Use same viewBox as Reply.tsx
+                    className="w-4 h-4"
+                    viewBox="0 0 20 20"
                     fill="currentColor"
                   >
                     <path
@@ -195,7 +185,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
               }}
               className="overflow-hidden w-full max-w-full"
             >
-                  <div className="pl-10 sm:pl-13"> {/* You can adjust padding here, e.g., pt-1 pb-2 */}
+                  <div className="pl-12 ml-1 sm:pl-13 pt-2"> {/* Added pt-2 for spacing from header */}
                   {comment.content ? (
                       <MarkdownRenderer content={comment.content} />
                     ) : comment.is_deleted && comment.is_deleted === true ? (
@@ -203,11 +193,8 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                         This comment has been deleted.
                       </div>
                     ) : null}
-                  {/* Render the image if it exists */}
                   {comment.attachment && (
-                  // Container for image and spoiler overlay
                   <div className="mt-4 pb-2 relative max-w-full max-h-64 inline-block overflow-hidden rounded-lg">
-                    {/* Spoiler Overlay */}
                     {comment.attachment_is_spoiler && !isSpoilerRevealed && (
                       <motion.div
                         initial={{ opacity: 1 }}
@@ -215,13 +202,13 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                         transition={{ duration: 0.3 }}
                         className="absolute inset-0 rounded-lg shadow-md bg-black/70 backdrop-blur-md flex items-center justify-center cursor-pointer z-10"
                         onClick={(e) => {
-                          e.stopPropagation(); // Prevent image modal click
+                          e.stopPropagation();
                           setIsSpoilerRevealed(true);
                         }}
-                        style={{ pointerEvents: isSpoilerRevealed ? 'none' : 'auto' }} // Disable pointer events when revealed
+                        style={{ pointerEvents: isSpoilerRevealed ? 'none' : 'auto' }}
                       >
                         <div className="text-center p-4 flex flex-col items-center">
-                          <RiEyeCloseLine className="text-white w-8 h-8 mb-2" /> {/* Icon */}
+                          <RiEyeCloseLine className="text-white w-8 h-8 mb-2" />
                           <span className="text-white font-semibold text-lg sm:text-xl block">
                             Spoiler
                           </span>
@@ -231,20 +218,17 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                         </div>
                       </motion.div>
                     )}
-                    {/* Image */}
                     <img
                       src={comment.attachment}
                       alt="Attachment"
                       className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
                         comment.attachment_is_spoiler && !isSpoilerRevealed ? 'blur-sm scale-105' : 'blur-0 scale-100'
                       } ${
-                        // Add cursor pointer if not spoiler OR if spoiler is revealed
                         !comment.attachment_is_spoiler || isSpoilerRevealed ? 'cursor-pointer' : ''
                       }`}
                       style={{
                         objectFit: "contain",
                       }}
-                      // Allow opening if not spoiler OR if spoiler is revealed
                       onClick={() => {
                         if (comment.attachment && (!comment.attachment_is_spoiler || isSpoilerRevealed)) {
                           openImageModal(comment.attachment);
@@ -254,38 +238,37 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                   </div>
                   )}
                   </div>
-              <div className="pl-10">
-              <div className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm">
-              <div className="flex items-center gap-0"> {/* Use gap-0 */}
+              <div className="pl-11"> {/* This div correctly indents the actions row */}
+              <div className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm mt-2"> {/* Added mt-2 for spacing from content/image */}
+              <div className="flex items-center gap-0">
                   <button
-                    className={`p-1r rounded`}
+                    className={`p-1 rounded text-text-secondary/60 opacity-50 cursor-not-allowed`} // Adjusted padding slightly for consistency if needed, original p-1r might be a typo
                     aria-label="Upvote"
+                    disabled // Add disabled attribute
                   >
                     <svg
                       className="w-5 h-5"
                       viewBox="0 0 24 24"
-                      fill="currentColor" // <<< Use fill="currentColor"
+                      fill="currentColor"
                     >
-                      {/* Use the filled arrow path from Reply.tsx */}
                       <path d="M12 4l8 8h-6v8h-4v-8H4l8-8z" />
                     </svg>
                   </button>
                   <span
-                    // Use the exact classes from Reply.tsx for the score
                     className={`font-medium text-sm w-5 text-center`}
                   >
-                    {comment.relevance} {/* Still use comment.relevance */}
+                    {comment.relevance}
                   </span>
                   <button
-                    className={`p-1 rounded`}
+                    className={`p-1 rounded text-text-secondary/60 opacity-50 cursor-not-allowed`}
                     aria-label="Downvote"
+                    disabled // Add disabled attribute
                   >
                     <svg
                       className="w-5 h-5"
                       viewBox="0 0 24 24"
-                      fill="currentColor" // <<< Use fill="currentColor"
+                      fill="currentColor"
                     >
-                       {/* Use the filled arrow path from Reply.tsx */}
                       <path d="M12 20l-8-8h6V4h4v8h6l-8 8z" />
                     </svg>
                   </button>

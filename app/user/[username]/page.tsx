@@ -1,10 +1,11 @@
 "use client"; 
 
-import { use, useEffect, useState } from 'react';
+import React, { use, useEffect, useState } from 'react';
 import { Header } from '@/components/Header';
-import { Copy, Check, Pencil, Settings } from "lucide-react";
+import { Copy, Check, Pencil, Settings, ExternalLink } from "lucide-react";
 import { ImageModal } from '@/components/image-modal';
 import CommentCard from '@/components/comment-card';
+
 
 interface UserProfileData {
   userInfo: {
@@ -356,44 +357,56 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
               )}
             </div> {/* This closes the left sidebar div (md:w-1/4) */}
 
-            <div className="w-full md:w-3/4">
+<div className="w-full md:w-3/4">
               <div className="bg-card p-5 rounded-lg shadow-lg border border-border">
                 <h2 className="text-xl font-semibold text-foreground mb-6">Recent Comments</h2>
 
                 {loading ? (
-                  <div className="flex flex-col gap-4">
+                  <div className="space-y-6"> {/* Changed gap to space-y for better control with nested items */}
                     {dummyComments.map((_, index) => (
                       <div
                         key={index}
-                        className="bg-muted/50 border border-border/50 rounded-md p-4 animate-pulse"
+                        className="bg-muted/50 border border-border/50 rounded-lg p-4 animate-pulse" // rounded-lg for consistency
                         aria-label={`Dummy comment placeholder ${index + 1}`}
                       >
-                        <div className="flex items-center mb-2">
-                          <div className="w-8 h-8 bg-muted rounded-full mr-2"></div>
-                          <div className="w-1/4 h-4 bg-muted rounded"></div>
+                        {/* Placeholder for link to post */}
+                        <div className="w-2/5 h-4 bg-muted rounded mb-3"></div>
+                        {/* Placeholder for CommentCard content */}
+                        <div className="flex items-start mb-2">
+                          <div className="w-10 h-10 bg-muted rounded-full mr-3 flex-shrink-0"></div>
+                          <div className="flex-grow">
+                            <div className="w-1/3 h-4 bg-muted rounded mb-1.5"></div>
+                            <div className="w-full h-3 bg-muted rounded mb-1"></div>
+                            <div className="w-full h-3 bg-muted rounded mb-1"></div>
+                            <div className="w-3/4 h-3 bg-muted rounded"></div>
+                          </div>
                         </div>
-                        <div className="w-full h-3 bg-muted rounded mb-1.5"></div>
-                        <div className="w-full h-3 bg-muted rounded mb-1.5"></div>
-                        <div className="w-3/4 h-3 bg-muted rounded"></div>
                         <div className="mt-2 flex justify-end">
-                          <div className="w-1/5 h-3 bg-muted rounded"></div>
+                          <div className="w-1/4 h-3 bg-muted rounded"></div>
                         </div>
                       </div>
                     ))}
                   </div>
-                ) : userProfile?.latestComments?.length ? (
-                  <div className="flex flex-col gap-4">
+) : userProfile?.latestComments?.length ? (
+                  <div className="space-y-8">
                     {userProfile.latestComments.map((comment) => (
-                      <>
-                        <h1 
-                          onClick={() => window.open(comment.commentSection.id.split("$$$<<<>>>...")[1] + '#yaply-comment-id=' + comment.id, '_blank')} 
-                          title={`Go to ${comment.commentSection.title}`} 
-                          className="cursor-pointer hover:underline text-blue-500"
+                      <div key={comment.id} className="bg-backgroundalt p-4 rounded-lg border border-border shadow-md hover:shadow-md transition-shadow duration-150">
+                        <a 
+                          href={comment.commentSection.id.split("$$$<<<>>>...")[1] + '#yaply-comment-id=' + comment.id}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Go to comment on "${comment.commentSection.title}"`}
+                          className="block p-3 mb-3 bg-blue-500/10 hover:bg-blue-500/20 rounded-md text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors group"
                         >
-                          Comment on {comment.commentSection.title}
-                        </h1>
-                        <CommentCard key={comment.id} comment={comment} userData={userProfile.userInfo} openImageModal={openImageModal} />
-                      </>
+                          <span className="flex items-center justify-between">
+                            <span className="truncate">
+                              Commented on: <span className="font-semibold group-hover:underline">{comment.commentSection.title}</span>
+                            </span>
+                            <ExternalLink className="h-4 w-4 ml-2 shrink-0" />
+                          </span>
+                        </a>
+                        <CommentCard comment={comment} userData={userProfile.userInfo} openImageModal={openImageModal} />
+                      </div>
                     ))}
                   </div>
                 ) : (
