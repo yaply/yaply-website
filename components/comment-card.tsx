@@ -140,6 +140,16 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                         </span>
                       </div>
                     ) : null}
+                    {comment.replying_to && (
+                        <div className="items-center gap-1 min-[550px]:flex hidden"> {/* Flex on screens >=550px, hidden otherwise */}
+                        <span className="text-text-secondary/80 text-xs sm:text-sm">
+                            replying to
+                        </span>
+                        <a href={`/user/${comment.replying_to.user_name}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline cursor-pointer text-sm sm:text-base">
+                            @{comment.replying_to.user_display_name || 'Anonymous'}
+                        </a>
+                        </div>
+                    )}
                   </div>
                 </div>
               </div>
