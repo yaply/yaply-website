@@ -113,6 +113,12 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         setSaveError('');
         setErrors({});
 
+        // update access token to refresh data
+        const update_access_token = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+        });
+
         // HERE DISPLAY THAT EDIT IS SUCCESSFUL
       }
     } catch (err) {
