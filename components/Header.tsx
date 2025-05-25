@@ -28,14 +28,22 @@ const truncateString = (str: string | null | undefined, num: number): string => 
 const HEADER_HEIGHT = 56; // Approx height of your header (h-14 is 56px)
 const MOUSE_TOP_THRESHOLD = 60; // Pixels from top to trigger header show on mouse hover
 
-export function Header() {
+interface LoggedInUserProfile {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+}
+
+interface HeaderProps {
+  setUserDataOutside?: (value: LoggedInUserProfile | null) => void;
+}
+
+export function Header({ setUserDataOutside }: HeaderProps) {
+  console.log('setUserDataOutside:', setUserDataOutside);
+
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  const [userData, setUserData] = useState<{
-    userId: string;
-    userName?: string | null;
-    userDisplayName?: string | null;
-    userPfp?: string | null;
-  }>();
+  const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
 
   const [showHeader, setShowHeader] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -45,6 +53,12 @@ export function Header() {
   const [copiedUsername, setCopiedUsername] = useState(false);
 
   useEffect(() => {
+    if (setUserDataOutside) {
+      setUserDataOutside(userData);
+    }
+  }, [userData, setUserDataOutside]);
+
+  useEffect(() => {
     setIsMounted(true);
     const checkUserStatus = async () => {
       try {
@@ -52,10 +66,41 @@ export function Header() {
           method: "POST",
           credentials: "include",
         });
+
+        if (!response.ok) {
+          // if response is not ok, high chance access token has expired, its time to refresh it
+          const refresh_token = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+          });
+
+          if (refresh_token.ok) {
+            // access token has been refreshed
+            const data = await refresh_token.json();
+            setIsLoggedIn(true);
+            setUserData(data);
+            if (setUserDataOutside) {
+              setUserDataOutside(data);
+            }
+          } else { // not logged in 
+            setIsLoggedIn(false);
+            setUserData(null);
+            if (setUserDataOutside) {
+              setUserDataOutside(null);
+            }
+          }
+        }
+
         if (response.ok) {
           const data = await response.json();
           setIsLoggedIn(true);
           setUserData(data);
+          console.log("Hmmm");
+          console.log(setUserDataOutside);
+          if (setUserDataOutside) {
+            console.log("Got here?");
+            setUserDataOutside(data);
+          }
         }
       } catch (error) {
         // console.error("Failed to fetch user status", error);

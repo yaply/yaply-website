@@ -43,7 +43,7 @@ interface UserProfileData {
 interface LoggedInUserProfile {
   userId: string;
   userName: string | null; 
-  displayName: string | null; 
+  userDisplayName: string | null; 
   userPfp: string | null;
 }
 
@@ -56,6 +56,10 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const [copiedUsername, setCopiedUsername] = useState(false);
 
   const [modalImage, setModalImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    console.log("LoggedInUserProfile changed:", loggedInUserProfile);
+  }, [loggedInUserProfile]);
 
   const openImageModal = (imageUrl: string) => {
     setModalImage(imageUrl);
@@ -70,12 +74,12 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
   const truncateString = (str: string | null | undefined, num: number): string => {
-  if (!str) return "";
-  if (str.length <= num) {
-    return str;
-  }
-  return str.slice(0, num) + "...";
-};
+    if (!str) return "";
+    if (str.length <= num) {
+      return str;
+    }
+    return str.slice(0, num) + "...";
+  };
 
   const handleCopyUsername = async () => {
     if (loggedInUserProfile?.userName) {
@@ -96,29 +100,6 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(`${BACKEND_URL}/api/user/me`, {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (!response.ok) {
-          setLoggedInUserProfile(null);
-        } else {         
-          const currentUserbackendData = await response.json();
-
-          const profileData: LoggedInUserProfile = {
-            userId: currentUserbackendData.userId,
-            userName: currentUserbackendData.userName,
-            displayName: currentUserbackendData.userDisplayName || currentUserbackendData.userName,
-            userPfp: currentUserbackendData.userPfp || null,
-          };
-          
-          setLoggedInUserProfile(profileData);
-        }
-
         // now call backendurl/api/user/info POST request send body username to fetch user info
         if (username) {
           const userInfoResponse = await fetch(`${BACKEND_URL}/api/user/info`, {
@@ -232,7 +213,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
   return (
     <>
-      <Header />
+      <Header setUserDataOutside={setLoggedInUserProfile} />
       <div className="flex flex-col min-h-screen">
         <div
           className="h-[25vh] md:h-[30vh] bg-cover bg-center bg-muted"

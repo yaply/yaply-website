@@ -21,10 +21,10 @@ interface MobileNavProps {
   isLoggedIn: boolean;
   userData?: {
     userId: string;
-    userName?: string | null;
-    userDisplayName?: string | null;
-    userPfp?: string | null;
-  };
+    userName: string | null; 
+    userDisplayName: string | null; 
+    userPfp: string | null;
+  } | null;
   handleLogout: () => Promise<void>;
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Header } from '@/components/Header';
-import { useState, ReactNode } from 'react';
+import { useState, ReactNode, useRef, useEffect } from 'react';
 import { User, Shield, LockKeyhole, LucideIcon } from 'lucide-react';
 
 interface SettingsNavItem {
@@ -10,29 +10,150 @@ interface SettingsNavItem {
   content: ReactNode;
 }
 
-const ProfileSettings = () => {
+const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
+  const [name, setName] = useState(userData?.userDisplayName || '');
+  const [bio, setBio] = useState('');
+  const [avatar, setAvatar] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState(userData?.userPfp || 'https://avatar.vercel.sh/leerob');
+  const bio__before = useRef<string | undefined>("");
+
+  useEffect(() => {
+    const fetchUserBio = async () => {
+      const request = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/bio`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: userData?.userName }),
+        credentials: "include",
+      });
+  
+      if (request.ok) {
+        const data = await request.json();
+        setBio(data.userInfo.user_bio);
+        bio__before.current = data.userInfo.user_bio;
+      }
+    };
+  
+    fetchUserBio();
+  }, [userData]);
+
+  const [formChanged, setFormChanged] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; bio?: string; avatar?: string }>({});
+  const [saveError, setSaveError] = useState('');
+  const [disableSave, setDisableSave] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setName(userData?.userDisplayName || '');
+    setAvatarPreview(userData?.userPfp || 'https://avatar.vercel.sh/leerob');
+  }, [userData]);
+
+  useEffect(() => {
+    console.log("New bio: ", bio);
+  }, [bio])
+
+  const handleInputChange = (field: 'name' | 'bio', value: string) => {
+    setFormChanged(true);
+    if (field === 'name') setName(value);
+    if (field === 'bio') setBio(value);
+    setErrors((prev) => ({ ...prev, [field]: '' }));
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file
+    if (!file.type.startsWith('image/')) {
+      setErrors((prev) => ({ ...prev, avatar: 'Selected file is not an image.' }));
+      setDisableSave(true);
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, avatar: 'Image size must be under 5MB.' }));
+      setDisableSave(true);
+      return;
+    }
+
+    setAvatar(file);
+    setAvatarPreview(URL.createObjectURL(file));
+    setFormChanged(true);
+    setDisableSave(false);
+    setErrors((prev) => ({ ...prev, avatar: '' }));
+  };
+
+  const handleSubmit = async () => {
+    const formData = new FormData();
+    if (userData) formData.append('userId', userData.userId);
+
+    if (name !== (userData?.userDisplayName || '')) formData.append('displayName', name);
+    if (bio) formData.append('bio', bio);
+    if (avatar) formData.append('attachment', avatar);
+
+    // if no changes
+    if (name === userData?.userDisplayName && bio === bio__before.current && avatar === null) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/edit`, {
+        method: 'POST',
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setErrors(data.errors || {});
+        setSaveError(data.message || 'Failed to save changes.');
+      } else {
+        setFormChanged(false);
+        setSaveError('');
+        setErrors({});
+
+        // HERE DISPLAY THAT EDIT IS SUCCESSFUL
+      }
+    } catch (err) {
+      setSaveError('Something went wrong. Please try again later.');
+    }
+  };
+
   return (
-    <div className="border rounded-lg p-6 shadow-lg bg-card"> {/* Added card styling wrapper */}
+    <div className="border rounded-lg p-6 shadow-lg bg-card">
       <div className="space-y-6">
         <div>
           <h3 className="text-lg font-medium">Profile</h3>
           <p className="text-sm text-muted-foreground">
             Control your profile information, both what it says and what other people see. User profiles are shown across all Disqus sites. To understand what's acceptable to display on profiles, please read our{' '}
+            <a className="underline" href="#" target="_blank" rel="noopener noreferrer">guidelines</a>.
           </p>
         </div>
+
         <div className="space-y-4">
           {/* Avatar Section */}
           <div className="flex items-center gap-4">
             <span className="relative flex h-16 w-16 shrink-0 overflow-hidden rounded-full">
-              {/* Placeholder for Avatar Image - Replace with actual image or component */}
-              <img className="aspect-square h-full w-full" alt="User avatar" src="https://avatar.vercel.sh/leerob" />
+              <img className="aspect-square h-full w-full" alt="User avatar" src={avatarPreview} />
             </span>
-            <button
-              type="button"
-              className="px-3 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md"
-            >
-              Change Avatar
-            </button>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="px-3 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md"
+              >
+                Change Avatar
+              </button>
+              <input
+                type="file"
+                accept="image/*"
+                ref={avatarInputRef}
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              {errors.avatar && <p className="text-sm text-red-500">{errors.avatar}</p>}
+            </div>
           </div>
 
           {/* Name Field */}
@@ -45,8 +166,10 @@ const ProfileSettings = () => {
               id="name"
               name="name"
               className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-              defaultValue="Your Name" // Replace with actual user data
+              value={name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
             />
+            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
           </div>
 
           {/* Bio Field */}
@@ -59,14 +182,32 @@ const ProfileSettings = () => {
               name="bio"
               rows={3}
               className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-              defaultValue="Tell us a little bit about yourself." // Replace with actual user data
+              value={bio}
+              onChange={(e) => handleInputChange('bio', e.target.value)}
             />
+            {errors.bio && <p className="text-sm text-red-500">{errors.bio}</p>}
           </div>
         </div>
+
+        {/* Save Button */}
+        {formChanged && (
+          <p className="text-sm text-muted-foreground">
+            Changes won&apos;t be saved until you press &quot;Save Changes&quot;.
+          </p>
+        )}
+
+        {saveError && <p className="text-sm text-red-500">{saveError}</p>}
+
         <div>
           <button
-            type="submit" // This would typically be part of a <form> element
-            className="px-4 py-2 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            type="button"
+            onClick={handleSubmit}
+            disabled={disableSave}
+            className={`px-4 py-2 font-medium rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+              disableSave
+                ? 'bg-muted text-muted-foreground cursor-not-allowed'
+                : 'bg-primary text-primary-foreground hover:bg-primary/90'
+            }`}
           >
             Save Changes
           </button>
@@ -117,6 +258,15 @@ const AccountSettings = () => {
                 disabled
               />
             </div>
+
+            <div className="pt-2">
+                <button
+                  type="button"
+                  className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  Save Changes
+                </button>
+              </div>
           </div>
         </div>
       </div>
@@ -258,18 +408,28 @@ const BlockingSettings = () => {
   );
 };
 
-const settingsNavItems: SettingsNavItem[] = [
-  { name: 'Profile', icon: User, content: <ProfileSettings /> },
-  { name: 'Account', icon: LockKeyhole, content: <AccountSettings /> },
-  { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
-];
-
 export default function SettingsPage() {
+  const [userData, setUserData] = useState<{
+    userId: string;
+    userName?: string | null;
+    userDisplayName?: string | null;
+    userPfp?: string | null;
+  }>();
+
+  const settingsNavItems: SettingsNavItem[] = [
+    { name: 'Profile', icon: User, content: <ProfileSettings userData={userData} /> },
+    { name: 'Account', icon: LockKeyhole, content: <AccountSettings /> },
+    { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
+  ];
+
   const [activeSetting, setActiveSetting] = useState<string>(settingsNavItems[0].name);
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Header setUserDataOutside={(value) => {
+        // Cast or convert value if necessary
+        setUserData(value ?? undefined);
+      }} />
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">

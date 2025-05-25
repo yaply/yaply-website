@@ -36,52 +36,12 @@ const HEADER_HEIGHT = 56; // Approx height of your header (h-14 is 56px)
 const MOUSE_TOP_THRESHOLD = 60; // Pixels from top to trigger header show on mouse hover
 
 export default function Home() {
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  const [userData, setUserData] = useState<{
-    userId: string;
-    userName?: string | null;
-    userDisplayName?: string | null;
-    userPfp?: string | null;
-  }>();
 
   const [showHeader, setShowHeader] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [isMouseNearTop, setIsMouseNearTop] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const prevScrollYRef = useRef(0);
-
-  useEffect(() => {
-    setIsMounted(true);
-    const checkUserStatus = async () => {
-      try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
-          method: "POST",
-          credentials: "include",
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setIsLoggedIn(true);
-          setUserData(data);
-        }
-      } catch (error) {
-        // do nothing
-      }
-    };
-    checkUserStatus();
-  }, []);
-
-  const handleLogout = async () => {
-    try {
-      await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
-      window.location.reload();
-    } catch (error) {
-      console.error("Logout failed", error);
-    }
-  };
-
 
   return (
     <div className="flex flex-col min-h-screen">
