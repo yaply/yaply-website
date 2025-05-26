@@ -96,3 +96,31 @@ body {
 .mobile-nav-custom-sheet > button.absolute[class*="right-4"][class*="top-4"][class*="opacity-70"] {
   display: none !important;
 }
+
+.markdown-content .spoiler {
+  background-color: var(--color-text-primary); /* Or a specific spoiler background like var(--color-border) */
+  color: var(--color-text-primary); /* Text color same as background to hide it */
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem; /* Consistent with your other rounded elements */
+  cursor: pointer;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+  outline: none; /* Remove default focus outline if you handle focus differently */
+}
+
+.markdown-content .spoiler:hover,
+.markdown-content .spoiler:focus {
+  color: var(--color-popover-foreground); /* Revealed text color */
+  background-color: var(--color-popover); /* Revealed background color, or transparent */
+}
+
+/* Dark theme adjustments if needed, assuming .dark is on a parent */
+.dark .markdown-content .spoiler {
+  background-color: var(--color-text-primary); /* Dark theme: text color is light, so this hides it */
+  color: var(--color-text-primary);
+}
+
+.dark .markdown-content .spoiler:hover,
+.dark .markdown-content .spoiler:focus {
+  color: var(--color-popover-foreground);
+  background-color: var(--color-popover);
+}

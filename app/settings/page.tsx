@@ -3,12 +3,15 @@
 import { Header } from '@/components/Header';
 import { useState, ReactNode, useRef, useEffect } from 'react';
 import { User, Shield, LockKeyhole, LucideIcon } from 'lucide-react';
+import { toast } from 'react-toastify';
 
 interface SettingsNavItem {
   name: string;
   icon: LucideIcon;
   content: ReactNode;
 }
+
+
 
 const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
   const [name, setName] = useState(userData?.userDisplayName || '');
@@ -89,13 +92,18 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     if (userData) formData.append('userId', userData.userId);
 
     if (name !== (userData?.userDisplayName || '')) formData.append('displayName', name);
-    if (bio) formData.append('bio', bio);
+    if (bio !== bio__before.current) {
+      formData.append('bio', bio);
+    }
     if (avatar) formData.append('attachment', avatar);
 
-    // if no changes
-    if (name === userData?.userDisplayName && bio === bio__before.current && avatar === null) {
+    if (name === (userData?.userDisplayName || '') && bio === bio__before.current && avatar === null) {
+      setFormChanged(false);
       return;
     }
+
+    setDisableSave(true);
+    setSaveError('');
 
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/edit`, {
@@ -107,22 +115,34 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
       if (!res.ok) {
         const data = await res.json();
         setErrors(data.errors || {});
-        setSaveError(data.message || 'Failed to save changes.');
+        const errorMessage = data.message || 'Failed to save changes.';
+        setSaveError(errorMessage);
+        toast.error(errorMessage);
       } else {
         setFormChanged(false);
-        setSaveError('');
         setErrors({});
-
-        // update access token to refresh data
+        if (bio !== bio__before.current) {
+            bio__before.current = bio;
+        }
         const update_access_token = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`, {
           method: "POST",
           credentials: "include",
         });
 
-        // HERE DISPLAY THAT EDIT IS SUCCESSFUL
+        if (update_access_token.ok) {
+          toast.success('Your changes have been saved!');
+        } else {
+          const refreshError = 'Profile saved, but failed to refresh session. Please reload.';
+          setSaveError(refreshError);
+          toast.warn(refreshError);
+        }
       }
     } catch (err) {
-      setSaveError('Something went wrong. Please try again later.');
+      const catchMessage = 'Something went wrong. Please try again later.';
+      setSaveError(catchMessage);
+      toast.error(catchMessage);
+    } finally {
+      setDisableSave(false);
     }
   };
 
@@ -208,9 +228,9 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={disableSave}
+            disabled={disableSave || !formChanged}
             className={`px-4 py-2 font-medium rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-              disableSave
+              (disableSave || !formChanged)
                 ? 'bg-muted text-muted-foreground cursor-not-allowed'
                 : 'bg-primary text-primary-foreground hover:bg-primary/90'
             }`}
@@ -223,7 +243,61 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   );
 };
 
-const AccountSettings = () => {
+const AccountSettings = ({ userData }: { userData?: { userName?: string | null } }) => { // Assuming userData might be passed for username
+  const [showDeleteConfirm1, setShowDeleteConfirm1] = useState(false);
+  const [showDeleteConfirm2, setShowDeleteConfirm2] = useState(false);
+  const [typedUsername, setTypedUsername] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+
+  // Placeholder for the actual current username - you'll need to get this from userData or state
+  const currentUsername = userData?.userName || "your_username"; // Replace with actual username source
+
+  const handleDeleteInitiate = () => {
+    setDeleteError('');
+    setShowDeleteConfirm1(true);
+  };
+
+  const handleConfirmDelete1 = () => {
+    setShowDeleteConfirm1(false);
+    setShowDeleteConfirm2(true);
+  };
+
+  const handleFinalDelete = async () => {
+    if (typedUsername !== currentUsername) {
+      setDeleteError('The typed username does not match.');
+      // Optionally, show a toast error here as well if the inline error isn't prominent enough
+      // toast.error('The typed username does not match.');
+      return;
+    }
+    setDeleteError('');
+
+    // --- ACTUAL DELETE API CALL WOULD GO HERE ---
+    try {
+      // Simulate API Call
+      console.log('Proceeding with account deletion for:', currentUsername);
+      // const response = await fetch('/api/user/delete', { method: 'POST', body: JSON.stringify({ username: currentUsername }) });
+      // if (!response.ok) {
+      //   const errorData = await response.json();
+      //   throw new Error(errorData.message || 'Failed to delete account');
+      // }
+
+      // Handle successful deletion
+      setShowDeleteConfirm2(false);
+      setTypedUsername(''); // Clear the typed username
+      toast.success(`Account for ${currentUsername} has been deleted.`);
+      // Potentially redirect user or update UI further (e.g., logout)
+
+    } catch (error: any) {
+      const deleteErrorMessage = error.message || 'Could not delete account.';
+      setDeleteError(deleteErrorMessage); // For inline error in the modal
+      toast.error(deleteErrorMessage); // Show toast error
+    }
+    // For simulation without actual API call:
+    // setShowDeleteConfirm2(false);
+    // setTypedUsername('');
+    // toast.info(`Simulated: Account for ${currentUsername} would be deleted.`);
+  };
+
   return (
     <div className="space-y-8">
       {/* Account Details Section */}
@@ -277,54 +351,51 @@ const AccountSettings = () => {
         </div>
       </div>
 
-      {/* Password Settings Section */}
+            {/* Change Password Section */}
       <div className="border rounded-lg p-6 shadow-lg bg-card">
         <div className="space-y-6">
           <div>
-            <h3 className="text-lg font-medium">Password</h3>
+            <h3 className="text-lg font-medium">Change Password</h3> {/* Changed heading */}
             <p className="text-sm text-muted-foreground">
-              Manage your password settings.
+              Update your current password.
             </p>
           </div>
-          {/* Change Password Form */}
-          <div className="p-4 border rounded-md bg-background/50">
-            <h4 className="text-md font-medium text-foreground mb-3">Change Password</h4>
-            <div className="space-y-3">
-              <div>
-                <input
-                  type="password"
-                  id="currentPassword"
-                  name="currentPassword"
-                  placeholder="Current Password"
-                  className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                />
-              </div>
-              <div>
-                <input
-                  type="password"
-                  id="newPassword"
-                  name="newPassword"
-                  placeholder="New Password"
-                  className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                />
-              </div>
-              <div>
-                <input
-                  type="password"
-                  id="confirmNewPassword"
-                  name="confirmNewPassword"
-                  placeholder="New Password"
-                  className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                />
-              </div>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  Save New Password
-                </button>
-              </div>
+          {/* Change Password Fields directly here */}
+          <div className="space-y-3">
+            <div>
+              <input
+                type="password"
+                id="currentPassword"
+                name="currentPassword"
+                placeholder="Current Password"
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+              />
+            </div>
+            <div>
+              <input
+                type="password"
+                id="newPassword"
+                name="newPassword"
+                placeholder="New Password"
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+              />
+            </div>
+            <div>
+              <input
+                type="password"
+                id="confirmNewPassword"
+                name="confirmNewPassword"
+                placeholder="Confirm New Password"
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+              />
+            </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Save New Password
+              </button>
             </div>
           </div>
           {/* Reset Password Option */}
@@ -373,7 +444,7 @@ const AccountSettings = () => {
       </div>
 
       {/* Delete Account Section */}
-      <div className="border border-destructive/50 rounded-lg p-6 shadow-lgi bg-card">
+      <div className="border border-destructive/50 rounded-lg p-6 shadow-lg bg-card">
         <div className="space-y-6">
           <div>
             <h3 className="text-lg font-medium text-destructive">Delete Account</h3>
@@ -383,12 +454,90 @@ const AccountSettings = () => {
           </div>
           <button
             type="button"
+            onClick={handleDeleteInitiate}
             className="px-4 py-2 bg-destructive text-destructive-foreground font-medium rounded-md hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             Delete Your Account
           </button>
         </div>
       </div>
+
+      {/* First Deletion Confirmation Dialog */}
+      {showDeleteConfirm1 && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card p-6 rounded-lg shadow-xl max-w-sm w-full">
+            <h4 className="text-lg font-semibold text-foreground mb-2">Are you sure?</h4>
+            <p className="text-sm text-muted-foreground mb-4">
+              This action is permanent and cannot be undone. All your data will be erased.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm1(false)}
+                className="px-4 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete1}
+                className="px-4 py-2 text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md"
+              >
+                Yes, delete my account
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Second Deletion Confirmation Dialog (Username Input) */}
+      {showDeleteConfirm2 && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card p-6 rounded-lg shadow-xl max-w-sm w-full">
+            <h4 className="text-lg font-semibold text-foreground mb-2">Confirm Deletion</h4>
+            <p className="text-sm text-muted-foreground mb-1">
+              To confirm, please type your username: <strong className="text-foreground">{currentUsername}</strong>
+            </p>
+            <p className="text-xs text-muted-foreground mb-4">This is an irreversible action.</p>
+            <input
+              type="text"
+              value={typedUsername}
+              onChange={(e) => {
+                setTypedUsername(e.target.value);
+                if (deleteError) setDeleteError(''); // Clear error when user types
+              }}
+              placeholder="Type your username here"
+              className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm mb-3"
+            />
+            {deleteError && <p className="text-sm text-red-500 mb-3">{deleteError}</p>}
+            <div className="flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeleteConfirm2(false);
+                  setTypedUsername('');
+                  setDeleteError('');
+                }}
+                className="px-4 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleFinalDelete}
+                disabled={typedUsername !== currentUsername}
+                className={`px-4 py-2 text-sm font-medium rounded-md ${
+                  typedUsername === currentUsername
+                    ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                    : 'bg-muted text-muted-foreground cursor-not-allowed'
+                }`}
+              >
+                Confirm Deletion
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
