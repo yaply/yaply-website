@@ -37,9 +37,10 @@ interface LoggedInUserProfile {
 
 interface HeaderProps {
   setUserDataOutside?: (value: LoggedInUserProfile | null) => void;
+  setReceivedData?: (value: string) => void;
 }
 
-export function Header({ setUserDataOutside }: HeaderProps) {
+export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
   console.log('setUserDataOutside:', setUserDataOutside);
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -76,17 +77,30 @@ export function Header({ setUserDataOutside }: HeaderProps) {
 
           if (refresh_token.ok) {
             // access token has been refreshed
-            const data = await refresh_token.json();
+
+            const response_after_refresh = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
+              method: "POST",
+              credentials: "include",
+            });
+
+            const data = await response_after_refresh.json();
             setIsLoggedIn(true);
             setUserData(data);
             if (setUserDataOutside) {
               setUserDataOutside(data);
             }
+            if (setReceivedData) {
+              setReceivedData('logged_in'); // Notify that data has been received after refresh
+            }
           } else { // not logged in 
+
             setIsLoggedIn(false);
             setUserData(null);
             if (setUserDataOutside) {
               setUserDataOutside(null);
+            }
+            if (setReceivedData) {
+              setReceivedData('failed'); // Notify that data has been received after refresh
             }
           }
         }
@@ -100,6 +114,9 @@ export function Header({ setUserDataOutside }: HeaderProps) {
           if (setUserDataOutside) {
             console.log("Got here?");
             setUserDataOutside(data);
+          }
+          if (setReceivedData) {
+            setReceivedData('logged_in'); // Notify that data has been received after refresh
           }
         }
       } catch (error) {
@@ -271,10 +288,10 @@ export function Header({ setUserDataOutside }: HeaderProps) {
                     )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild className="text-right justify-end">
-                      <Link href="/user/edit">Edit Profile</Link>
+                      <Link href="/settings?tab=edit">Edit</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="text-right justify-end">
-                      <Link href="/user/settings">Settings</Link>
+                      <Link href="/settings?tab=manage">Manage</Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem 

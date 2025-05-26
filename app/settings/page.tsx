@@ -11,7 +11,18 @@ interface SettingsNavItem {
   content: ReactNode;
 }
 
+function toTitleCase(str: string) {
+    return str
+        .toLowerCase()
+        .split(' ')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+}
 
+const handleOAuthLogin = (provider: string, email: string | null) => {
+  const state = encodeURIComponent(JSON.stringify({ from: 'landing', link_account: email }));
+  window.location.href = `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/oauth/${provider}?state=${state}`;
+};
 
 const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
   const [name, setName] = useState(userData?.userDisplayName || '');
@@ -244,6 +255,111 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
 };
 
 const AccountSettings = ({ userData }: { userData?: { userName?: string | null } }) => { // Assuming userData might be passed for username
+  const [username, setUsername] = useState<string | null>(userData?.userName || null);
+  const [email, setEmail] = useState<string | null>(null);
+
+  const [oauthProvider, setOauthProvider] = useState<string | null>(null);
+
+  const [currentPassword, setCurrentPassword] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [confirmPassword, setConfirmPassword] = useState<string>('');
+
+  useEffect(() => {
+    const fetchUserEmail = async () => {
+      const request = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/account_page`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
+  
+      if (request.ok) {
+        const data = await request.json();
+        setEmail(data.userInfo.user_email);
+        setOauthProvider(data.userInfo.oauth_provider || null);
+      }
+    };
+  
+    fetchUserEmail();
+  }, [userData]);
+
+  const [passwordFormChanged, setPasswordFormChanged] = useState(false);
+  const [errors, setErrors] = useState<string | null>(null);
+  const [disableSave, setDisableSave] = useState(false);
+
+  const handleInputChange = (field: 'password' | 'confirmpassword' | 'currentpassword', value: string) => {
+    setPasswordFormChanged(true);
+    if (field === 'currentpassword') setCurrentPassword(value);
+    if (field === 'password') setPassword(value);
+    if (field === 'confirmpassword') setConfirmPassword(value);
+  };
+
+  const handlePasswordSubmit = async () => {
+    // verify password
+
+    if (!currentPassword || currentPassword.length < 8 || currentPassword.length > 100) {
+      setErrors('Invalid current password.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setErrors('Passwords do not match.');
+      return;
+    }
+
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,100}$/; // At least 8 characters, at least one letter and one number, max 100
+    if (!passwordRegex.test(password)) {
+      setErrors('Password must be at least 8 characters long, less than 100, and contain at least one letter and one number.');
+      return;
+    }
+
+    setDisableSave(true);
+    setErrors(null);
+
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/edit`, {
+        method: 'POST',
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ password: password, currentPassword: currentPassword }),
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setErrors(data.errors || {});
+        const errorMessage = data.message || 'Failed to save changes.';
+        setErrors(errorMessage);
+        toast.error(errorMessage);
+      } else {
+        setPasswordFormChanged(false);
+        setErrors(null);
+
+        const update_access_token = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+        });
+
+        if (update_access_token.ok) {
+          toast.success('Your changes have been saved!');
+        } else {
+          const refreshError = 'Profile saved, but failed to refresh session. Please reload.';
+          setErrors(refreshError);
+          toast.warn(refreshError);
+        }
+      }
+    } catch (err) {
+      const catchMessage = 'Something went wrong. Please try again later.';
+      setErrors(catchMessage);
+      toast.error(catchMessage);
+    } finally {
+      setDisableSave(false);
+    }
+  };
+
+
   const [showDeleteConfirm1, setShowDeleteConfirm1] = useState(false);
   const [showDeleteConfirm2, setShowDeleteConfirm2] = useState(false);
   const [typedUsername, setTypedUsername] = useState('');
@@ -306,7 +422,7 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
           <div>
             <h3 className="text-lg font-medium">Account</h3>
             <p className="text-sm text-muted-foreground">
-              Manage your account details and password.
+              These are your account details typeshit.
             </p>
           </div>
           <div className="space-y-4">
@@ -319,8 +435,9 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
                 type="text"
                 id="username"
                 name="username"
-                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                defaultValue="current_username" // Replace with actual user data
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                defaultValue={username || ''} // Replace with actual user data
+                disabled
               />
             </div>
 
@@ -334,19 +451,10 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
                 id="email"
                 name="email"
                 className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                defaultValue="user@example.com" // Replace with actual user data
+                defaultValue={email || ''} // Replace with actual user data
                 disabled
               />
             </div>
-
-            <div className="pt-2">
-                <button
-                  type="button"
-                  className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  Save Changes
-                </button>
-              </div>
           </div>
         </div>
       </div>
@@ -369,6 +477,7 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
                 name="currentPassword"
                 placeholder="Current Password"
                 className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+                onChange={(e) => handleInputChange('currentpassword', e.target.value)}
               />
             </div>
             <div>
@@ -378,6 +487,7 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
                 name="newPassword"
                 placeholder="New Password"
                 className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+                onChange={(e) => handleInputChange('password', e.target.value)}
               />
             </div>
             <div>
@@ -387,12 +497,24 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
                 name="confirmNewPassword"
                 placeholder="Confirm New Password"
                 className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+                onChange={(e) => handleInputChange('confirmpassword', e.target.value)}
               />
             </div>
+
+            {/* Save Button */}
+            {passwordFormChanged && (
+              <p className="text-sm text-muted-foreground">
+                Changes won&apos;t be saved until you press &quot;Save new password&quot;.
+              </p>
+            )}
+
+            {errors && <p className="text-sm text-red-500">{errors}</p>}
+
             <div className="pt-2">
               <button
                 type="button"
                 className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                onClick={handlePasswordSubmit}
               >
                 Save New Password
               </button>
@@ -420,26 +542,34 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
               Connect your account to other services for easier login.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3"> {/* Use flex-wrap for responsive layout */}
-            <button type="button" className="flex-grow sm:flex-grow-0 flex items-center justify-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md text-sm font-medium">
-              {/* Placeholder for Google Icon */}
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path d="M1 1h22v22H1z" fill="none"/></svg>
-              Connect with Google
-            </button>
-            <button type="button" className="flex-grow sm:flex-grow-0 flex items-center justify-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md text-sm font-medium">
-              {/* Placeholder for Facebook Icon */}
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd"/></svg>
-              Connect with Facebook
-            </button>
-            <button type="button" className="flex-grow sm:flex-grow-0 flex items-center justify-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md text-sm font-medium">
-              {/* Placeholder for Discord Icon */}
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-discord" viewBox="0 0 16 16">
-              <title>Discord</title>
-                <path d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/>
-              </svg>
-              Connect with Discord
-            </button>
-          </div>
+          {oauthProvider ? (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                You are currently connected with {toTitleCase(oauthProvider)}.
+              </p>
+            </div>
+            ) : (
+            <div className="flex flex-wrap gap-3"> {/* Use flex-wrap for responsive layout */}
+              <button type="button" className="flex-grow sm:flex-grow-0 flex items-center justify-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md text-sm font-medium" onClick={() => handleOAuthLogin('google', email)}>
+                {/* Placeholder for Google Icon */}
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/><path d="M1 1h22v22H1z" fill="none"/></svg>
+                Connect with Google
+              </button>
+              <button type="button" className="flex-grow sm:flex-grow-0 flex items-center justify-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md text-sm font-medium" onClick={() => handleOAuthLogin('facebook', email)}>
+                {/* Placeholder for Facebook Icon */}
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd"/></svg>
+                Connect with Facebook
+              </button>
+              <button type="button" className="flex-grow sm:flex-grow-0 flex items-center justify-center gap-2 px-4 py-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md text-sm font-medium" onClick={() => handleOAuthLogin('discord', email)}>
+                {/* Placeholder for Discord Icon */}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-discord" viewBox="0 0 16 16">
+                <title>Discord</title>
+                  <path d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/>
+                </svg>
+                Connect with Discord
+              </button>
+            </div>
+            )}
         </div>
       </div>
 
@@ -570,21 +700,44 @@ export default function SettingsPage() {
     userDisplayName?: string | null;
     userPfp?: string | null;
   }>();
+  const [receivedData, setReceivedData] = useState<string>('not_received');
+
+  useEffect(() => {
+    if (receivedData === 'failed') {
+      window.location.href = '/login';
+    }
+  }, [receivedData]);
 
   const settingsNavItems: SettingsNavItem[] = [
     { name: 'Profile', icon: User, content: <ProfileSettings userData={userData} /> },
-    { name: 'Account', icon: LockKeyhole, content: <AccountSettings /> },
+    { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData} /> },
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
   ];
 
   const [activeSetting, setActiveSetting] = useState<string>(settingsNavItems[0].name);
+
+  // take from url query "tab"
+  // If "tab" exists in the URL, set the activeSetting accordingly
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    // Clear the params after accessing
+    window.history.replaceState({}, document.title, window.location.pathname);
+    const tab = params.get("tab");
+
+    if (tab?.toLocaleLowerCase() === "edit") {
+      setActiveSetting('Profile');
+    } else if (tab?.toLocaleLowerCase() === "manage") {
+      setActiveSetting('Account');
+    }
+  }, [settingsNavItems]);
 
   return (
     <div className="flex flex-col min-h-screen">
       <Header setUserDataOutside={(value) => {
         // Cast or convert value if necessary
         setUserData(value ?? undefined);
-      }} />
+      }} setReceivedData={setReceivedData} />
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
