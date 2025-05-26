@@ -14,7 +14,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, Bell } from "lucide-react";
+import { usePathname, useSearchParams } from 'next/navigation';
 
 // Helper function to truncate strings
 const truncateString = (str: string | null | undefined, num: number): string => {
@@ -33,6 +34,7 @@ interface LoggedInUserProfile {
   userName: string | null; 
   userDisplayName: string | null; 
   userPfp: string | null;
+  hasNotifications?: boolean;
 }
 
 interface HeaderProps {
@@ -52,6 +54,16 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
   const [isMounted, setIsMounted] = useState(false);
   const prevScrollYRef = useRef(0);
   const [copiedUsername, setCopiedUsername] = useState(false);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isSettingsPage = pathname.startsWith('/settings') || pathname.startsWith('/user');
+
+  console.log("--- Header Render ---");
+  console.log("Pathname:", pathname);
+  console.log("Current Tab (from searchParams.get('tab')):", searchParams.get('tab'));
+  console.log("searchParams.has('tab'):", searchParams.has('tab'));
+  console.log("searchParams.toString():", searchParams.toString());
+  
 
   useEffect(() => {
     if (setUserDataOutside) {
@@ -63,64 +75,61 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
     setIsMounted(true);
     const checkUserStatus = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
+        let primaryResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
           method: "POST",
           credentials: "include",
         });
 
-        if (!response.ok) {
-          // if response is not ok, high chance access token has expired, its time to refresh it
-          const refresh_token = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`, {
+        if (!primaryResponse.ok) {
+          const refreshTokenResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/refresh`, {
             method: "POST",
             credentials: "include",
           });
 
-          if (refresh_token.ok) {
-            // access token has been refreshed
-
-            const response_after_refresh = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
+          if (refreshTokenResponse.ok) {
+            // Token refreshed, try fetching user data again
+            primaryResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/me`, {
               method: "POST",
               credentials: "include",
             });
-
-            const data = await response_after_refresh.json();
-            setIsLoggedIn(true);
-            setUserData(data);
-            if (setUserDataOutside) {
-              setUserDataOutside(data);
-            }
-            if (setReceivedData) {
-              setReceivedData('logged_in'); // Notify that data has been received after refresh
-            }
-          } else { // not logged in 
-
+          } else {
+            // Refresh failed, user is not logged in
             setIsLoggedIn(false);
             setUserData(null);
-            if (setUserDataOutside) {
-              setUserDataOutside(null);
-            }
-            if (setReceivedData) {
-              setReceivedData('failed'); // Notify that data has been received after refresh
-            }
+            if (setUserDataOutside) setUserDataOutside(null);
+            if (setReceivedData) setReceivedData('failed');
+            return; // Exit early
           }
         }
 
-        if (response.ok) {
-          const data = await response.json();
+        // If we reach here, primaryResponse should be the one to process (either initial success or success after refresh)
+        if (primaryResponse.ok) {
+          const rawData = await primaryResponse.json();
+          const dataWithNotifications = {
+            ...rawData,
+            hasNotifications: true, // Simulate notifications
+          };
           setIsLoggedIn(true);
-          setUserData(data);
-          console.log("Hmmm");
-          console.log(setUserDataOutside);
+          setUserData(dataWithNotifications);
           if (setUserDataOutside) {
-            console.log("Got here?");
-            setUserDataOutside(data);
+            setUserDataOutside(dataWithNotifications);
           }
           if (setReceivedData) {
-            setReceivedData('logged_in'); // Notify that data has been received after refresh
+            setReceivedData('logged_in');
           }
+        } else {
+          // Failed to get user data even after potential refresh
+          setIsLoggedIn(false);
+          setUserData(null);
+          if (setUserDataOutside) setUserDataOutside(null);
+          if (setReceivedData) setReceivedData('failed');
         }
       } catch (error) {
         // console.error("Failed to fetch user status", error);
+        setIsLoggedIn(false);
+        setUserData(null);
+        if (setUserDataOutside) setUserDataOutside(null);
+        if (setReceivedData) setReceivedData('failed');
       }
     };
     checkUserStatus();
@@ -225,36 +234,90 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
               <Yaply className="h-7 w-auto" />
             </Link>
           </div>
-          <nav className="flex w-full items-center justify-center gap-6 text-sm font-medium">
-            <Link href="/#features" className="text-muted-foreground transition-colors hover:text-foreground">
-              Features
-            </Link>
-            <Link href="/#how-it-works" className="text-muted-foreground transition-colors hover:text-foreground">
-              How It Works
-            </Link>
-            <Link href="/setup-guide" className="text-muted-foreground transition-colors hover:text-foreground">
-              Setup Guide
-            </Link>
-            <Link href="/pricing" className="text-muted-foreground transition-colors hover:text-foreground">
-              Pricing
-            </Link>
+          
+                    <nav className="flex w-full items-center justify-center gap-6 text-sm font-medium">
+            {isSettingsPage ? (
+              <>
+                {/* Settings-specific navigation links */}
+                <Link 
+                  href="/settings?tab=edit" 
+                  className={`transition-colors hover:text-foreground ${
+                    (pathname === '/settings' && !searchParams.has('tab')) || searchParams.get('tab') === 'edit' 
+                    ? 'text-foreground font-semibold' 
+                    : 'text-muted-foreground'
+                  }`}
+                >
+                  Edit Profile
+                </Link>
+                <Link 
+                  href="/settings?tab=manage" 
+                  className={`transition-colors hover:text-foreground ${
+                    searchParams.get('tab') === 'manage' 
+                    ? 'text-foreground font-semibold' 
+                    : 'text-muted-foreground'
+                  }`}
+                >
+                  Account
+                </Link>
+                <Link 
+                  href="/settings?tab=notifications" 
+                  className={`transition-colors hover:text-foreground ${
+                    searchParams.get('tab') === 'notifications' 
+                    ? 'text-foreground font-semibold' 
+                    : 'text-muted-foreground'
+                  }`}
+                >
+                  Notifications
+                </Link>
+              </>
+            ) : (
+              <>
+                {/* Default navigation links */}
+                <Link href="/#features" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Features
+                </Link>
+                <Link href="/#how-it-works" className="text-muted-foreground transition-colors hover:text-foreground">
+                  How It Works
+                </Link>
+                <Link href="/setup-guide" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Setup Guide
+                </Link>
+                <Link href="/pricing" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Pricing
+                </Link>
+              </>
+            )}
           </nav>
-          <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                    <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3">
             {isLoggedIn && userData ? (
               <>
-                <DropdownMenu onOpenChange={(open) => !open && setCopiedUsername(false)}> {/* Reset copied state when menu closes */}
-                                    <DropdownMenuTrigger asChild>
+                <DropdownMenu onOpenChange={(open) => !open && setCopiedUsername(false)}>
+                  <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
+                      {/* Avatar Image */}
                       <img
                         src={userData.userPfp || "/default-avatar.png"}
                         alt={userData.userDisplayName || userData.userName || "User Profile"}
-                        className="h-8 w-8 rounded-full object-cover"
+                        className="h-full w-full rounded-full object-cover"
                       />
+                      {/* Pulsating Ring Effect for Notifications */}
+                    {userData?.hasNotifications && (
+                        <>
+                          <span className="absolute -inset-0.5 rounded-full border-2 border-primary opacity-75 animate-ping"></span>
+                          <span className="absolute -inset-0.5 rounded-full border border-primary/50"></span>
+                          {/* Bell Icon Overlay on Avatar */}
+                          <span 
+                            className="absolute bottom-0 right-0 flex items-center justify-center h-4.5 w-4.5 rounded-full bg-primary text-primary-foreground shadow-md"
+                            style={{ transform: 'translate(30%, 30%)' }}
+                          >
+                            <Bell className="h-1.5 w-1.5" strokeWidth={2} /> 
+                          </span>
+                        </>
+                      )}
                       <span className="sr-only">Open user menu</span>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-30" align="end" forceMount> {/* Adjusted width slightly */}
-                    {/* User Info and Profile Link Area */}
+                                    <DropdownMenuContent className="w-30" align="end" forceMount>
                     {userData && (
                       <DropdownMenuItem asChild className="focus:bg-accent cursor-pointer p-0">
                         <Link href={`/user/${userData.userName}`} className="w-full px-2 py-1.5">
@@ -267,10 +330,10 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="h-5 w-5 text-muted-foreground hover:text-foreground" // Always visible
+                                  className="h-5 w-5 text-muted-foreground hover:text-foreground"
                                   onClick={(e) => {
-                                    e.preventDefault(); // Prevent Link navigation
-                                    e.stopPropagation(); // Prevent menu from closing
+                                    e.preventDefault(); 
+                                    e.stopPropagation(); 
                                     handleCopyUsername();
                                   }}
                                   aria-label="Copy username"
@@ -287,6 +350,16 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />
+                    {/* Notifications Item */}
+                    <DropdownMenuItem asChild className="focus:bg-accent cursor-pointer p-0">
+                      <Link href="/notifications" className="w-full px-2 py-1.5 flex items-center justify-end">
+                        {userData?.hasNotifications && (
+                          <span className="mr-2 h-2 w-2 flex-shrink-0 rounded-full bg-primary"></span>
+                        )}
+                        <span>Notifications</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    {/* End Notifications Item */}
                     <DropdownMenuItem asChild className="text-right justify-end">
                       <Link href="/settings?tab=edit">Edit</Link>
                     </DropdownMenuItem>
@@ -294,6 +367,7 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
                       <Link href="/settings?tab=manage">Manage</Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
+                    {/* Removed duplicated Edit and Manage links */}
                     <DropdownMenuItem 
                       onClick={handleLogout} 
                       className="text-red-600 hover:!text-red-600 hover:!bg-red-500/10 focus:!text-red-600 focus:!bg-red-500/10 dark:text-red-500 dark:hover:!text-red-500 dark:focus:!text-red-500 text-right justify-end"
