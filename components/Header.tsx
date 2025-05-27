@@ -40,9 +40,10 @@ interface LoggedInUserProfile {
 interface HeaderProps {
   setUserDataOutside?: (value: LoggedInUserProfile | null) => void;
   setReceivedData?: (value: string) => void;
+  activeSetting?: string;
 }
 
-export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
+export function Header({ setUserDataOutside, setReceivedData, activeSetting }: HeaderProps) {
   console.log('setUserDataOutside:', setUserDataOutside);
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -242,7 +243,7 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
                 <Link 
                   href="/settings?tab=edit" 
                   className={`transition-colors hover:text-foreground ${
-                    (pathname === '/settings' && !searchParams.has('tab')) || searchParams.get('tab') === 'edit' 
+                    (activeSetting === 'Profile')
                     ? 'text-foreground font-semibold' 
                     : 'text-muted-foreground'
                   }`}
@@ -252,7 +253,7 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
                 <Link 
                   href="/settings?tab=manage" 
                   className={`transition-colors hover:text-foreground ${
-                    searchParams.get('tab') === 'manage' 
+                    activeSetting === 'Account'
                     ? 'text-foreground font-semibold' 
                     : 'text-muted-foreground'
                   }`}
@@ -260,7 +261,7 @@ export function Header({ setUserDataOutside, setReceivedData }: HeaderProps) {
                   Account
                 </Link>
                 <Link 
-                  href="/settings?tab=notifications" 
+                  href="/notifications" 
                   className={`transition-colors hover:text-foreground ${
                     searchParams.get('tab') === 'notifications' 
                     ? 'text-foreground font-semibold' 

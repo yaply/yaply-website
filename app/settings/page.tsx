@@ -362,11 +362,9 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
 
   const [showDeleteConfirm1, setShowDeleteConfirm1] = useState(false);
   const [showDeleteConfirm2, setShowDeleteConfirm2] = useState(false);
-  const [typedUsername, setTypedUsername] = useState('');
+  const [passwordForDeletion, setPasswordForDeletion] = useState('');
   const [deleteError, setDeleteError] = useState('');
-
-  // Placeholder for the actual current username - you'll need to get this from userData or state
-  const currentUsername = userData?.userName || "your_username"; // Replace with actual username source
+  const currentUsername = userData?.userName || "failed to fetch username";
 
   const handleDeleteInitiate = () => {
     setDeleteError('');
@@ -379,39 +377,28 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
   };
 
   const handleFinalDelete = async () => {
-    if (typedUsername !== currentUsername) {
-      setDeleteError('The typed username does not match.');
-      // Optionally, show a toast error here as well if the inline error isn't prominent enough
-      // toast.error('The typed username does not match.');
-      return;
-    }
     setDeleteError('');
 
-    // --- ACTUAL DELETE API CALL WOULD GO HERE ---
     try {
-      // Simulate API Call
-      console.log('Proceeding with account deletion for:', currentUsername);
-      // const response = await fetch('/api/user/delete', { method: 'POST', body: JSON.stringify({ username: currentUsername }) });
-      // if (!response.ok) {
-      //   const errorData = await response.json();
-      //   throw new Error(errorData.message || 'Failed to delete account');
-      // }
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/delete`, {
+        method: 'POST',
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ password: passwordForDeletion }),
+        credentials: "include",
+      });
 
-      // Handle successful deletion
-      setShowDeleteConfirm2(false);
-      setTypedUsername(''); // Clear the typed username
-      toast.success(`Account for ${currentUsername} has been deleted.`);
-      // Potentially redirect user or update UI further (e.g., logout)
+      if (!res.ok) {
+        const data = await res.json();
+        const errorMessage = data.message || 'Failed to delete account.';
+        setDeleteError(errorMessage);
+      }
 
     } catch (error: any) {
       const deleteErrorMessage = error.message || 'Could not delete account.';
       setDeleteError(deleteErrorMessage); // For inline error in the modal
-      toast.error(deleteErrorMessage); // Show toast error
     }
-    // For simulation without actual API call:
-    // setShowDeleteConfirm2(false);
-    // setTypedUsername('');
-    // toast.info(`Simulated: Account for ${currentUsername} would be deleted.`);
   };
 
   return (
@@ -577,9 +564,9 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
       <div className="border border-destructive/50 rounded-lg p-6 shadow-lg bg-card">
         <div className="space-y-6">
           <div>
-            <h3 className="text-lg font-medium text-destructive">Delete Account</h3>
-            <p className="text-sm text-muted-foreground">
-              Permanently delete your Yaply account and all of your content. This action is not reversible.
+            <h3 className="text-2xl font-bold text-destructive mb-2">Delete your account</h3>
+            <p className="text-sm text-muted-foreground mb-2">
+              <span className="font-semibold text-foreground">Permanently deleting your account means you will lose access to all <span className="font-bold">0 websites</span> that you manage. This action is NOT REVERSIBLE.</span>
             </p>
           </div>
           <button
@@ -597,8 +584,17 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-card p-6 rounded-lg shadow-xl max-w-sm w-full">
             <h4 className="text-lg font-semibold text-foreground mb-2">Are you sure?</h4>
-            <p className="text-sm text-muted-foreground mb-4">
-              This action is permanent and cannot be undone. All your data will be erased.
+            <p className="text-sm text-muted-foreground mb-2">
+              <span className="font-semibold text-foreground">Permanently deleting your account means you will lose access to all <span className="font-bold">0 websites</span> that you manage.</span>
+            </p>
+            <p className="text-sm text-muted-foreground mb-2">
+              All your comments will be deleted.
+            </p>
+            <p className="text-sm text-destructive font-semibold mb-2 uppercase">
+              THIS ACTION IS NOT REVERSIBLE. WE WILL NOT BE ABLE TO RETRIEVE BACK ACCESS TO YOUR WEBSITES.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              You may add your websites again on a new account, if you prefer to, but your comments will be reset.
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -626,17 +622,17 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
           <div className="bg-card p-6 rounded-lg shadow-xl max-w-sm w-full">
             <h4 className="text-lg font-semibold text-foreground mb-2">Confirm Deletion</h4>
             <p className="text-sm text-muted-foreground mb-1">
-              To confirm, please type your username: <strong className="text-foreground">{currentUsername}</strong>
+              To confirm, please type your password:
             </p>
-            <p className="text-xs text-muted-foreground mb-4">This is an irreversible action.</p>
+            <p className="text-sm text-red-400 text-muted-foreground mb-4">This is an irreversible action.</p>
             <input
-              type="text"
-              value={typedUsername}
+              type="password"
+              value={passwordForDeletion}
               onChange={(e) => {
-                setTypedUsername(e.target.value);
+                setPasswordForDeletion(e.target.value);
                 if (deleteError) setDeleteError(''); // Clear error when user types
               }}
-              placeholder="Type your username here"
+              placeholder="Type your password here"
               className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm mb-3"
             />
             {deleteError && <p className="text-sm text-red-500 mb-3">{deleteError}</p>}
@@ -645,7 +641,7 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
                 type="button"
                 onClick={() => {
                   setShowDeleteConfirm2(false);
-                  setTypedUsername('');
+                  setPasswordForDeletion('');
                   setDeleteError('');
                 }}
                 className="px-4 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md"
@@ -655,9 +651,9 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
               <button
                 type="button"
                 onClick={handleFinalDelete}
-                disabled={typedUsername !== currentUsername}
+                disabled={passwordForDeletion.length < 8 || passwordForDeletion.length > 100}
                 className={`px-4 py-2 text-sm font-medium rounded-md ${
-                  typedUsername === currentUsername
+                  passwordForDeletion.length >= 8 && passwordForDeletion.length <= 100
                     ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
                     : 'bg-muted text-muted-foreground cursor-not-allowed'
                 }`}
@@ -737,7 +733,7 @@ export default function SettingsPage() {
       <Header setUserDataOutside={(value) => {
         // Cast or convert value if necessary
         setUserData(value ?? undefined);
-      }} setReceivedData={setReceivedData} />
+      }} setReceivedData={setReceivedData} activeSetting={activeSetting} />
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
