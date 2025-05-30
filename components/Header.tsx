@@ -65,6 +65,36 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
   console.log("searchParams.has('tab'):", searchParams.has('tab'));
   console.log("searchParams.toString():", searchParams.toString());
   
+  // check for notifications
+  useEffect(() => {
+    const checkForNotifications = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/notifications/check`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setUserData((prevData) => {
+            if (!prevData) return prevData; // or return a default object if you want to initialize
+
+            return {
+              ...prevData,
+              hasNotifications: data.hasUnread,
+            };
+          });
+        } else {
+          console.error("Failed to check notifications");
+        }
+      } catch (error) {
+        console.error("Error checking notifications:", error);
+      }
+    }
+
+    checkForNotifications();
+  }, []);
+
 
   useEffect(() => {
     if (setUserDataOutside) {

@@ -3,46 +3,42 @@
 import { Header } from '@/components/Header';
 import { useState, ReactNode, useEffect } from 'react';
 import { Bell, AtSign, MessageSquare, Settings, User, LucideIcon } from 'lucide-react';
-
-// Dummy User Data - replace with actual data fetching
-const dummyUserData = {
-  userId: "user123",
-  userName: "current_user",
-  userDisplayName: "Current User",
-  userPfp: "https://avatar.vercel.sh/current-user", // Placeholder PFP
-};
+import CommentCard from '@/components/comment-card';
+import { ImageModal } from '@/components/image-modal';
+import { set } from 'date-fns';
 
 interface NotificationItem {
   id: string;
-  type: 'mention' | 'reply' | 'new_follower' | 'system'; // Removed 'post_like'
+  type: 'mentioned' | 'replied' | 'all'; // Removed 'post_like'
   read: boolean;
-  timestamp: string;
-  actor?: {
-    name: string;
-    username: string;
-    avatarUrl?: string;
-  };
-  post?: {
-    title: string;
-    url: string;
-  };
-  comment?: {
-    excerpt: string;
-    url: string;
-  };
-  message?: string;
+  created_at?: bigint | string;
+  source_user: {
+        user_id: string;
+        user_name: string;
+        user_display_name: string;
+        user_pfp: string;
+    };
+  comment: {
+    id: string;
+    content: string | null;
+    attachment: string | null;
+    attachment_is_spoiler: boolean;
+    commented_time: string;
+    relevance: string | number;
+    parent_comment_id: number | null,
+    nested_level: string | number;
+    replying_to: {
+        user_name: string | undefined,
+        user_display_name: string | undefined | null,
+    } | null;
+    is_edited: boolean,
+    is_deleted: boolean,
+    commentSection: {
+        id: string;
+        title: string;
+    } | null;
+  }
 }
-
-// Dummy Notifications Data - 'post_like' removed
-const dummyNotifications: NotificationItem[] = [
-  { id: 'n1', type: 'mention', read: false, timestamp: '2024-05-27T10:30:00Z', actor: { name: 'Jane Doe', username: 'janedoe', avatarUrl: 'https://avatar.vercel.sh/jane' }, post: { title: 'My new blog post', url: '#' }, comment: { excerpt: 'Hey @current_user, check this out!', url: '#' } },
-  { id: 'n2', type: 'reply', read: true, timestamp: '2024-05-27T09:15:00Z', actor: { name: 'John Smith', username: 'johnsmith' }, comment: { excerpt: 'Thanks for your comment on "Getting Started with Next.js"...', url: '#' } },
-  { id: 'n3', type: 'new_follower', read: false, timestamp: '2024-05-26T14:00:00Z', actor: { name: 'Alex Green', username: 'alexg', avatarUrl: 'https://avatar.vercel.sh/alex' } },
-  // { id: 'n4', type: 'post_like', read: true, timestamp: '2024-05-26T11:00:00Z', actor: { name: 'Sarah Lee', username: 'sarahl' }, post: { title: '10 Tips for React Developers', url: '#' } }, // Removed
-  { id: 'n5', type: 'system', read: false, timestamp: '2024-05-25T18:00:00Z', message: 'Your account password was successfully updated.' },
-  { id: 'n6', type: 'mention', read: true, timestamp: '2024-05-25T10:30:00Z', actor: { name: 'Mike Brown', username: 'mikeb', avatarUrl: 'https://avatar.vercel.sh/mike' }, post: { title: 'Understanding Server Components', url: '#' }, comment: { excerpt: '@current_user, what are your thoughts on this approach?', url: '#' } },
-];
-
 
 interface NotificationsNavItem {
   name: string;
@@ -51,7 +47,9 @@ interface NotificationsNavItem {
   content: ReactNode;
 }
 
-const AllNotificationsView = ({ notifications }: { notifications: NotificationItem[] }) => {
+const PAGE_SIZE = 50;
+
+const AllNotificationsView = ({ notifications = [],  openImageModal }: { notifications: NotificationItem[], openImageModal: (imageUrl: string) => void }) => {
   if (notifications.length === 0) {
     return <p className="text-muted-foreground text-center py-8">No notifications in this category.</p>;
   }
@@ -60,21 +58,43 @@ const AllNotificationsView = ({ notifications }: { notifications: NotificationIt
       {notifications.map(notif => (
         <div key={notif.id} className={`p-4 border rounded-lg ${notif.read ? 'bg-card/60 opacity-75' : 'bg-card shadow-sm'}`}>
           <div className="flex items-start gap-3">
-            {notif.actor?.avatarUrl && <img src={notif.actor.avatarUrl} alt={notif.actor.name} className="h-10 w-10 rounded-full object-cover" />}
-            {!notif.actor?.avatarUrl && notif.type !== 'system' && <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center"><User className="h-5 w-5 text-muted-foreground"/></div>}
-            {notif.type === 'system' && <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center"><Settings className="h-5 w-5 text-muted-foreground"/></div>}
             <div className="flex-1">
-              <p className="text-sm">
-                {notif.actor && <strong className="text-foreground">{notif.actor.name}</strong>}
-                {notif.type === 'mention' && ` mentioned you in a comment on "${notif.post?.title}"`}
-                {notif.type === 'reply' && ` replied to your comment on "${notif.post?.title || 'a post'}"`}
-                {notif.type === 'new_follower' && ` started following you.`}
-                {/* Removed 'post_like' message */}
-                {notif.type === 'system' && <strong className="text-foreground">System Notice:</strong>}
-                {notif.comment && <span className="block text-muted-foreground italic mt-1">"{notif.comment.excerpt}"</span>}
-                {notif.message && <span className="block text-muted-foreground mt-1">{notif.message}</span>}
+              <p className="text-sm pb-2">
+                {notif.source_user && <strong className="text-foreground">{notif.source_user.user_display_name}</strong>}
+                {notif.type === 'mentioned' && (
+                  <>
+                    {' mentioned you in a comment on '}
+                    <a
+                      href={
+                        notif.comment.commentSection?.id
+                          ? notif.comment.commentSection.id.split("$$$<<<>>>...")[1]  + '#yaply-comment-id=' + notif.comment.id || "#"
+                          : "#"
+                      }
+                      className="text-primary underline"
+                    >
+                      {notif.comment.commentSection?.title || 'a post'}
+                    </a>
+                  </>
+                )}
+                {notif.type === 'replied' && (
+                  <>
+                    {' replied to your comment on '}
+                    <a
+                      href={
+                        notif.comment.commentSection?.id
+                          ? notif.comment.commentSection.id.split("$$$<<<>>>...")[1] + '#yaply-comment-id=' + notif.comment.id || "#"
+                          : "#"
+                      }
+                      className="text-primary underline"
+                    >
+                      {notif.comment.commentSection?.title || 'a post'}
+                    </a>
+                  </>
+                )}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">{new Date(notif.timestamp).toLocaleString()}</p>
+              {(notif.comment.content || notif.comment.attachment) && <CommentCard comment={notif.comment} userData={notif.source_user} openImageModal={openImageModal} />}
+              <p className="text-xs text-muted-foreground mt-1">
+              </p>
             </div>
             {!notif.read && <div className="h-2.5 w-2.5 bg-primary rounded-full mt-1 flex-shrink-0" title="Unread"></div>}
           </div>
@@ -86,18 +106,212 @@ const AllNotificationsView = ({ notifications }: { notifications: NotificationIt
 
 
 export default function NotificationsPage() {
-  const [userData, setUserData] = useState<any>(dummyUserData);
-  const [receivedData, setReceivedData] = useState<string>('received');
+  const [userData, setUserData] = useState<any>(null);
+  const [receivedData, setReceivedData] = useState<string>('not_received');
+
+  const [pages, setPages] = useState<{ all: number; mention: number; reply: number }>({
+    all: 1,
+    mention: 1,
+    reply: 1,
+  });
+
+  const [unreadNotifications, setUnreadNotifications] = useState<{
+    all: number | null;
+    reply: number | null;
+    mention: number | null;
+  }>({
+    all: null,
+    reply: null,
+    mention: null,
+  });
+
+  const [totalAmount, setTotalAmount] = useState<{
+    all: number;
+    reply: number | null;
+    mention: number | null;
+  }>({
+    all: 0,
+    reply: null,
+    mention: null,
+  });
+
+  const [notificationsCache, setNotificationsCache] = useState<{
+    all: Record<number, NotificationItem[]>;
+    mention: Record<number, NotificationItem[]>;
+    reply: Record<number, NotificationItem[]>;
+  }>({
+    all: {},
+    mention: {},
+    reply: {},
+  });
+
+  const [modalImage, setModalImage] = useState<string | null>(null);
+
+  const openImageModal = (imageUrl: string) => {
+    setModalImage(imageUrl);
+  };
+
+  const closeImageModal = () => {
+    setModalImage(null);
+  };
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/notifications/get`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            type: 'all',
+            page: 1,
+          }),
+        });
+
+        if (!res.ok) {
+          //setReceivedData('error');
+        }
+
+        const data = await res.json();
+        if (data) {
+          setUserData(data.userData);
+          setNotificationsCache(prev => ({
+            ...prev,
+            ["all"]: {
+              ...prev["all"],
+              [1]: data.notifications,
+            },
+          }));
+          setUnreadNotifications({
+            all: data.unread?.all || 0,
+            reply: data.unread?.replied || 0,
+            mention: data.unread?.mentioned || 0,
+          });
+          setTotalAmount(prev => ({
+            ...prev,
+            all: data.totalAmount || 0,
+          }));
+          setReceivedData('received');
+        }
+      } catch (err) {
+        //setReceivedData('error');
+      }
+    };
+    fetchNotifications();
+  }, []);
+
+  useEffect(() => {
+    if (receivedData === 'error') {
+      window.location.href = '/login';
+    }
+  }, [receivedData]);
 
   const notificationsNavItems: NotificationsNavItem[] = [
-    { name: 'All Notifications', icon: Bell, filterType: 'all', content: <AllNotificationsView notifications={dummyNotifications} /> },
-    { name: 'Mentions', icon: AtSign, filterType: 'mention', content: <AllNotificationsView notifications={dummyNotifications.filter(n => n.type === 'mention')} /> },
-    { name: 'Replies', icon: MessageSquare, filterType: 'reply', content: <AllNotificationsView notifications={dummyNotifications.filter(n => n.type === 'reply')} /> },
-    { name: 'Followers', icon: User, filterType: 'new_follower', content: <AllNotificationsView notifications={dummyNotifications.filter(n => n.type === 'new_follower')} /> },
-    // Removed 'Likes' category
+    { name: 'All Notifications', icon: Bell, filterType: 'all', content: <AllNotificationsView notifications={notificationsCache.all[pages.all]} openImageModal={openImageModal} /> },
+    { name: 'Mentions', icon: AtSign, filterType: 'mentioned', content: <AllNotificationsView notifications={notificationsCache.mention[pages.mention]} openImageModal={openImageModal} /> },
+    { name: 'Replies', icon: MessageSquare, filterType: 'replied', content: <AllNotificationsView notifications={notificationsCache.reply[pages.reply]} openImageModal={openImageModal} /> },
   ];
 
   const [activeTab, setActiveTab] = useState<string>(notificationsNavItems[0].name);
+
+  const tabKey = notificationsNavItems.find(item => item.name === activeTab)?.filterType as 'all' | 'mention' | 'reply';
+  const currentPageForTab = pages[tabKey] ?? 1;
+  const total = totalAmount[tabKey];
+  const totalPages = total ? Math.min(Math.ceil(total / PAGE_SIZE), 5) : 1;
+
+  useEffect(() =>{
+    const markNotificationsAsRead = async () => {
+      await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/notifications/read`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+    }
+
+    markNotificationsAsRead();
+  }, [])
+
+
+  // this is used to fetch additional pages
+  const fetchNotifications = async (type: 'all' | 'mention' | 'reply', page: number) => {
+    try {
+      if (notificationsCache[type][page]) {
+        return; // Already cached
+      }
+
+      const typeKeyForRequest = type === 'mention' ? 'mentioned' : type === 'reply' ? 'replied' : 'all';
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/notifications/get`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          type: typeKeyForRequest,
+          page,
+        }),
+      });
+
+      console.log(`Response status for tab ${type}:`, res.status);
+
+      if (!res.ok) {
+        //setReceivedData('error');
+      }
+
+      const data = await res.json();
+      if (data) {
+        setNotificationsCache(prev => ({
+          ...prev,
+          [type]: {
+            ...prev[type],
+            [page]: data.notifications,
+          },
+        }));
+
+        console.log("Notifications cache:", notificationsCache);
+
+        if (page === 1 && totalAmount[type] === 0) {
+          setTotalAmount(prev => ({
+            ...prev,
+            [type]: data.totalAmount || 0,
+          }));
+        }
+      }
+    } catch (err) {
+      console.log("Error fetching notifications:", err);
+      //setReceivedData('error');
+    }
+  };
+
+  useEffect(() => {
+    const fetchCurrentTabNotifications = async () => {
+      let tabKey: 'all' | 'mention' | 'reply' = 'all'; // Default to 'all'
+      let temp = notificationsNavItems.find(item => item.name === activeTab)?.filterType as 'all' | 'mentioned' | 'replied';
+      if (temp === 'mentioned') {
+        tabKey = 'mention'; // Normalize to match cache keys
+      } else if (temp === 'replied') {
+        tabKey = 'reply'; // Normalize to match cache keys
+      }
+
+      //if (notificationsCache[tabKey][1]) return; // Already cached
+
+      console.log("", `Fetching notifications for tab: ${tabKey}, page: 1`);
+      await fetchNotifications(tabKey, 1);
+      console.log("", `Fetched notifications for tab: ${tabKey}, page: 1`);
+
+      setPages(prev => ({
+        ...prev,
+        [tabKey]: 1
+      }))
+    };
+
+    fetchCurrentTabNotifications();
+  }, [activeTab])
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -147,9 +361,14 @@ export default function NotificationsPage() {
               <nav className="bg-card p-4 rounded-lg shadow-lg border border-border flex flex-col space-y-1">
                 {notificationsNavItems.map((item) => {
                   const isActive = activeTab === item.name;
-                  const unreadCount = item.filterType === 'all' 
-                                      ? dummyNotifications.filter(n => !n.read).length
-                                      : dummyNotifications.filter(n => n.type === item.filterType && !n.read).length;
+                    const unreadCount =
+                    item.filterType === 'all'
+                      ? unreadNotifications.all ?? 0
+                      : item.filterType === 'mentioned'
+                      ? unreadNotifications.mention ?? 0
+                      : item.filterType === 'replied'
+                        ? unreadNotifications.reply ?? 0
+                        : 0;
                   return (
                     <button
                       key={item.name}
@@ -185,10 +404,42 @@ export default function NotificationsPage() {
             <div className="flex-1 md:w-3/4 lg:w-4/5">
               <div className="bg-card p-4 sm:p-6 rounded-lg shadow-lg border border-border min-h-[300px]"> {/* Added min-h for better empty state */}
                 {notificationsNavItems.find(item => item.name === activeTab)?.content}
+
+                {/* Pagination */}
+                {total !== null && totalPages > 1 && (
+                  <div className="flex justify-center mt-6 gap-2">
+                    {[...Array(totalPages)].map((_, idx) => {
+                      const page = idx + 1;
+                      const isActive = currentPageForTab === page;
+
+                      return (
+                        <button
+                          key={page}
+                          onClick={() => {
+                            if (page !== currentPageForTab) {
+                              setPages(prev => ({ ...prev, [tabKey]: page }));
+                              fetchNotifications(tabKey, page); // Only fetch if needed
+                            }
+                          }}
+                          className={`px-3 py-1 rounded-md text-sm border ${
+                            isActive
+                              ? 'bg-primary text-white border-primary'
+                              : 'bg-muted text-muted-foreground border-border hover:bg-accent'
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                
               </div>
             </div>
           </div>
         </div>
+
+        <ImageModal imageUrl={modalImage} onClose={closeImageModal} />
       </main>
     </div>
   );

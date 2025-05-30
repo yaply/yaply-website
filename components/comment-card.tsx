@@ -2,18 +2,19 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { MarkdownRenderer } from "./markdown-renderer";
 import { RiEyeCloseLine } from "react-icons/ri";
+import { Donegal_One } from "next/font/google";
 
 interface CommentType {
     id: string,
-    content: string,
+    content: string | null,
     commented_time: string,
     relevance: string | number,
-    parent_comment_id: string | number,
+    parent_comment_id: string | number | null,
     nested_level: string | number,
     replying_to: {
-      user_name: string,
-      user_display_name: string,
-    },
+      user_name: string | undefined,
+      user_display_name: string | null | undefined,
+    } | null,
     attachment: string | null,
     attachment_is_spoiler: boolean,
     is_edited: boolean,
@@ -21,17 +22,17 @@ interface CommentType {
     commentSection: {
       id: string,
       title: string,
-    },
-    timestamp: string | null,
+    } | null,
+    timestamp?: string | null,
 }
 
 interface UserDataType {
-    user_bio: string | null;
+    user_bio?: string | null;
     user_name: string;
     user_id: string;
     user_pfp?: string | null;
     user_display_name: string;
-    registered_at: string;
+    registered_at?: string;
     frequent_communities?: string[] | null;
 }
 
@@ -48,30 +49,39 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
   
     useEffect(() => {
         function formatTimestamp(isoTimestamp: string) {
+            let commentDate: Date;
+            // Check if it's a number (unix timestamp) or a string (ISO)
+            if (/^\d+$/.test(isoTimestamp)) {
+              // Assume unix timestamp in seconds or milliseconds
+              const num = Number(isoTimestamp);
+              // If it's 13 digits, it's ms; if 10, it's s
+              commentDate = new Date(num > 1e12 ? num : num * 1000);
+            } else {
+              commentDate = new Date(isoTimestamp);
+            }
             const now: Date = new Date();
-            const commentDate: Date = new Date(isoTimestamp);
             const diffInSeconds: number = Math.floor((now.getTime() - commentDate.getTime()) / 1000);
 
             if (diffInSeconds < 60) {
-                return "Just now";
+              return "Just now";
             } else if (diffInSeconds < 3600) {
-                const minutes = Math.floor(diffInSeconds / 60);
-                return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+              const minutes = Math.floor(diffInSeconds / 60);
+              return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
             } else if (diffInSeconds < 86400) {
-                const hours = Math.floor(diffInSeconds / 3600);
-                return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+              const hours = Math.floor(diffInSeconds / 3600);
+              return `${hours} hour${hours > 1 ? 's' : ''} ago`;
             } else if (diffInSeconds < 604800) {
-                const days = Math.floor(diffInSeconds / 86400);
-                return `${days} day${days > 1 ? 's' : ''} ago`;
+              const days = Math.floor(diffInSeconds / 86400);
+              return `${days} day${days > 1 ? 's' : ''} ago`;
             } else if (diffInSeconds < 2592000) {
-                const weeks = Math.floor(diffInSeconds / 604800);
-                return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+              const weeks = Math.floor(diffInSeconds / 604800);
+              return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
             } else if (diffInSeconds < 31536000) {
-                const months = Math.floor(diffInSeconds / 2592000);
-                return `${months} month${months > 1 ? 's' : ''} ago`;
+              const months = Math.floor(diffInSeconds / 2592000);
+              return `${months} month${months > 1 ? 's' : ''} ago`;
             } else {
-                const years = Math.floor(diffInSeconds / 31536000);
-                return `${years} year${years > 1 ? 's' : ''} ago`;
+              const years = Math.floor(diffInSeconds / 31536000);
+              return `${years} year${years > 1 ? 's' : ''} ago`;
             }
         }
         const formattedTime = formatTimestamp(comment.commented_time);
@@ -129,7 +139,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                         </span>
                       </div>
                     ) : null}
-                    {comment.replying_to && (
+                    {comment.replying_to && Object.keys(comment.replying_to).length > 0 && (
                         <div className="items-center gap-1 min-[550px]:flex hidden"> {/* This block is conditionally displayed */}
                         <span className="text-text-secondary/70">•</span> {/* Add dot separator */}
                         <span className="text-text-secondary/80 mr-0.5"> {/* Adjusted spacing */}
