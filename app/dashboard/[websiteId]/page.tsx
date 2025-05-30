@@ -2,7 +2,7 @@
 
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState, ReactNode, useMemo } from 'react';
+import { useEffect, useState, ReactNode, useMemo, useRef } from 'react';
 import { Header } from '@/components/Header';
 import { MessageSquare, BarChart3, Settings, Users, LucideIcon, ArrowLeft } from 'lucide-react';
 import { Input } from "@/components/ui/input"; // Assuming you have an Input component
@@ -60,9 +60,16 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
   ];
 
   const [activeStatusTab, setActiveStatusTab] = useState('all');
-  const [selectAll, setSelectAll] = useState(false);
+  const [selectedCommentIds, setSelectedCommentIds] = useState<Set<string>>(new Set());
   const [selectedCommentForModeration, setSelectedCommentForModeration] = useState<(typeof dummySiteComments[0]) | null>(null);
   const [isModerationModalOpen, setIsModerationModalOpen] = useState(false);
+  const [activeModalView, setActiveModalView] = useState<'details' | 'otherComments' | 'moderationHistory'>('details');
+
+  // State for search input and prefix dropdown
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isSearchPrefixDropdownOpen, setIsSearchPrefixDropdownOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Placeholder for actual filtering logic based on search, date, etc.
   const filteredComments = dummySiteComments.filter(comment => {
@@ -89,10 +96,62 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
     setIsModerationModalOpen(open);
     if (!open) {
       setSelectedCommentForModeration(null);
+      setActiveModalView('details'); // Reset view when modal closes
     }
   };
 
-    const handleDeleteComment = (commentId: string) => {
+  const handleSelectAllChange = (checked: boolean | 'indeterminate') => {
+    if (checked === true) {
+      setSelectedCommentIds(new Set(filteredComments.map(comment => comment.id)));
+    } else {
+      // This handles both false and indeterminate (which means user clicked to uncheck)
+      setSelectedCommentIds(new Set());
+    }
+  };
+
+  const handleIndividualCommentSelectChange = (commentId: string, checked: boolean | 'indeterminate') => {
+    setSelectedCommentIds(prevSelectedIds => {
+      const newSelectedIds = new Set(prevSelectedIds);
+      if (checked === true) {
+        newSelectedIds.add(commentId);
+      } else {
+        newSelectedIds.delete(commentId);
+      }
+      return newSelectedIds;
+    });
+  };
+
+  const selectAllCheckboxState: boolean | 'indeterminate' = useMemo(() => {
+    if (filteredComments.length === 0) return false;
+    if (selectedCommentIds.size === 0) return false;
+    if (selectedCommentIds.size === filteredComments.length) return true;
+    return 'indeterminate';
+  }, [selectedCommentIds, filteredComments]);
+
+  const handleSearchPrefixSelect = (prefix: string) => {
+    setSearchTerm(prefix);
+    setIsSearchPrefixDropdownOpen(false);
+    searchInputRef.current?.focus();
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        isSearchPrefixDropdownOpen &&
+        searchInputRef.current && !searchInputRef.current.contains(event.target as Node) &&
+        dropdownRef.current && !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsSearchPrefixDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isSearchPrefixDropdownOpen]);
+
+  const handleDeleteComment = (commentId: string) => {
     console.log(`Deleting comment ${commentId}`);
   };
 
@@ -101,19 +160,13 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
     console.log(`Approving comment ${commentId}`);
     // Add logic to update comment status in your actual data
   };
-  const handleRejectComment = (commentId: string) => {
-    console.log(`Rejecting comment ${commentId}`);
-    // Add logic to update comment status
-  };
   const handleWarnUser = (authorUsername: string) => {
     console.log(`Warning user ${authorUsername}`);
   };
   const handleBanUser = (authorUsername: string) => {
     console.log(`Banning user ${authorUsername}`);
   };
-  const handleEditCommentInModal = (commentId: string) => {
-     console.log(`Editing comment ${commentId} (in modal)`);
-  }
+
 
   return (
     <div className="border rounded-lg p-4 md:p-6 shadow-lg bg-card">
@@ -142,8 +195,40 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
       {/* Controls Bar: Search, Filters, Sort */}
       <div className="flex flex-col sm:flex-row gap-3 items-center mb-4">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input type="search" placeholder="Search comments..." className="pl-9 w-full h-9" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+          <Input
+            ref={searchInputRef}
+            type="search"
+            placeholder="Search comments..."
+            className="pl-9 w-full h-9"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onFocus={() => setIsSearchPrefixDropdownOpen(true)}
+            // Consider onBlur if more complex interactions are needed, but useEffect handles outside clicks
+          />
+          {isSearchPrefixDropdownOpen && (
+            <div
+              ref={dropdownRef}
+              className="absolute top-full mt-1 w-full bg-background border border-border rounded-md shadow-lg z-20 py-1"
+            >
+              <ul>
+                <li
+                  className="px-3 py-2 hover:bg-accent cursor-pointer text-sm flex items-center"
+                  onMouseDown={() => handleSearchPrefixSelect("username:")}
+                >
+                  <code className="bg-muted text-muted-foreground px-1.5 py-1 rounded-sm text-xs font-mono border border-primary">username:</code>
+                  <span className="ml-2 text-xs text-muted-foreground">search by username.</span>
+                </li>
+                <li
+                  className="px-3 py-2 hover:bg-accent cursor-pointer text-sm flex items-center"
+                  onMouseDown={() => handleSearchPrefixSelect("email:")}
+                >
+                  <code className="bg-muted text-muted-foreground px-1.5 py-1 rounded-sm text-xs font-mono border border-primary">email:</code>
+                  <span className="ml-2 text-xs text-muted-foreground">search by email address.</span>
+                </li>
+              </ul>
+            </div>
+          )}
         </div>
         <div className="flex gap-2 ml-auto w-full sm:w-auto">
           <Button variant="outline" size="sm" className="h-9 flex-grow sm:flex-grow-0">
@@ -167,24 +252,33 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
         </div>
       </div>
       
-      <div className="flex items-center justify-between mb-4 p-2 border-y border-border bg-muted/50">
+      <div className="flex items-center justify-between mb-4 p-2 border border-border bg-muted/50 min-h-[52px] rounded-md"> {/* Changed border-y to border and added rounded-md */}
         <div className="flex items-center gap-2">
           <Checkbox 
             id="select-all-comments" 
-            checked={selectAll} 
-            onCheckedChange={(checked) => setSelectAll(Boolean(checked))}
+            checked={selectAllCheckboxState}
+            onCheckedChange={handleSelectAllChange}
           />
           <label htmlFor="select-all-comments" className="text-sm font-medium">
-            Select All ({filteredComments.length})
+            Select All ({selectedCommentIds.size} / {filteredComments.length})
           </label>
         </div>
-        {/* Add bulk actions here if selectAll or individual items are checked */}
+        
+        {/* Bulk actions container - always rendered to reserve space */}
+        <div className={`flex gap-2 ${selectedCommentIds.size > 0 ? 'visible' : 'invisible'}`}>
+          <Button variant="outline" size="sm" className="text-green-600 border-green-500 hover:bg-green-50 hover:text-green-700">
+            Approve ({selectedCommentIds.size > 0 ? selectedCommentIds.size : ''})
+          </Button>
+          <Button variant="outline" size="sm" className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700">
+            Delete ({selectedCommentIds.size > 0 ? selectedCommentIds.size : ''})
+          </Button>
+        </div>
       </div>
 
       {/* Comments List */}
       {filteredComments.length > 0 ? (
         <div className="space-y-4">
-          {filteredComments.map(comment => (
+{filteredComments.map(comment => (
             <div 
               key={comment.id} 
               className="p-3 sm:p-4 border rounded-md bg-background shadow-sm transition-shadow"
@@ -193,6 +287,9 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
                 <Checkbox 
                   id={`comment-${comment.id}-checkbox`}
                   className="mt-1 flex-shrink-0"
+                  // Ensure these props are present and correct:
+                  checked={selectedCommentIds.has(comment.id)}
+                  onCheckedChange={(checkedState) => handleIndividualCommentSelectChange(comment.id, checkedState)}
                   onClick={(e) => e.stopPropagation()} 
                 />
                 <div className="flex-1 min-w-0"> {/* min-w-0 for text truncation */}
@@ -231,16 +328,6 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
                         onClick={(e) => { e.stopPropagation(); handleApproveComment(comment.id); }}
                       >
                         <CheckCircle className="mr-1.5 h-3.5 w-3.5" /> Approve
-                      </Button>
-                    )}
-                    {comment.status !== 'rejected' && (
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700"
-                        onClick={(e) => { e.stopPropagation(); handleRejectComment(comment.id); }}
-                      >
-                        <XCircleIcon className="mr-1.5 h-3.5 w-3.5" /> Reject
                       </Button>
                     )}
                     {/* NEW Delete Button in List */}
@@ -285,55 +372,104 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
               </DialogDescription>
             </DialogHeader>
             
-            <div className="flex-grow overflow-y-auto pr-2 space-y-6 py-4">
-              {/* Selected Comment Details */}
-              <div className="p-4 border rounded-md bg-muted/50">
-                <p className="text-xs text-muted-foreground mb-1">{new Date(selectedCommentForModeration.timestamp).toLocaleString()}</p>
-                <p className="text-base mb-2 break-words">{selectedCommentForModeration.text}</p>
-                {/* MODIFIED Status Badge in Modal */}
-                <span 
-                  className={`
-                    inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full
-                    ${
-                      selectedCommentForModeration.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-700 dark:text-green-100' :
-                      selectedCommentForModeration.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100' :
-                      'bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100' // for 'rejected'
-                    }
-                  `}
-                >
-                  {selectedCommentForModeration.status === 'approved' && <CheckCircle className="mr-1 h-3.5 w-3.5" />}
-                  {selectedCommentForModeration.status === 'pending' && <Clock className="mr-1 h-3.5 w-3.5" />}
-                  {selectedCommentForModeration.status === 'rejected' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
-                  Status: {selectedCommentForModeration.status.charAt(0).toUpperCase() + selectedCommentForModeration.status.slice(1)}
-                </span>
+            {/* Main Modal Content Area */}
+            <div className="flex-1 flex flex-col overflow-hidden py-4"> {/* Allows content to grow and footer to stick */}
+              
+              {/* Scrollable Content Pane */}
+              <div className="flex-1 overflow-y-auto px-1 sm:px-2 space-y-4">
+                {activeModalView === 'details' && (
+                  <>
+                    {/* Selected Comment Details */}
+                    <div className="p-3 sm:p-4 border rounded-md bg-muted/50">
+                      <p className="text-xs text-muted-foreground mb-1">{new Date(selectedCommentForModeration.timestamp).toLocaleString()}</p>
+                      <p className="text-base mb-2 break-words">{selectedCommentForModeration.text}</p>
+                      <span
+                        className={`
+                          inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full
+                          ${
+                            selectedCommentForModeration.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-700 dark:text-green-100' :
+                            selectedCommentForModeration.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100' :
+                            'bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100'
+                          }
+                        `}
+                      >
+                        {selectedCommentForModeration.status === 'approved' && <CheckCircle className="mr-1 h-3.5 w-3.5" />}
+                        {selectedCommentForModeration.status === 'pending' && <Clock className="mr-1 h-3.5 w-3.5" />}
+                        {selectedCommentForModeration.status === 'rejected' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
+                        Status: {selectedCommentForModeration.status.charAt(0).toUpperCase() + selectedCommentForModeration.status.slice(1)}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {activeModalView === 'otherComments' && (
+                  <>
+                    <h4 className="font-semibold text-md px-1">Other Comments by {selectedCommentForModeration.author}</h4>
+                    {(dummySiteComments.filter(c => c.author === selectedCommentForModeration.author && c.id !== selectedCommentForModeration.id).length > 0) ? (
+                      <div className="space-y-2">
+                        {dummySiteComments
+                          .filter(c => c.author === selectedCommentForModeration.author && c.id !== selectedCommentForModeration.id)
+                          .map(comment => (
+                            <div key={comment.id} className="p-2.5 border rounded-md text-xs bg-background shadow-sm">
+                              <p className="text-muted-foreground text-[11px] mb-0.5">{new Date(comment.timestamp).toLocaleString()} - <span className={`font-medium ${comment.status === 'approved' ? 'text-green-600' : comment.status === 'pending' ? 'text-yellow-600' : 'text-red-600'}`}>{comment.status}</span></p>
+                              <p className="text-foreground break-words text-[13px]">{comment.text}</p>
+                            </div>
+                          ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground px-1">No other comments found from this author.</p>
+                    )}
+                  </>
+                )}
+
+                {activeModalView === 'moderationHistory' && (
+                  <>
+                    <h4 className="font-semibold text-md px-1">Moderation History for {selectedCommentForModeration.author}</h4>
+                    {(dummyAuthorModerationHistory[selectedCommentForModeration.author] || []).length > 0 ? (
+                      <div className="space-y-2">
+                        {(dummyAuthorModerationHistory[selectedCommentForModeration.author] || []).map(entry => (
+                          <div key={entry.id} className="p-2.5 border rounded-md text-xs bg-background shadow-sm">
+                            <p className="text-[11px] text-muted-foreground mb-0.5">
+                              <strong className="text-foreground">{entry.type.toUpperCase()}</strong> on {new Date(entry.date).toLocaleDateString()} by {entry.moderator}
+                            </p>
+                            <p className="text-[13px] text-foreground break-words">{entry.reason}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground px-1">No prior moderation history for this author.</p>
+                    )}
+                  </>
+                )}
               </div>
 
-              {/* Author's Other Comments */}
-              <div>
-                <h4 className="text-md font-semibold mb-2">Other Comments by {selectedCommentForModeration.author} ({dummySiteComments.filter(c => c.author === selectedCommentForModeration.author && c.id !== selectedCommentForModeration.id).length})</h4>
-                {dummySiteComments.filter(c => c.author === selectedCommentForModeration.author && c.id !== selectedCommentForModeration.id).length > 0 ? (
-                  <div className="space-y-2 max-h-40 overflow-y-auto border rounded-md p-3 bg-background">
-                    {dummySiteComments.filter(c => c.author === selectedCommentForModeration.author && c.id !== selectedCommentForModeration.id).map(comment => (
-                      <div key={comment.id} className="p-2 border-b text-xs">
-                        <p className="text-muted-foreground">{new Date(comment.timestamp).toLocaleDateString()}: <span className="text-foreground break-all">{comment.text.substring(0, 100)}{comment.text.length > 100 ? '...' : ''}</span> ({comment.status})</p>
-                      </div>
-                    ))}
+              {/* Action Buttons Area (at the bottom of the scrollable pane) */}
+              <div className="px-1 sm:px-2 pt-3 mt-auto">
+                {activeModalView === 'details' && (
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:flex-1 justify-start text-left"
+                      onClick={() => setActiveModalView('otherComments')}
+                    >
+                      View Other Comments ({dummySiteComments.filter(c => c.author === selectedCommentForModeration.author && c.id !== selectedCommentForModeration.id).length})
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:flex-1 justify-start text-left"
+                      onClick={() => setActiveModalView('moderationHistory')}
+                    >
+                      View Moderation History ({(dummyAuthorModerationHistory[selectedCommentForModeration.author] || []).length})
+                    </Button>
                   </div>
-                ) : <p className="text-sm text-muted-foreground">No other comments found from this author.</p>}
-              </div>
-
-              {/* Author's Moderation History */}
-              <div>
-                <h4 className="text-md font-semibold mb-2">Moderation History for {selectedCommentForModeration.author}</h4>
-                {(dummyAuthorModerationHistory[selectedCommentForModeration.author] || []).length > 0 ? (
-                  <div className="space-y-2 max-h-40 overflow-y-auto border rounded-md p-3 bg-background">
-                    {(dummyAuthorModerationHistory[selectedCommentForModeration.author] || []).map(entry => (
-                      <div key={entry.id} className="p-2 border-b text-xs">
-                        <p><strong>{entry.type.toUpperCase()}</strong> on {new Date(entry.date).toLocaleDateString()} by {entry.moderator}: <span className="text-muted-foreground">{entry.reason}</span></p>
-                      </div>
-                    ))}
-                  </div>
-                ) : <p className="text-sm text-muted-foreground">No prior moderation history for this author.</p>}
+                )}
+                {(activeModalView === 'otherComments' || activeModalView === 'moderationHistory') && (
+                  <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setActiveModalView('details')}>
+                    <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Details
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -355,14 +491,7 @@ const ModerateCommentsDashboard = ({ websiteName }: { websiteName?: string }) =>
                 >
                   <UserX className="mr-1.5 h-3.5 w-3.5" /> Ban User
                 </Button>
-                 <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full sm:w-auto"
-                  onClick={() => handleEditCommentInModal(selectedCommentForModeration.id)}
-                >
-                  <Edit3 className="mr-1.5 h-3.5 w-3.5" /> Edit Comment
-                </Button>
+                 
               </div>
               <DialogClose asChild>
                 <Button variant="ghost" size="sm" className="w-full sm:w-auto">Close</Button>
