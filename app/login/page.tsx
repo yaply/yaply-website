@@ -10,9 +10,9 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 
-                       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.className = savedTheme;
+    // const savedTheme = localStorage.getItem('theme') || 
+    //                    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // document.documentElement.className = savedTheme; // REMOVE OR COMMENT OUT THIS LINE
     window.document.title = "Login | Yaply";
   }, []);
 

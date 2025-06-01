@@ -5,20 +5,16 @@ import { FcGoogle } from "react-icons/fc";
 import { FaDiscord, FaFacebook } from "react-icons/fa";
 import { RiHome2Line, RiEyeLine, RiEyeOffLine } from "react-icons/ri"; 
 
-export default function RegisterPopup() { 
+export default function RegisterPopup() {
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    // Using theme logic from your existing file
-    const openerTheme = window.opener?.document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    const savedTheme = localStorage.getItem('theme') || openerTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.className = savedTheme; 
-
-    window.document.title = "Register | Yaply";
+    // const savedTheme = localStorage.getItem('theme') || 
+    //                    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // document.documentElement.className = savedTheme; // REMOVE OR COMMENT OUT THIS LINE
+    window.document.title = "Login | Yaply";
   }, []);
-
-
 
   const handleOAuthLogin = (provider: string) => {
     const state = encodeURIComponent(JSON.stringify({ from: 'landing' }));

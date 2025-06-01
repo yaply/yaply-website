@@ -97,7 +97,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className={`group border-b border-border pb-4 last:border-0`}
+            className={`group border-border pb-4 last:border-0`}
         >
         <div className="flex gap-2 sm:gap-3">
           {/* This div seems to be the intended structure for avatar on left, content on right */}
