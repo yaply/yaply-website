@@ -31,8 +31,7 @@ export default function DashboardPage() {
   };
 
   const handleCreateNewWebsite = () => {
-    console.log('Navigate to create new website page/modal');
-    alert("Create new website functionality to be implemented!");
+    router.push('/dashboard/create');
   };
 
   // The conditional rendering for selectedWebsite might be removed if navigation is immediate
