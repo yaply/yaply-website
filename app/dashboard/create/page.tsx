@@ -129,7 +129,8 @@ export default function CreateWebsitePage() {
           variant="outline" 
           className="mb-4"
         >
-          &larr; Back to Dashboard
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Dashboard
         </Button>
 
         <div className="space-y-6">
