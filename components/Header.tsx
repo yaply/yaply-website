@@ -79,10 +79,10 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
           const data = await response.json();
           setHasNewNotifications(data.hasUnread || false);
         } else {
-          console.error("Failed to check notifications");
+          setHasNewNotifications(false);
         }
       } catch (error) {
-        console.error("Error checking notifications:", error);
+        setHasNewNotifications(false);
       }
     }
 
