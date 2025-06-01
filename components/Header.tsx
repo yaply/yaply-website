@@ -48,6 +48,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
 
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
+  const [hasNewNotifications, setHasNewNotifications] = useState<boolean>(false);
 
   const [showHeader, setShowHeader] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -76,14 +77,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
 
         if (response.ok) {
           const data = await response.json();
-          setUserData((prevData) => {
-            if (!prevData) return prevData; // or return a default object if you want to initialize
-
-            return {
-              ...prevData,
-              hasNotifications: data.hasUnread,
-            };
-          });
+          setHasNewNotifications(data.hasUnread || false);
         } else {
           console.error("Failed to check notifications");
         }
@@ -332,7 +326,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
                         className="h-full w-full rounded-full object-cover"
                       />
                       {/* Pulsating Ring Effect for Notifications */}
-                    {userData?.hasNotifications && (
+                    {hasNewNotifications && (
                         <>
                           <span className="absolute -inset-0.5 rounded-full border-2 border-primary opacity-75 animate-ping"></span>
                           <span className="absolute -inset-0.5 rounded-full border border-primary/50"></span>
@@ -384,7 +378,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
                     {/* Notifications Item */}
                     <DropdownMenuItem asChild className="focus:bg-accent cursor-pointer p-0">
                       <Link href="/notifications" className="w-full px-2 py-1.5 flex items-center justify-end">
-                        {userData?.hasNotifications && (
+                        {hasNewNotifications && (
                           <span className="mr-2 h-2 w-2 flex-shrink-0 rounded-full bg-primary"></span>
                         )}
                         <span>Notifications</span>

@@ -22,10 +22,11 @@ import {
 } from "@/components/ui/dialog";
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Bot, Flag, Shield, AlertCircle } from 'lucide-react';
+import UserManagementDashboard from '@/components/user-management-dashboard';
 
 // --- Dummy Data & Interfaces ---
 const dummyWebsites = [
-  { id: '1', name: 'My Awesome Blog', url: 'https://awesomeblog.com', data: "Blog specific data..." },
+  { id: 'anikuro', name: 'Anikuro', url: 'https://anikuro.ru', data: "Blog specific data..." },
   { id: 'dummy-1', name: 'Dummy Project Alpha', url: 'https://dummy-alpha.example.com', data: "Alpha project details..." },
 ];
 
@@ -860,19 +861,6 @@ const SiteSettingsDashboard = ({ websiteName }: { websiteName?: string }) => (
   </div>
 );
 
-const UserManagementDashboard = ({ websiteName }: { websiteName?: string }) => (
-  <div className="border rounded-lg p-6 shadow-lg bg-card">
-    <h3 className="text-xl font-semibold mb-4">User Management Panel for {websiteName || "your site"}</h3>
-    <p className="text-muted-foreground">
-      Manage users, roles, and permissions related to this website.
-    </p>
-    <div className="mt-6 p-4 border-dashed border-2 border-border rounded-md min-h-[200px] flex items-center justify-center">
-      <p className="text-muted-foreground">UNIQUE TEXT: User list and management tools will be here.</p>
-    </div>
-  </div>
-);
-// --- End Dummy Content Components ---
-
 interface DashboardNavItem {
   name: string;
   icon: LucideIcon;
@@ -888,15 +876,23 @@ export default function WebsiteDashboardPage() {
   
   const [websiteDetails, setWebsiteDetails] = useState<Website | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const [userData, setUserData] = useState<any>(null); // Placeholder for user data, if needed
   
+  useEffect(() => {
+      console.log("User Data Page.tsx:", userData);
+  }, [userData]);
+
   const websiteId = params.websiteId as string; 
+
+  console.log(`[Dashboard Page] Loaded with websiteId: ${websiteId}, search params: ${nextSearchParams.toString()}`);
 
   const dashboardNavItems: DashboardNavItem[] = useMemo(() => [
     { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'comments' },
     { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'analytics' },
     { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },
-    { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'users' },
-  ], [websiteDetails?.name]);
+    { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={userData} />, pathSuffix: 'users' },
+  ], [websiteId, userData]);
   
   const [activeDashboardSectionName, setActiveDashboardSectionName] = useState<string>(() => 
     dashboardNavItems.length > 0 ? dashboardNavItems[0].name : ''
@@ -985,7 +981,7 @@ export default function WebsiteDashboardPage() {
   if (!websiteDetails) {
     return (
       <>
-        <Header />
+        <Header setUserDataOutside={setUserData} />
         <main className="container mx-auto p-4 md:p-8 mt-14">
           <Button onClick={handleGoBackToSelection} variant="outline" className="mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Website Selection
@@ -1001,7 +997,7 @@ export default function WebsiteDashboardPage() {
 
   return (
     <>
-      <Header />
+      <Header setUserDataOutside={setUserData} />
       <main className="flex-1 py-10 md:py-12 mt-2">
         <div className="container px-4 md:px-6">
           <div className="mb-8">

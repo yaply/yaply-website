@@ -9,7 +9,7 @@ import { Header } from '@/components/Header'; // Import the Header component
 
 // ... (dummyWebsites and Website interface remain the same) ...
 const dummyWebsites = [
-  { id: '1', name: 'My Awesome Blog', url: 'https://awesomeblog.com' },
+  { id: 'anikuro', name: 'Anikuro', url: 'https://anikuro.ru' },
   { id: 'dummy-1', name: 'Dummy Project Alpha', url: 'https://dummy-alpha.example.com' },
 ];
 
