@@ -4,11 +4,12 @@ import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState, useMemo } from 'react';
 import { Header } from '@/components/Header';
-import { MessageSquare, BarChart3, Settings, Users, ArrowLeft } from 'lucide-react';
+import { MessageSquare, BarChart3, Settings, Users, ArrowLeft, UserX } from 'lucide-react';
 import ModerateCommentsDashboard from '@/components/dashboard/ModerateCommentsDashboard';
 import AnalyticsDashboard from '@/components/dashboard/AnalyticsDashboard';
 import SiteSettingsDashboard from '@/components/dashboard/SiteSettingsDashboard';
 import UserManagementDashboard from '@/components/user-management-dashboard';
+import ModeratedUsersDashboard from '@/components/dashboard/ModeratedUsersDashboard';
 import { Website, DashboardNavItem } from '@/components/types/dashboard';
 
 // Move dummy data to a separate file later if needed
@@ -30,6 +31,7 @@ export default function WebsiteDashboardPage() {
 
   const dashboardNavItems: DashboardNavItem[] = useMemo(() => [
     { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'comments' },
+        { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'moderated-users' },
     { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'analytics' },
     { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },
     { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={userData} />, pathSuffix: 'users' },

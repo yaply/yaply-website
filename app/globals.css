@@ -225,3 +225,10 @@
   background-color: var(--color-popover);
 }
 
+@media (max-width: 640px) {
+  .cookie-modal {
+    margin-right: 16px !important;
+    width: calc(100vw - 32px) !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+}
