@@ -2,6 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+
+declare global {
+  interface Window {
+    __websiteCheckTimeout?: ReturnType<typeof setTimeout>;
+  }
+}
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from '@/components/ui/input';
@@ -21,15 +27,19 @@ export default function CreateWebsitePage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     websiteName: '',
-    organization: ''
+    websiteId: '',
+    websiteDomain: '',
   });
   const [errors, setErrors] = useState({
     websiteName: '',
-    organization: ''
+    websiteId: '',
+    websiteDomain: '',
   });
   const [loggedInUserProfile, setLoggedInUserProfile] = useState<LoggedInUserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [disableSubmitButton, setDisableSubmitButton] = useState<boolean>(true);
 
   // Fetch user email
   useEffect(() => {
@@ -70,19 +80,24 @@ export default function CreateWebsitePage() {
   const validateForm = () => {
     const newErrors = {
       websiteName: '',
-      organization: ''
+      websiteId: '',
+      websiteDomain: '',
     };
 
     if (!formData.websiteName.trim()) {
       newErrors.websiteName = 'Website name is required';
     }
 
-    if (!formData.organization.trim()) {
-      newErrors.organization = 'Organization is required';
+    if (!formData.websiteId.trim()) {
+      newErrors.websiteId = 'Website shortname is required';
+    }
+
+    if (!formData.websiteDomain.trim()) {
+      newErrors.websiteDomain = 'Website domain is required';
     }
 
     setErrors(newErrors);
-    return !newErrors.websiteName && !newErrors.organization;
+    return !newErrors.websiteName && !newErrors.websiteId && !newErrors.websiteDomain;
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -97,17 +112,125 @@ export default function CreateWebsitePage() {
         ...prev,
         [field]: ''
       }));
+      setDisableSubmitButton(false);
     }
-  };
 
-  const handleSubmit = (e: React.FormEvent) => {
+    if (formData.websiteDomain.length === 0 || formData.websiteId.length === 0 || formData.websiteName.length === 0) {
+      setDisableSubmitButton(true);
+    }
+
+    // Set errors if needed
+    if (field === "websiteName") {
+      const valid = /^[A-Za-z0-9 ]{3,60}$/.test(value.trim());
+      if (!valid) {
+        setErrors(prev => ({
+          ...prev,
+          websiteName: "Website name must be 3-60 characters, letters, numbers, and spaces only."
+        }));
+        setDisableSubmitButton(true);
+      }
+    } else if (field === "websiteDomain") {
+      // Accepts domain or full URL, but not with path
+      const domainRegex = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/)?$/;
+      if (!domainRegex.test(value.trim())) {
+        setErrors(prev => ({
+          ...prev,
+          websiteDomain: "Enter a valid domain (e.g. example.com or https://example.com). No paths allowed."
+        }));
+        setDisableSubmitButton(true);
+      }
+    } else if (field === "websiteId") {
+      const valid = /^[A-Za-z0-9]{3,60}$/.test(value.trim());
+      if (!valid) {
+        setErrors(prev => ({
+          ...prev,
+          websiteId: "Shortname must be 3-60 characters, letters and numbers only, no spaces."
+        }));
+        setDisableSubmitButton(true);
+      }
+    }
+
+    // Debounced async check for websiteId and websiteDomain
+    if (field === "websiteId" || field === "websiteDomain") {
+      if (window.__websiteCheckTimeout) clearTimeout(window.__websiteCheckTimeout);
+      window.__websiteCheckTimeout = setTimeout(async () => {
+        if (field === "websiteId" && value.trim()) {
+          try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/check_website_id`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ website_id: value.trim() })
+          });
+          const data = await res.json();
+          if (res.status === 409 || data.status === "taken") {
+            setErrors(prev => ({
+              ...prev,
+              websiteId: "This shortname is already taken."
+            }));
+            setDisableSubmitButton(true);
+          }
+          } catch (err) {
+          // Optionally handle error
+          }
+        }
+        if (field === "websiteDomain" && value.trim()) {
+          try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/check_website_url`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ website_url: value.trim() })
+          });
+          const data = await res.json();
+          if (res.status === 409 || data.status === "taken") {
+            setErrors(prev => ({
+              ...prev,
+              websiteDomain: "This domain is already registered."
+            }));
+            setDisableSubmitButton(true);
+          }
+          } catch (err) {
+          // Optionally handle error
+          }
+        }
+      })
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
+    setSubmitError(null);
+
+    // Optionally disable the button by setting a loading state (not shown in this snippet)
+
     if (validateForm()) {
-      console.log('Creating website with data:', formData);
-      // TODO: Implement actual website creation logic
-      alert('Website creation functionality to be implemented!');
-      // router.push('/dashboard');
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/create_website`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            website_id: formData.websiteId.trim(),
+            url: formData.websiteDomain.trim(),
+            name: formData.websiteName.trim(),
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.status === "error") {
+          setSubmitError(data.message || "Something went wrong, try again later.");
+          setDisableSubmitButton(true);
+          return;
+        }
+
+        // Redirect to onboarding
+        router.push(`/dashboard/${formData.websiteId.trim()}?onboarding=true`);
+      } catch (err) {
+        setSubmitError("Something went wrong, try again later.");
+      }
     }
   };
 
@@ -137,7 +260,7 @@ export default function CreateWebsitePage() {
           <div>
             <h1 className="text-3xl font-bold mb-2">Create New Website</h1>
             <p className="text-muted-foreground">
-              Set up a new website to start managing with Yaply
+              Set up a new website to start managing with Yaply. We're so excited to have you!
             </p>
           </div>
 
@@ -146,7 +269,7 @@ export default function CreateWebsitePage() {
             <CardHeader>
               <CardTitle className="text-lg">Site Owner</CardTitle>
               <CardDescription>
-                This website will be associated with the following account
+                This website will be associated with the following account:
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -181,6 +304,7 @@ export default function CreateWebsitePage() {
                 >
                   login with a different account
                 </Button>
+                Please note that you may not change ownership of the website at a later point.
               </p>
             </CardContent>
           </Card>
@@ -190,25 +314,25 @@ export default function CreateWebsitePage() {
             <CardHeader>
               <CardTitle className="text-lg">Website Details</CardTitle>
               <CardDescription>
-                Provide the basic information for your new website
+                Provide the basic information for your new website.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="organization">
-                    Organization <span className="text-red-500">*</span>
+                  <Label htmlFor="websiteDomain">
+                    Website domain <span className="text-red-500">*</span>
                   </Label>
                   <Input
-                    id="organization"
+                    id="websiteDomain"
                     type="text"
-                    placeholder="Enter your organization name"
-                    value={formData.organization}
-                    onChange={(e) => handleInputChange('organization', e.target.value)}
-                    className={errors.organization ? 'border-red-500' : ''}
+                    placeholder="Enter your website domain"
+                    value={formData.websiteDomain}
+                    onChange={(e) => handleInputChange('websiteDomain', e.target.value)}
+                    className={errors.websiteDomain? 'border-red-500' : ''}
                   />
-                  {errors.organization && (
-                    <p className="text-sm text-red-500">{errors.organization}</p>
+                  {errors.websiteDomain && (
+                    <p className="text-sm text-red-500">{errors.websiteDomain}</p>
                   )}
                 </div>
 
@@ -229,8 +353,26 @@ export default function CreateWebsitePage() {
                   )}
                 </div>
 
+                <div className="space-y-2">
+                  <Label htmlFor="websiteId">
+                    Website Shortname <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="websiteId"
+                    type="text"
+                    placeholder="Enter your website shortname."
+                    value={formData.websiteId}
+                    onChange={(e) => handleInputChange('websiteId', e.target.value)}
+                    className={errors.websiteId ? 'border-red-500' : ''}
+                  />
+                  <p className="text-sm text-muted-foreground">This will be used to identify your website. No spaces allowed.</p>
+                  {errors.websiteId && (
+                    <p className="text-sm text-red-500">{errors.websiteId}</p>
+                  )}
+                </div>
+
                 <div className="flex gap-3 pt-4">
-                  <Button type="submit" className="flex-1">
+                  <Button type="submit" className="flex-1" disabled={disableSubmitButton}>
                     Create Website
                   </Button>
                   <Button 
@@ -241,6 +383,9 @@ export default function CreateWebsitePage() {
                   >
                     Cancel
                   </Button>
+                  {submitError && (
+                    <p className="text-sm text-red-500">{submitError}</p>
+                  )}
                 </div>
               </form>
             </CardContent>

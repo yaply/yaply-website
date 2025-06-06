@@ -1,29 +1,58 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle } from 'lucide-react';
-import { Header } from '@/components/Header'; // Import the Header component
-
-// ... (dummyWebsites and Website interface remain the same) ...
-const dummyWebsites = [
-  { id: 'anikuro', name: 'Anikuro', url: 'https://anikuro.ru' },
-  { id: 'dummy-1', name: 'Dummy Project Alpha', url: 'https://dummy-alpha.example.com' },
-];
+import { Header } from '@/components/Header'; 
 
 interface Website {
   id: string;
   name: string;
   url?: string;
+  type?: string;
 }
-
 
 export default function DashboardPage() {
   const router = useRouter();
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
-  const [managedWebsites, setManagedWebsites] = useState<Website[]>(dummyWebsites);
+  const [managedWebsites, setManagedWebsites] = useState<Website[] | null>(null);
+
+  useEffect(() => {
+    const fetchWebsites = async () => {
+      try {
+        const res = await fetch(
+            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/list`,
+          {
+            method: 'GET',
+            credentials: 'include',
+          }
+        );
+
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          const owned = (data.ownedWebsites || []).map((w: Website) => ({
+            ...w,
+            type: 'owned',
+          }));
+
+          const moderated = (data.moderatedWebsites || []).map((w: Website) => ({
+            ...w,
+            type: 'moderated',
+          }));
+
+          setManagedWebsites([...owned, ...moderated]);
+        } else {
+          setManagedWebsites([]);
+        }
+      } catch (err) {
+        setManagedWebsites([]);
+      }
+    };
+    fetchWebsites();
+  }, [])
 
   const handleSelectWebsite = (website: Website) => {
     setSelectedWebsite(website);
@@ -34,8 +63,6 @@ export default function DashboardPage() {
     router.push('/dashboard/create');
   };
 
-  // The conditional rendering for selectedWebsite might be removed if navigation is immediate
-  // For now, let's assume it might still be shown briefly or if navigation fails.
   if (selectedWebsite) {
     return (
       <>
@@ -45,7 +72,9 @@ export default function DashboardPage() {
             &larr; Back to Website Selection
           </Button>
           <h1 className="text-3xl font-bold mb-6">Dashboard for: {selectedWebsite.name}</h1>
-          <p>Welcome to the dashboard for {selectedWebsite.name}. More content coming soon!</p>
+            <div className="flex items-center justify-center h-64">
+              <p>Loading dashboard for {selectedWebsite.name}</p>
+            </div>
         </div>
       </>
     );
@@ -62,7 +91,11 @@ export default function DashboardPage() {
           </Button>
         </div>
 
-        {managedWebsites.length > 0 ? (
+        {managedWebsites === null ? (
+          <div className="text-center py-10">
+            <p className="text-lg text-muted-foreground mb-4">Loading, one moment...</p>
+          </div>
+        ) : managedWebsites.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {managedWebsites.map((site) => (
               <Card 
@@ -71,13 +104,19 @@ export default function DashboardPage() {
                 onClick={() => handleSelectWebsite(site)}
               >
                 <CardHeader>
-                  <CardTitle>{site.name}</CardTitle>
+                  <CardTitle>{site.name || site.id}</CardTitle>
                   {site.url && <CardDescription>{site.url}</CardDescription>}
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    Click to view dashboard.
-                  </p>
+                    <p className="text-sm text-muted-foreground">
+                    You{' '}
+                    <span
+                      className="font-semibold text-blue-700"
+                    >
+                      {site.type === 'owned' ? 'OWN' : 'MODERATE'}
+                    </span>{' '}
+                    this website.
+                    </p>
                 </CardContent>
                 <CardFooter>
                   <Button variant="outline" className="w-full" onClick={(e) => { e.stopPropagation(); handleSelectWebsite(site); }}>
