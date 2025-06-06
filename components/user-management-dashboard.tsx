@@ -1,5 +1,5 @@
-
 import React, { JSX } from "react";
+import { Search, UserPlus, Crown, Shield, X } from "lucide-react";
 
 export function UserManagementDashboard({ websiteId, userData }: { websiteId?: string, userData?: any }): JSX.Element {
     type Moderator = {
@@ -42,7 +42,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
         };
 
         if (userData) {
-            fetchModerators(); // refetch when userData becomes available
+            fetchModerators();
         }
     }, [userData, websiteId]);
 
@@ -61,7 +61,6 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
             return;
         }
 
-        // Update the state to remove the moderator
         setWebsiteModerators(prev => prev.filter(mod => mod.user_name !== userName));
     }
 
@@ -103,85 +102,224 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
         return () => clearTimeout(handler);
     }, [searchValue]);
 
+    const isUserOwner = websiteModerators.some(
+        (mod) => mod.user_id === userData?.userId && mod.role === "owner"
+    );
+
     return (
-        <div className="border rounded-lg p-6 shadow-lg bg-card">
-            <h3 className="text-xl font-semibold mb-4">User Management Panel for {websiteId || "your site"}</h3>
-            <p className="text-muted-foreground">
-                Manage users, roles, and permissions related to this website.
-            </p>
+        <div className="space-y-8">
+            {/* Header Section */}
+            <div className="border rounded-lg p-6 shadow-lg bg-card">
+                <div className="space-y-4">
+                    <div>
+                        <h3 className="text-xl font-semibold">User Management</h3>
+                        <p className="text-sm text-muted-foreground">
+                            Manage moderators and permissions for your website. Only owners can add or remove moderators.
+                        </p>
+                    </div>
+                    
+                    {isUserOwner && (
+                        <button
+                            onClick={() => setShowAddModerator(true)}
+                            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+                        >
+                            <UserPlus className="h-4 w-4" />
+                            Add Moderator
+                        </button>
+                    )}
+                </div>
+            </div>
 
-            {websiteModerators.some(
-                    (mod) => mod.user_id === userData?.userId && mod.role === "owner"
-                ) && (
-                    <button
-                        className="bg-green-600 hover:bg-gray-300 mt-4 px-4 py-2 rounded text-white text-sm font-semibold transition"
-                        onClick={() => setShowAddModerator(true)}
-                    >
-                        Add Moderator
-                    </button>
-                )}  
+            {/* Moderators List Section */}
+            <div className="border rounded-lg p-6 shadow-lg bg-card">
+                <div className="space-y-6">
+                    <div>
+                        <h4 className="text-lg font-medium">Current Moderators</h4>
+                        <p className="text-sm text-muted-foreground">
+                            People who can moderate content on your website.
+                        </p>
+                    </div>
 
+                    <div className="space-y-3">
+                        {websiteModerators.length === 0 ? (
+                            <div className="text-center py-8">
+                                <Shield className="mx-auto h-12 w-12 text-muted-foreground/50" />
+                                <p className="mt-2 text-sm text-muted-foreground">No moderators found</p>
+                            </div>
+                        ) : (
+                            websiteModerators
+                                .slice()
+                                .sort((a: any, b: any) => {
+                                    if (a.role === "owner") return -1;
+                                    if (b.role === "owner") return 1;
+                                    return 0;
+                                })
+                                .map((mod: any) => {
+                                    const isCurrentUser = userData?.userId && mod.user_id === userData.userId;
+                                    const isOwner = mod.role === "owner";
 
-            {showAddModerator && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6 w-full max-w-md relative">
-                        <h4 className="text-lg font-semibold mb-4">Add Moderator</h4>
-                        <input
-                            type="text"
-                            className="w-full border border-gray-300 dark:border-gray-700 rounded px-3 py-2 mb-3 focus:outline-none focus:ring"
-                            placeholder="Search users by username..."
-                            value={searchValue}
-                            onChange={e => {
-                                setSearchValue(e.target.value);
-                                setSelectedUser(null);
-                            }}
-                            autoFocus
-                        />
-                        {searchValue && (
-                            <ul className="max-h-48 overflow-y-auto mb-3 border border-gray-200 dark:border-gray-700 rounded">
-                                {searchResults.length === 0 && (
-                                    <li className="p-3 text-muted-foreground text-center">No users found.</li>
-                                )}
-                                {searchResults.map((user: any) => (
-                                    <li
-                                        key={user.user_id}
-                                        className={`flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 rounded ${selectedUser?.user_id === user.user_id ? "bg-blue-100 dark:bg-blue-900/30" : ""}`}
-                                        onClick={() => setSelectedUser(user)}
-                                    >
-                                        {user.user_pfp ? (
-                                            <img
-                                                src={user.user_pfp}
-                                                alt={user.user_display_name || user.user_name}
-                                                className="w-8 h-8 rounded-full object-cover"
-                                            />
-                                        ) : (
-                                            <span className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold text-sm">
-                                                {user.user_display_name?.[0]?.toUpperCase() || user.user_name?.[0]?.toUpperCase() || "?"}
-                                            </span>
-                                        )}
-                                        <div>
-                                            <div className="font-medium">{user.user_display_name || user.user_name}</div>
-                                            <div className="text-xs text-muted-foreground">@{user.user_name}</div>
+                                    return (
+                                        <div
+                                            key={mod.user_id || mod.user_name}
+                                            className={`flex items-center justify-between p-4 border border-border rounded-lg bg-background ${
+                                                isCurrentUser ? "ring-2 ring-primary/20 bg-primary/5" : ""
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-4">
+                                                <div className="relative">
+                                                    {mod.user_pfp ? (
+                                                        <img
+                                                            src={mod.user_pfp}
+                                                            alt={mod.user_display_name || mod.user_name}
+                                                            className="w-12 h-12 rounded-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                                                            <span className="text-muted-foreground font-semibold">
+                                                                {(mod.user_display_name || mod.user_name)?.[0]?.toUpperCase() || "?"}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    {isOwner && (
+                                                        <Crown className="absolute -top-1 -right-1 h-5 w-5 text-yellow-500" />
+                                                    )}
+                                                </div>
+                                                <div className="space-y-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="font-medium">
+                                                            {mod.user_display_name || mod.user_name}
+                                                        </span>
+                                                        {isCurrentUser && (
+                                                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                                                                You
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                                        <span>@{mod.user_name}</span>
+                                                        <span>•</span>
+                                                        <span className={`font-medium ${isOwner ? "text-yellow-600" : "text-blue-600"}`}>
+                                                            {isOwner ? "Owner" : "Moderator"}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            {isUserOwner && !isOwner && (
+                                                <button
+                                                    onClick={() => handleRemoveModerator(mod.user_name)}
+                                                    className="px-3 py-1.5 text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
                                         </div>
-                                    </li>
-                                ))}
-                            </ul>
+                                    );
+                                })
                         )}
-                        <div className="flex justify-end gap-2 mt-4">
+                    </div>
+                </div>
+            </div>
+
+            {/* Add Moderator Modal */}
+            {showAddModerator && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div className="bg-card rounded-lg shadow-xl w-full max-w-md border border-border">
+                        <div className="flex items-center justify-between p-6 border-b border-border">
+                            <h4 className="text-lg font-semibold">Add Moderator</h4>
                             <button
-                                className="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 text-sm font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition"
                                 onClick={() => {
                                     setShowAddModerator(false);
                                     setSearchValue("");
                                     setSearchResults([]);
                                     setSelectedUser(null);
                                 }}
+                                className="p-1 hover:bg-muted rounded-full transition-colors"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        
+                        <div className="p-6 space-y-4">
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <input
+                                    type="text"
+                                    className="w-full pl-10 pr-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-ring"
+                                    placeholder="Search users by username..."
+                                    value={searchValue}
+                                    onChange={e => {
+                                        setSearchValue(e.target.value);
+                                        setSelectedUser(null);
+                                    }}
+                                    autoFocus
+                                />
+                            </div>
+                            
+                            {searchValue && (
+                                <div className="border border-border rounded-md max-h-48 overflow-y-auto">
+                                    {searchResults.length === 0 ? (
+                                        <div className="p-4 text-center text-muted-foreground">
+                                            No users found
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-1 p-1">
+                                            {searchResults.map((user: any) => (
+                                                <div
+                                                    key={user.user_id}
+                                                    className={`flex items-center gap-3 p-3 rounded-md cursor-pointer transition-colors ${
+                                                        selectedUser?.user_id === user.user_id
+                                                            ? "bg-primary text-primary-foreground"
+                                                            : "hover:bg-muted"
+                                                    }`}
+                                                    onClick={() => setSelectedUser(user)}
+                                                >
+                                                    {user.user_pfp ? (
+                                                        <img
+                                                            src={user.user_pfp}
+                                                            alt={user.user_display_name || user.user_name}
+                                                            className="w-8 h-8 rounded-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                                                            <span className="text-xs font-medium">
+                                                                {(user.user_display_name || user.user_name)?.[0]?.toUpperCase() || "?"}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                    <div>
+                                                        <div className="font-medium text-sm">
+                                                            {user.user_display_name || user.user_name}
+                                                        </div>
+                                                        <div className={`text-xs ${
+                                                            selectedUser?.user_id === user.user_id
+                                                                ? "text-primary-foreground/70"
+                                                                : "text-muted-foreground"
+                                                        }`}>
+                                                            @{user.user_name}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="flex justify-end gap-3 p-6 border-t border-border">
+                            <button
+                                onClick={() => {
+                                    setShowAddModerator(false);
+                                    setSearchValue("");
+                                    setSearchResults([]);
+                                    setSelectedUser(null);
+                                }}
+                                className="px-4 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
-                                className={`px-4 py-2 rounded bg-green-600 text-white text-sm font-semibold transition ${!selectedUser ? "opacity-50 cursor-not-allowed" : "hover:bg-green-700"}`}
-                                disabled={!selectedUser}
                                 onClick={async () => {
                                     if (selectedUser) {
                                         await handleAddModerator(selectedUser);
@@ -191,83 +329,19 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                         setSelectedUser(null);
                                     }
                                 }}
+                                disabled={!selectedUser}
+                                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                                    !selectedUser
+                                        ? "bg-muted text-muted-foreground cursor-not-allowed"
+                                        : "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                }`}
                             >
-                                Add
+                                Add Moderator
                             </button>
                         </div>
                     </div>
                 </div>
             )}
-
-            <div className="mt-6">
-                <ul className="divide-y divide-border rounded-md border border-border bg-background">
-                    {websiteModerators.length === 0 && (
-                        <li className="p-6 text-center text-muted-foreground">No moderators found.</li>
-                    )}
-                    {websiteModerators
-                        .slice()
-                        .sort((a: any, b: any) => {
-                            // Owner first
-                            if (a.role === "owner") return -1;
-                            if (b.role === "owner") return 1;
-                            return 0;
-                        })
-                        .map((mod: any) => {
-                            const isCurrentUser = userData?.userId && mod.user_id === userData.userId;
-                            const isOwner = mod.role === "owner";
-                            // Find the owner user_id
-                            const owner = websiteModerators.find((m: any) => m.role === "owner");
-                            const isUserOwner = userData?.userId && owner && owner.user_id === userData.userId;
-
-                            console.log("Moderator:", mod, "Is Current User:", isCurrentUser, "Is Owner:", isOwner, "Is User Owner:", isUserOwner);
-                            console.log("User Data Mod loop:", userData);
-
-                            return (
-                                <li
-                                    key={mod.user_id || mod.user_name}
-                                    className={`flex items-center justify-between p-4 ${isCurrentUser ? "bg-blue-100 dark:bg-blue-900/30" : ""}`}
-                                >
-                                    <div className="flex items-center gap-4">
-                                        {mod.user_pfp ? (
-                                            <img
-                                                src={mod.user_pfp}
-                                                alt={mod.user_display_name || mod.user_name}
-                                                className="w-10 h-10 rounded-full object-cover"
-                                            />
-                                        ) : (
-                                            <span className="text-primary/80 font-semibold text-sm sm:text-base">??</span>
-                                        )}
-                                        <div>
-                                            <div className="font-medium flex items-center gap-2">
-                                                {mod.user_display_name || mod.user_name}
-                                                {isCurrentUser && (
-                                                    <span className="ml-2 px-2 py-0.5 rounded bg-blue-200 text-blue-800 text-xs font-semibold dark:bg-blue-800 dark:text-blue-100">
-                                                        You
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">@{mod.user_name}</div>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className={`text-sm font-semibold ${isOwner ? "text-primary" : "text-muted-foreground"}`}>
-                                            {isOwner ? "Owner" : "Moderator"}
-                                        </span>
-                                        {/* Only show remove button if current user is owner and not removing themselves */}
-                                        {isUserOwner && !isOwner && (
-                                            <button
-                                                className="ml-4 px-3 py-1 rounded bg-red-500 text-white text-xs hover:bg-red-600 transition"
-                                                onClick={() => handleRemoveModerator(mod.user_name)}
-                                            >
-                                                Remove
-                                            </button>
-                                        )}
-                                    </div>
-                                </li>
-                            );
-                        })}
-                </ul>
-            </div>
         </div>
     );
 }
