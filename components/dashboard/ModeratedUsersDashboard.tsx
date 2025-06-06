@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,17 +20,24 @@ interface ModeratedUsersDashboardProps {
 }
 
 interface ModeratedUser {
-  id: string;
-  username: string;
-  displayName: string;
-  email: string;
-  avatar: string;
-  status: 'muted' | 'banned';
-  reason: string;
-  moderatedBy: string;
-  moderatedAt: string;
-  expiresAt?: string;
-  commentsCount: number;
+  id: string,
+  user: {
+    user_id: string,
+    user_name: string,
+    user_display_name: string,
+    user_pfp: string,
+    user_email: string,
+  },
+  reason: string,
+  banned_at: string,
+  unban_at: string,
+  issued_by: {
+    user_id: string,
+    user_name: string,
+    user_display_name: string,
+    user_pfp: string,
+  },
+  status: 'muted' | 'banned',
 }
 
 const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) => {
@@ -39,112 +46,72 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
   const [selectedUserForDetails, setSelectedUserForDetails] = useState<ModeratedUser | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(5);
+  const [itemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Sample data - replace with actual API call
-  const allModeratedUsers: ModeratedUser[] = [
-    {
-      id: '1',
-      username: 'trolluser123',
-      displayName: 'John Troll',
-      email: 'troll@example.com',
-      avatar: 'https://avatar.vercel.sh/trolluser123',
-      status: 'banned',
-      reason: 'Repeated spam and harassment in multiple comment threads',
-      moderatedBy: 'admin',
-      moderatedAt: '2024-06-01T10:30:00Z',
-      expiresAt: '2024-06-08T10:30:00Z',
-      commentsCount: 23
-    },
-    {
-      id: '2',
-      username: 'spammer_bot',
-      displayName: 'Spam Bot',
-      email: 'spam@fake.com',
-      avatar: 'https://avatar.vercel.sh/spammer_bot',
-      status: 'banned',
-      reason: 'Automated spam detection triggered by promotional content',
-      moderatedBy: 'system',
-      moderatedAt: '2024-06-05T14:15:00Z',
-      commentsCount: 156
-    },
-    {
-      id: '3',
-      username: 'muted_user',
-      displayName: 'Quiet User',
-      email: 'quiet@example.com',
-      avatar: 'https://avatar.vercel.sh/muted_user',
-      status: 'muted',
-      reason: 'Off-topic discussions and derailing conversations',
-      moderatedBy: 'moderator1',
-      moderatedAt: '2024-06-06T09:00:00Z',
-      expiresAt: '2024-06-07T09:00:00Z',
-      commentsCount: 8
-    },
-    {
-      id: '4',
-      username: 'toxic_commenter',
-      displayName: 'Angry User',
-      email: 'angry@example.com',
-      avatar: 'https://avatar.vercel.sh/toxic_commenter',
-      status: 'banned',
-      reason: 'Harassment and toxic behavior towards other users',
-      moderatedBy: 'admin',
-      moderatedAt: '2024-06-03T15:20:00Z',
-      expiresAt: '2024-06-10T15:20:00Z',
-      commentsCount: 45
-    },
-    {
-      id: '5',
-      username: 'repeat_offender',
-      displayName: 'Problem User',
-      email: 'problem@example.com',
-      avatar: 'https://avatar.vercel.sh/repeat_offender',
-      status: 'banned',
-      reason: 'Multiple violations of community guidelines after warnings',
-      moderatedBy: 'moderator2',
-      moderatedAt: '2024-06-04T11:45:00Z',
-      commentsCount: 67
+  // Data fetching state
+  const [fetchedUsers, setFetchedUsers] = useState<ModeratedUser[]>([]);
+  const [counts, setCounts] = useState<{ all: number; muted: number; banned: number } | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [websiteId, setWebsiteId] = useState<string>("");
+
+  useEffect(() => {
+      // Extract website ID from the URL path (e.g., /dashboard/[websiteId])
+      const match = window.location.pathname.match(/\/dashboard\/([^/?]+)/);
+      if (match && match[1]) {
+        setWebsiteId(match[1]);
+      }
+  }, []);
+
+  // Fetch users from backend
+  const fetchModeratedUsers = async (page = 1, type = 'all', search = '') => {
+    setIsLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        type,
+        search,
+      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/data/fetch_bans/${websiteId}?${params.toString()}`
+      );
+      const data = await res.json();
+      setFetchedUsers(data.bans || []);
+      if (data.counts) setCounts(data.counts);
+    } catch (err) {
+      // handle error
+      setFetchedUsers([]);
+    } finally {
+      setIsLoading(false);
     }
-  ];
-
-  // Filter logic
-  const filteredUsers = allModeratedUsers.filter(user => {
-    let statusMatch = true;
-    if (activeStatusTab === 'muted') statusMatch = user.status === 'muted';
-    else if (activeStatusTab === 'banned') statusMatch = user.status === 'banned';
-    
-    const searchMatch = searchTerm === '' || 
-      user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    return statusMatch && searchMatch;
-  });
-
-  const getFilteredCountByStatus = (status: string) => {
-    return allModeratedUsers.filter(user => {
-      const statusMatch = status === 'all' ? true : user.status === status;
-      const searchMatch = searchTerm === '' || 
-        user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.displayName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase());
-      return statusMatch && searchMatch;
-    }).length;
   };
 
+  // Fetch on mount and when filters change
+  // Debounce searchTerm changes
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      fetchModeratedUsers(1, activeStatusTab, searchTerm);
+      setCurrentPage(1);
+    }, 300);
+
+    return () => clearTimeout(handler);
+  }, [searchTerm, activeStatusTab, websiteId]);
+
+  // Fetch on mount and when filters/page change (but NOT searchTerm)
+  useEffect(() => {
+    fetchModeratedUsers(currentPage, activeStatusTab, searchTerm);
+  }, [currentPage, activeStatusTab, websiteId]);
+
   // Pagination
-  const totalItems = filteredUsers.length;
+  const totalItems = counts?.all || 0;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
 
   const statusTabs = [
-    { label: 'All', value: 'all', count: getFilteredCountByStatus('all') },
-    { label: 'Muted', value: 'muted', count: getFilteredCountByStatus('muted') },
-    { label: 'Banned', value: 'banned', count: getFilteredCountByStatus('banned') },
+    { label: 'All', value: 'all', count: counts?.all },
+    { label: 'Muted', value: 'muted', count: counts?.muted },
+    { label: 'Banned', value: 'banned', count: counts?.banned },
   ];
 
   const statusColors = {
@@ -176,7 +143,7 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
   };
 
   const handleSelectAllChange = (checked: boolean | 'indeterminate') => {
-    const currentPageIds = paginatedUsers.map(u => u.id);
+    const currentPageIds = fetchedUsers.map(u => u.user.user_id);
     
     setSelectedUserIds(prevSelectedIds => {
       const newSelectedIds = new Set(prevSelectedIds);
@@ -204,10 +171,10 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
   };
 
   const selectAllCheckboxState: boolean | 'indeterminate' = (() => {
-    if (paginatedUsers.length === 0) return false;
+    if (fetchedUsers.length === 0) return false;
     if (selectedUserIds.size === 0) return false;
     
-    const currentPageIds = paginatedUsers.map(u => u.id);
+    const currentPageIds = fetchedUsers.map(u => u.user.user_id);
     const selectedOnCurrentPage = currentPageIds.filter(id => selectedUserIds.has(id));
     
     if (selectedOnCurrentPage.length === 0) return false;
@@ -353,10 +320,10 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
       </div>
 
       {/* Users List */}
-      {paginatedUsers.length > 0 ? (
+      {fetchedUsers.length > 0 ? (
         <>
           <div className="space-y-4">
-            {paginatedUsers.map(user => (
+            {fetchedUsers.map(user => (
                 <div 
                 key={user.id} 
                 className={`p-3 sm:p-4 border rounded-md bg-background shadow-sm transition-shadow relative
@@ -366,17 +333,17 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                 >
                 <div className="flex items-start gap-3">
                   <Checkbox 
-                    id={`user-${user.id}-checkbox`}
+                    id={`user-${user.user.user_id}-checkbox`}
                     className="mt-1 flex-shrink-0"
-                    checked={selectedUserIds.has(user.id)}
-                    onCheckedChange={(checkedState) => handleIndividualUserSelectChange(user.id, checkedState)}
+                    checked={selectedUserIds.has(user.user.user_id)}
+                    onCheckedChange={(checkedState) => handleIndividualUserSelectChange(user.user.user_id, checkedState)}
                     onClick={(e) => e.stopPropagation()} 
                   />
                   
                   {/* Avatar */}
                   <img
-                    src={user.avatar}
-                    alt={user.displayName}
+                    src={user.user.user_pfp}
+                    alt={user.user.user_display_name}
                     className="h-10 w-10 rounded-full flex-shrink-0 mt-0.5"
                   />
                   
@@ -385,24 +352,24 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                       <div className="mb-2 sm:mb-0 flex-1 min-w-0">
                         <div className="mb-1">
                         <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-base truncate" title={user.displayName}>
-                                {user.displayName}
+                            <h4 className="font-semibold text-base truncate" title={user.user.user_display_name}>
+                                {user.user.user_display_name}
                             </h4>
-                            <span className="text-sm text-muted-foreground truncate hidden sm:inline" title={user.username}>
-                                @{user.username}
+                            <span className="text-sm text-muted-foreground truncate hidden sm:inline" title={user.user.user_name}>
+                                @{user.user.user_name}
                             </span>
                         </div>
-                        <span className="text-sm text-muted-foreground truncate block sm:hidden" title={user.username}>
-                            @{user.username}
+                        <span className="text-sm text-muted-foreground truncate block sm:hidden" title={user.user.user_name}>
+                            @{user.user.user_name}
                         </span>
                         </div>
                         
                         <div className="mb-2">
                           <p className="text-base font-medium text-foreground mb-1">
-                            Moderated by {user.moderatedBy}
+                            Moderated by {user.issued_by.user_display_name}
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            {formatDate(user.moderatedAt)}
+                            {formatDate(user.banned_at)}
                           </p>
                         </div>
                       </div>
@@ -433,7 +400,7 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                           variant="outline" 
                           size="sm" 
                           className="text-green-600 border-green-500 hover:bg-green-50 hover:text-green-700"
-                          onClick={(e) => { e.stopPropagation(); handleUnmoderateUser(user.id); }}
+                          onClick={(e) => { e.stopPropagation(); handleUnmoderateUser(user.user.user_id); }}
                         >
                           <CheckCircle className="mr-1.5 h-3.5 w-3.5" />
                           <span className="hidden sm:inline">Unmoderate</span>
@@ -515,7 +482,7 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
             <DialogHeader>
               <DialogTitle>User Details & Moderation History</DialogTitle>
               <DialogDescription>
-                Viewing details for {selectedUserForDetails.displayName} (@{selectedUserForDetails.username})
+                Viewing details for {selectedUserForDetails.user.user_display_name} (@{selectedUserForDetails.user.user_name})
               </DialogDescription>
             </DialogHeader>
             
@@ -526,17 +493,17 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                     ${selectedUserForDetails.status === 'banned' ? 'border-red-200 bg-red-50/20 dark:border-red-800 dark:bg-red-900/10' : 'bg-muted/50'}
                     `}>
                   <img
-                    src={selectedUserForDetails.avatar}
-                    alt={selectedUserForDetails.displayName}
+                    src={selectedUserForDetails.user.user_pfp}
+                    alt={selectedUserForDetails.user.user_display_name}
                     className="h-12 w-12 rounded-full flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
-                        <h4 className="font-semibold text-lg">{selectedUserForDetails.displayName}</h4>
-                        <span className="text-base text-muted-foreground hidden sm:inline">@{selectedUserForDetails.username}</span>
+                        <h4 className="font-semibold text-lg">{selectedUserForDetails.user.user_display_name}</h4>
+                        <span className="text-base text-muted-foreground hidden sm:inline">@{selectedUserForDetails.user.user_name}</span>
                     </div>
-                    <span className="text-base text-muted-foreground block sm:hidden">@{selectedUserForDetails.username}</span>
-                    <p className="text-sm text-muted-foreground mb-3">{selectedUserForDetails.email}</p>
+                    <span className="text-base text-muted-foreground block sm:hidden">@{selectedUserForDetails.user.user_name}</span>
+                    <p className="text-sm text-muted-foreground mb-3">{selectedUserForDetails.user.user_email}</p>
                     
                     <div className="flex items-center gap-2 mb-4">
                       <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusColors[selectedUserForDetails.status]}`}>
@@ -555,15 +522,11 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div className="p-3 bg-background border rounded-md">
                           <span className="font-medium text-muted-foreground">Moderated by:</span>
-                          <p className="text-base font-medium">{selectedUserForDetails.moderatedBy}</p>
+                          <p className="text-base font-medium">{selectedUserForDetails.issued_by.user_display_name}</p>
                         </div>
                         <div className="p-3 bg-background border rounded-md">
                           <span className="font-medium text-muted-foreground">Date:</span>
-                          <p className="text-sm">{formatDate(selectedUserForDetails.moderatedAt)}</p>
-                        </div>
-                        <div className="p-3 bg-background border rounded-md">
-                          <span className="font-medium text-muted-foreground">Total comments:</span>
-                          <p className="text-base font-medium">{selectedUserForDetails.commentsCount}</p>
+                          <p className="text-sm">{formatDate(selectedUserForDetails.banned_at)}</p>
                         </div>
                       </div>
                     </div>
