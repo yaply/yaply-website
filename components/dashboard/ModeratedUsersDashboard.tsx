@@ -25,7 +25,7 @@ interface ModeratedUser {
   displayName: string;
   email: string;
   avatar: string;
-  status: 'muted' | 'banned' | 'shadowbanned';
+  status: 'muted' | 'banned';
   reason: string;
   moderatedBy: string;
   moderatedAt: string;
@@ -63,7 +63,7 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
       displayName: 'Spam Bot',
       email: 'spam@fake.com',
       avatar: 'https://avatar.vercel.sh/spammer_bot',
-      status: 'shadowbanned',
+      status: 'banned',
       reason: 'Automated spam detection triggered by promotional content',
       moderatedBy: 'system',
       moderatedAt: '2024-06-05T14:15:00Z',
@@ -101,7 +101,7 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
       displayName: 'Problem User',
       email: 'problem@example.com',
       avatar: 'https://avatar.vercel.sh/repeat_offender',
-      status: 'shadowbanned',
+      status: 'banned',
       reason: 'Multiple violations of community guidelines after warnings',
       moderatedBy: 'moderator2',
       moderatedAt: '2024-06-04T11:45:00Z',
@@ -114,7 +114,6 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
     let statusMatch = true;
     if (activeStatusTab === 'muted') statusMatch = user.status === 'muted';
     else if (activeStatusTab === 'banned') statusMatch = user.status === 'banned';
-    else if (activeStatusTab === 'shadowbanned') statusMatch = user.status === 'shadowbanned';
     
     const searchMatch = searchTerm === '' || 
       user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -146,13 +145,11 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
     { label: 'All', value: 'all', count: getFilteredCountByStatus('all') },
     { label: 'Muted', value: 'muted', count: getFilteredCountByStatus('muted') },
     { label: 'Banned', value: 'banned', count: getFilteredCountByStatus('banned') },
-    { label: 'Shadowbanned', value: 'shadowbanned', count: getFilteredCountByStatus('shadowbanned') },
   ];
 
   const statusColors = {
     'muted': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300',
     'banned': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-    'shadowbanned': 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300'
   };
 
   const formatDate = (dateString: string) => {
@@ -365,7 +362,6 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                 className={`p-3 sm:p-4 border rounded-md bg-background shadow-sm transition-shadow relative
                     ${user.status === 'muted' ? 'border-yellow-200 bg-yellow-50/30 dark:border-yellow-800 dark:bg-yellow-900/10' : ''}
                     ${user.status === 'banned' ? 'border-red-200 bg-red-50/30 dark:border-red-800 dark:bg-red-900/10' : ''}
-                    ${user.status === 'shadowbanned' ? 'border-gray-300 bg-gray-50/30 dark:border-gray-700 dark:bg-gray-800/10' : ''}
                 `}
                 >
                 <div className="flex items-start gap-3">
@@ -421,7 +417,6 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                         >
                           {user.status === 'muted' && <Clock className="mr-1 h-3.5 w-3.5" />}
                           {user.status === 'banned' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
-                          {user.status === 'shadowbanned' && <UserX className="mr-1 h-3.5 w-3.5" />}
                           {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
                         </span>
                       </div>
@@ -529,7 +524,6 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                 <div className={`flex items-start gap-4 p-3 sm:p-4 border rounded-md relative
                     ${selectedUserForDetails.status === 'muted' ? 'border-yellow-200 bg-yellow-50/20 dark:border-yellow-800 dark:bg-yellow-900/10' : 'bg-muted/50'}
                     ${selectedUserForDetails.status === 'banned' ? 'border-red-200 bg-red-50/20 dark:border-red-800 dark:bg-red-900/10' : 'bg-muted/50'}
-                    ${selectedUserForDetails.status === 'shadowbanned' ? 'border-gray-300 bg-gray-50/20 dark:border-gray-700 dark:bg-gray-800/10' : 'bg-muted/50'}
                     `}>
                   <img
                     src={selectedUserForDetails.avatar}
@@ -548,7 +542,6 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
                       <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusColors[selectedUserForDetails.status]}`}>
                         {selectedUserForDetails.status === 'muted' && <Clock className="mr-1 h-3.5 w-3.5" />}
                         {selectedUserForDetails.status === 'banned' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
-                        {selectedUserForDetails.status === 'shadowbanned' && <UserX className="mr-1 h-3.5 w-3.5" />}
                         {selectedUserForDetails.status.charAt(0).toUpperCase() + selectedUserForDetails.status.slice(1)}
                       </span>
                     </div>

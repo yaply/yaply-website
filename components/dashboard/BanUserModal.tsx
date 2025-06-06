@@ -22,11 +22,11 @@ interface BanUserModalProps {
   onOpenChange: (open: boolean) => void;
   username: string;
   email?: string;
-  onBanUser: (banType: 'timeout' | 'shadow' | 'permanent', duration?: string, reason?: string, deleteComments?: boolean) => void;
+  onBanUser: (banType: 'timeout' | 'permanent', duration?: string, reason?: string, deleteComments?: boolean) => void;
 }
 
 const BanUserModal = ({ isOpen, onOpenChange, username, email, onBanUser }: BanUserModalProps) => {
-  const [activeTab, setActiveTab] = useState<'timeout' | 'shadow' | 'permanent'>('timeout');
+  const [activeTab, setActiveTab] = useState<'timeout' | 'permanent'>('timeout');
   const [timeoutDuration, setTimeoutDuration] = useState('1-day');
   const [customDuration, setCustomDuration] = useState('');
   const [reason, setReason] = useState('');
@@ -49,16 +49,14 @@ const BanUserModal = ({ isOpen, onOpenChange, username, email, onBanUser }: BanU
 
   const tabs = [
     { id: 'timeout', label: 'Timeout', icon: Clock, shortLabel: 'Timeout' },
-    { id: 'shadow', label: 'Shadow Ban', icon: EyeOff, shortLabel: 'Shadow' },
     { id: 'permanent', label: 'Permanent Ban', icon: Ban, shortLabel: 'Permanent' },
   ] as const;
 
   const timeoutOptions = [
     { value: '1-day', label: '1 Day' },
-    { value: '3-days', label: '3 Days' },
     { value: '7-days', label: '7 Days' },
     { value: '14-days', label: '14 Days' },
-    { value: 'custom', label: 'Custom Duration' },
+    { value: '28-days', label: '28 Days' },
   ];
 
   return (
@@ -160,15 +158,6 @@ const BanUserModal = ({ isOpen, onOpenChange, username, email, onBanUser }: BanU
               </>
             )}
 
-            {activeTab === 'shadow' && (
-              <div className="p-3 bg-orange-50 dark:bg-orange-950/30 rounded-md border border-orange-200 dark:border-orange-800">
-                <p className="text-xs sm:text-sm text-orange-800 dark:text-orange-200">
-                  <strong>Shadow Ban:</strong> The user can still comment, but their comments are automatically hidden 
-                  from other users. They won't know they've been shadow banned.
-                </p>
-              </div>
-            )}
-
             {activeTab === 'permanent' && (
               <>
                 <div className="p-3 bg-red-50 dark:bg-red-950/30 rounded-md border border-red-200 dark:border-red-800">
@@ -193,12 +182,12 @@ const BanUserModal = ({ isOpen, onOpenChange, username, email, onBanUser }: BanU
             {/* Reason Section */}
             <div className="space-y-2">
               <label htmlFor="ban-reason" className="text-sm font-medium">
-                Reason for {activeTab === 'timeout' ? 'timeout' : activeTab === 'shadow' ? 'shadow ban' : 'permanent ban'}:
+                Reason for {activeTab === 'timeout' ? 'timeout' : 'permanent ban'}:
                 <span className="text-red-500 ml-1">*</span>
               </label>
               <Textarea
                 id="ban-reason"
-                placeholder={`Explain why you are ${activeTab === 'timeout' ? 'timing out' : activeTab === 'shadow' ? 'shadow banning' : 'permanently banning'} this user...`}
+                placeholder={`Explain why you are ${activeTab === 'timeout' ? 'timing out' : 'permanently banning'} this user...`}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 className="min-h-[60px] sm:min-h-[80px] text-sm focus:ring-offset-0"
@@ -218,7 +207,6 @@ const BanUserModal = ({ isOpen, onOpenChange, username, email, onBanUser }: BanU
             disabled={!reason.trim() || (timeoutDuration === 'custom' && !customDuration.trim())}
             className={`w-full sm:w-auto order-1 sm:order-2
               ${activeTab === 'timeout' ? 'bg-blue-600 hover:bg-blue-700' : 
-                activeTab === 'shadow' ? 'bg-orange-600 hover:bg-orange-700' : 
                 'bg-red-600 hover:bg-red-700'}
             `}
           >
@@ -227,12 +215,6 @@ const BanUserModal = ({ isOpen, onOpenChange, username, email, onBanUser }: BanU
                 <Clock className="mr-1.5 h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">Apply Timeout</span>
                 <span className="sm:hidden">Timeout</span>
-              </>
-            ) : activeTab === 'shadow' ? (
-              <>
-                <EyeOff className="mr-1.5 h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Apply Shadow Ban</span>
-                <span className="sm:hidden">Shadow Ban</span>
               </>
             ) : (
               <>
