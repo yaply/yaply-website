@@ -239,43 +239,69 @@ export default function DashboardPage() {
         ) : modInvites.length > 0 ? (
           <>
             <hr className="my-10" />
-            <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold flex justify-between items-center mb-8">Mod Invitations</h1>
+            <div className="flex justify-between items-center mb-8">
+              <h2 className="text-2xl font-bold">Moderator Invitations</h2>
+              <span className="text-sm text-muted-foreground">
+                {modInvites.length} pending invitation{modInvites.length !== 1 ? 's' : ''}
+              </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {modInvites.map((invite) => (
                 <Card 
                   key={invite.invitation_id} 
-                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                  className="hover:shadow-lg transition-shadow border-l-4 border-l-blue-500"
                 >
-                  <CardHeader className="flex flex-row items-center justify-between">
-                    <div>
-                      <CardTitle>{invite.website.name || invite.website.id}</CardTitle>
-                      {invite.website.url && <CardDescription>{invite.website.url}</CardDescription>}
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <CardTitle className="text-lg">{invite.website.name || invite.website.id}</CardTitle>
+                        {invite.website.url && (
+                          <CardDescription className="mt-1">{invite.website.url}</CardDescription>
+                        )}
+                      </div>
+                      <div className="ml-4 flex-shrink-0">
+                        <img
+                          src={invite.owner.user_pfp || `https://ui-avatars.com/api/?name=${invite.owner.user_name?.charAt(0).toUpperCase() || 'U'}&background=6366f1&color=fff&size=48`}
+                          alt={`${invite.owner.user_display_name || invite.owner.user_name}'s avatar`}
+                          className="h-10 w-10 rounded-full object-cover border-2 border-background shadow-sm"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            const initials = invite.owner.user_name?.charAt(0).toUpperCase() || 'U';
+                            target.src = `https://ui-avatars.com/api/?name=${initials}&background=6366f1&color=fff&size=48`;
+                          }}
+                        />
+                      </div>
                     </div>
                   </CardHeader>
                   <CardContent>
+                    <div className="space-y-2">
                       <p className="text-sm text-muted-foreground">
-                      <span className="font-semibold text-blue-300">
-                        {invite.owner.user_display_name || invite.owner.user_name}
-                      </span>
-                      {' '}
-                      has invited you to
-                      {' '}
-                      <span
-                        className="font-semibold text-blue-700"
-                      >
-                        MODERATE
-                      </span>{' '}
-                      this website.
+                        <span className="font-semibold text-foreground">
+                          {invite.owner.user_display_name || invite.owner.user_name}
+                        </span>
+                        {' '}has invited you to moderate this website.
                       </p>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-950 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300">
+                          Moderator Invite
+                        </span>
+                      </div>
+                    </div>
                   </CardContent>
-                  <CardFooter>
-                    <Button variant="outline" className="w-full" onClick={(e) => { e.stopPropagation(); handleInvite(invite, 'accept'); }}>
+                  <CardFooter className="gap-2">
+                    <Button 
+                      variant="default" 
+                      className="flex-1" 
+                      onClick={() => handleInvite(invite, 'accept')}
+                    >
                       Accept
                     </Button>
-                    <Button variant="outline" className="w-full" onClick={(e) => { e.stopPropagation(); handleInvite(invite, 'decline'); }}>
+                    <Button 
+                      variant="outline" 
+                      className="flex-1" 
+                      onClick={() => handleInvite(invite, 'decline')}
+                    >
                       Decline
                     </Button>
                   </CardFooter>
