@@ -69,6 +69,13 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
     setModalImage(null);
   };
 
+  const getAvatarSrc = (userPfp: string | null, userName: string | null) => {
+    if (userPfp) return userPfp;
+    
+    const initials = userName ? userName.charAt(0).toUpperCase() : "U";
+    return `https://ui-avatars.com/api/?name=${initials}&background=6366f1&color=fff&size=160`;
+  };
+
   const { username } = use(params); 
 
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -211,7 +218,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
     );
   }
 
-  return (
+return (
     <>
       <Header setUserDataOutside={setLoggedInUserProfile} />
       <div className="flex flex-col min-h-screen">
@@ -226,9 +233,14 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
             <div className="w-full md:w-1/4 flex-shrink-0">
               <div className="bg-card p-5 rounded-lg shadow-lg border border-border">
                 <img
-                  src={userProfile?.userInfo.user_pfp || 'https://via.placeholder.com/150x150?text=No+PFP'}
+                  src={getAvatarSrc(userProfile?.userInfo.user_pfp ?? null, userProfile?.userInfo.user_name ?? null)}
                   alt={`${userProfile?.userInfo.user_display_name || userProfile?.userInfo.user_name}'s profile`}
                   className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-background mx-auto shadow-md"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    const initials = userProfile?.userInfo.user_name ? userProfile.userInfo.user_name.charAt(0).toUpperCase() : "U";
+                    target.src = `https://ui-avatars.com/api/?name=${initials}&background=6366f1&color=fff&size=160`;
+                  }}
                 />
                 <div className="text-center mt-4">
                   <h1 className="text-2xl font-bold text-foreground break-all">

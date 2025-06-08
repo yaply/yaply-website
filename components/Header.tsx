@@ -172,6 +172,13 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
     }
   };
 
+  const getAvatarSrc = (userPfp: string | null, userName: string | null) => {
+    if (userPfp) return userPfp;
+    
+    const initials = userName ? userName.charAt(0).toUpperCase() : "U";
+    return `https://ui-avatars.com/api/?name=${initials}&background=6366f1&color=fff&size=32`;
+  };
+
   const handleScroll = useCallback(() => {
     if (typeof window !== 'undefined') {
       setLastScrollY(window.scrollY);
@@ -321,9 +328,13 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
                       {/* Avatar Image */}
                       <img
-                        src={userData.userPfp || "/default-avatar.png"}
+                        src={getAvatarSrc(userData.userPfp, userData.userName)}
                         alt={userData.userDisplayName || userData.userName || "User Profile"}
                         className="h-full w-full rounded-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "https://ui-avatars.com/api/?name=U&background=6366f1&color=fff&size=32";
+                        }}
                       />
                       {/* Pulsating Ring Effect for Notifications */}
                     {hasNewNotifications && (
