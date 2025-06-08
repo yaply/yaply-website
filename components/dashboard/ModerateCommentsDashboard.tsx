@@ -156,9 +156,7 @@ const ModerateCommentsDashboard = ({ websiteName }: ModerateCommentsDashboardPro
   const [isModerationModalOpen, setIsModerationModalOpen] = useState(false);
   const [activeModalView, setActiveModalView] = useState<'details' | 'otherComments' | 'moderationHistory' | 'reports'>('details');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(1);
-  const [showPageInput, setShowPageInput] = useState(false);
-  const [pageInputValue, setPageInputValue] = useState('');
+  const itemsPerPage = 5;
   const [searchTerm, setSearchTerm] = useState("");
   const [isSearchPrefixDropdownOpen, setIsSearchPrefixDropdownOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -286,34 +284,7 @@ const ModerateCommentsDashboard = ({ websiteName }: ModerateCommentsDashboardPro
     }
   };
 
-  // Pagination helpers
-  const getPaginationItems = () => {
-    const items = [];
-    
-    if (totalPages <= 4) {
-      for (let i = 1; i <= totalPages; i++) {
-        items.push(i);
-      }
-    } else {
-      items.push(1);
-      
-      if (currentPage <= 3) {
-        items.push(2, 3);
-        items.push('ellipsis');
-        items.push(totalPages);
-      } else if (currentPage >= totalPages - 2) {
-        items.push('ellipsis');
-        items.push(totalPages - 2, totalPages - 1, totalPages);
-      } else {
-        items.push('ellipsis');
-        items.push(currentPage - 1, currentPage, currentPage + 1);
-        items.push('ellipsis');
-        items.push(totalPages);
-      }
-    }
-    
-    return items;
-  };
+  // pagination logic
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -408,6 +379,7 @@ const ModerateCommentsDashboard = ({ websiteName }: ModerateCommentsDashboardPro
           <Select value={commentSourceFilter} onValueChange={(value: 'all' | 'regular' | 'auto-flagged' | 'reported') => {
             setCommentSourceFilter(value);
             setCurrentPage(1);
+            setActiveStatusTab('all');
           }}>
             <SelectTrigger className="w-full sm:w-[180px] h-9">
               <SelectValue />
@@ -457,26 +429,28 @@ const ModerateCommentsDashboard = ({ websiteName }: ModerateCommentsDashboardPro
       </div>
 
       {/* Status Tabs */}
-      <div className="mb-4 border-b border-border">
-        <nav className="-mb-px flex space-x-2 sm:space-x-6 overflow-x-auto scrollbar-hide" aria-label="Tabs">
-          {statusTabs.map((tab) => (
-            <button
-              key={tab.value}
-              onClick={() => {
-                setActiveStatusTab(tab.value);
-                setCurrentPage(1);
-              }}
-              className={`whitespace-nowrap pb-3 px-2 sm:px-3 border-b-2 font-medium text-sm focus:outline-none flex-shrink-0
-                ${activeStatusTab === tab.value
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-gray-300'
-                }`}
-            >
-              {tab.label} <span className="text-xs p-1 rounded bg-muted">{tab.count}</span>
-            </button>
-          ))}
-        </nav>
-      </div>
+      {commentSourceFilter !== 'regular' && (
+        <div className="mb-4 border-b border-border">
+          <nav className="-mb-px flex space-x-2 sm:space-x-6 overflow-x-auto scrollbar-hide" aria-label="Tabs">
+            {statusTabs.map((tab) => (
+              <button
+                key={tab.value}
+                onClick={() => {
+                  setActiveStatusTab(tab.value);
+                  setCurrentPage(1);
+                }}
+                className={`whitespace-nowrap pb-3 px-2 sm:px-3 border-b-2 font-medium text-sm focus:outline-none flex-shrink-0
+                  ${activeStatusTab === tab.value
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-gray-300'
+                  }`}
+              >
+                {tab.label} <span className="text-xs p-1 rounded bg-muted">{tab.count}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      )}
 
       {/* Search and Controls */}
       <div className="flex flex-col sm:flex-row gap-3 items-center mb-4">
@@ -688,65 +662,36 @@ const ModerateCommentsDashboard = ({ websiteName }: ModerateCommentsDashboardPro
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-1 mt-6 pt-4 border-t border-border">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrevPage}
-                disabled={currentPage === 1}
-                className="h-8 w-8 p-0"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
+        <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className="flex items-center gap-2"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Previous
+          </Button>
 
-              {getPaginationItems().map((item, index) => (
-                <div key={index}>
-                  {item === 'ellipsis' ? (
-                    showPageInput ? (
-                      <div className="flex items-center">
-                        <Input
-                          type="number"
-                          min="1"
-                          max={totalPages}
-                          value={pageInputValue}
-                          onChange={(e) => setPageInputValue(e.target.value)}
-                          className="h-8 w-12 p-1 text-center text-sm"
-                          autoFocus
-                        />
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setShowPageInput(true)}
-                        className="px-2 py-1 text-muted-foreground text-sm hover:text-foreground hover:bg-accent rounded transition-colors cursor-pointer"
-                        title={`Jump to page (1-${totalPages})`}
-                      >
-                        ...
-                      </button>
-                    )
-                  ) : (
-                    <Button
-                      variant={currentPage === item ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handlePageChange(item as number)}
-                      className="h-8 w-8 p-0"
-                    >
-                      {item}
-                    </Button>
-                  )}
-                </div>
-              ))}
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <span>Page {currentPage} of {totalPages}</span>
+            <span>•</span>
+            <span>{totalItems} total comments</span>
+          </div>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleNextPage}
-                disabled={currentPage === totalPages}
-                className="h-8 w-8 p-0"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="flex items-center gap-2"
+          >
+            Next
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
         </>
       ) : (
         <div className="mt-6 py-10 border-dashed border-2 border-border rounded-md flex flex-col items-center justify-center text-center">

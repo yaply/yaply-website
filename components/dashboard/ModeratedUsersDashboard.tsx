@@ -46,7 +46,7 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
   const [selectedUserForDetails, setSelectedUserForDetails] = useState<ModeratedUser | null>(null);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const itemsPerPage = 10;
   const [searchTerm, setSearchTerm] = useState("");
 
   // Data fetching state
@@ -197,34 +197,6 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
     if (currentPage < totalPages) {
       handlePageChange(currentPage + 1);
     }
-  };
-
-  const getPaginationItems = () => {
-    const items = [];
-    
-    if (totalPages <= 4) {
-      for (let i = 1; i <= totalPages; i++) {
-        items.push(i);
-      }
-    } else {
-      items.push(1);
-      
-      if (currentPage <= 3) {
-        items.push(2, 3);
-        items.push('ellipsis');
-        items.push(totalPages);
-      } else if (currentPage >= totalPages - 2) {
-        items.push('ellipsis');
-        items.push(totalPages - 2, totalPages - 1, totalPages);
-      } else {
-        items.push('ellipsis');
-        items.push(currentPage - 1, currentPage, currentPage + 1);
-        items.push('ellipsis');
-        items.push(totalPages);
-      }
-    }
-    
-    return items;
   };
 
   // Action handlers
@@ -425,43 +397,32 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-1 mt-6 pt-4 border-t border-border">
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
-                className="h-8 w-8 p-0"
+                className="flex items-center gap-2"
               >
                 <ChevronLeft className="h-4 w-4" />
+                Previous
               </Button>
 
-              {getPaginationItems().map((item, index) => (
-                <div key={index}>
-                  {item === 'ellipsis' ? (
-                    <button className="px-2 py-1 text-muted-foreground text-sm hover:text-foreground hover:bg-accent rounded transition-colors cursor-pointer">
-                      ...
-                    </button>
-                  ) : (
-                    <Button
-                      variant={currentPage === item ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => handlePageChange(item as number)}
-                      className="h-8 w-8 p-0"
-                    >
-                      {item}
-                    </Button>
-                  )}
-                </div>
-              ))}
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>Page {currentPage} of {totalPages}</span>
+                <span>•</span>
+                <span>{totalItems} total users</span>
+              </div>
 
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
-                className="h-8 w-8 p-0"
+                className="flex items-center gap-2"
               >
+                Next
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
