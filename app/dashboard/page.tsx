@@ -14,10 +14,30 @@ interface Website {
   type?: string;
 }
 
+interface Invite {
+  website: {
+    id: string;
+    name: string;
+    url: string;
+  },
+  owner: {
+    user_id: string;
+    user_name: string;
+    user_display_name: string;
+    user_pfp: string;
+  },
+  invited_at: string;
+  invitation_id: string;
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const [selectedWebsite, setSelectedWebsite] = useState<Website | null>(null);
   const [managedWebsites, setManagedWebsites] = useState<Website[] | null>(null);
+  const [displayLeaveModeratorPositionConfirmation, setDisplayLeaveModeratorPositionConfirmation] = useState<boolean>(false);
+  const [displayWhichWebsite, setDisplayWhichWebsite] = useState<Website | null>(null);
+
+  const [modInvites, setModInvites] = useState<Invite[] | null>(null);
 
   useEffect(() => {
     const fetchWebsites = async () => {
@@ -52,6 +72,28 @@ export default function DashboardPage() {
       }
     };
     fetchWebsites();
+
+
+    const fetchWebsiteInvites = async () => {
+      try {
+        const res = await fetch(
+            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_request/fetch_invites`,
+          {
+            method: 'GET',
+            credentials: 'include',
+          }
+        );
+
+        const data = await res.json();
+
+        if (res.ok) {
+          setModInvites(data.result);
+        }
+      } catch (err) {
+        // if error, ignore
+      }
+    };
+    fetchWebsiteInvites();
   }, [])
 
   const handleSelectWebsite = (website: Website) => {
@@ -63,6 +105,48 @@ export default function DashboardPage() {
     router.push('/dashboard/create');
   };
 
+  const handleLeaveModeratorPosition = async (website: Website) => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/leave_moderator_position`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ websiteId: website.id }),
+        }
+      );
+
+      if (res.ok) {
+        window.location.reload();
+      }
+    } catch (err) {
+      // Ignore errors
+    }
+  }
+
+  const handleInvite = (invite: Invite, response: 'accept' | 'decline') => {
+    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_request/respond_invite`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        invitationId: invite.invitation_id,
+        response,
+      }),
+    }).then(res => {
+      if (res.ok) {
+        window.location.reload();
+      }
+    }).catch(() => {
+      // ignore errors
+    });
+  }
+
   if (selectedWebsite) {
     return (
       <>
@@ -71,9 +155,9 @@ export default function DashboardPage() {
           <Button onClick={() => setSelectedWebsite(null)} variant="outline" className="mb-4">
             &larr; Back to Website Selection
           </Button>
-          <h1 className="text-3xl font-bold mb-6">Dashboard for: {selectedWebsite.name}</h1>
+          <h1 className="text-3xl font-bold mb-6">Dashboard for: {selectedWebsite.name || selectedWebsite.id}</h1>
             <div className="flex items-center justify-center h-64">
-              <p>Loading dashboard for {selectedWebsite.name}</p>
+              <p>Loading dashboard for {selectedWebsite.name || selectedWebsite.id}</p>
             </div>
         </div>
       </>
@@ -103,9 +187,24 @@ export default function DashboardPage() {
                 className="cursor-pointer hover:shadow-lg transition-shadow"
                 onClick={() => handleSelectWebsite(site)}
               >
-                <CardHeader>
-                  <CardTitle>{site.name || site.id}</CardTitle>
-                  {site.url && <CardDescription>{site.url}</CardDescription>}
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>{site.name || site.id}</CardTitle>
+                    {site.url && <CardDescription>{site.url}</CardDescription>}
+                  </div>
+                  {site.type === 'moderated' && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={e => {
+                        e.stopPropagation();
+                        setDisplayLeaveModeratorPositionConfirmation(true);
+                        setDisplayWhichWebsite(site);
+                      }}
+                    >
+                      Leave
+                    </Button>
+                  )}
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-muted-foreground">
@@ -132,6 +231,99 @@ export default function DashboardPage() {
             <Button onClick={handleCreateNewWebsite} size="lg">
               <PlusCircle className="mr-2 h-5 w-5" /> Create Your First Website
             </Button>
+          </div>
+        )}
+
+        {modInvites === null ? (
+          null
+        ) : modInvites.length > 0 ? (
+          <>
+            <hr className="my-10" />
+            <div className="text-center mb-6">
+            <h1 className="text-3xl font-bold flex justify-between items-center mb-8">Mod Invitations</h1>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {modInvites.map((invite) => (
+                <Card 
+                  key={invite.invitation_id} 
+                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                >
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                      <CardTitle>{invite.website.name || invite.website.id}</CardTitle>
+                      {invite.website.url && <CardDescription>{invite.website.url}</CardDescription>}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                      <p className="text-sm text-muted-foreground">
+                      <span className="font-semibold text-blue-300">
+                        {invite.owner.user_display_name || invite.owner.user_name}
+                      </span>
+                      {' '}
+                      has invited you to
+                      {' '}
+                      <span
+                        className="font-semibold text-blue-700"
+                      >
+                        MODERATE
+                      </span>{' '}
+                      this website.
+                      </p>
+                  </CardContent>
+                  <CardFooter>
+                    <Button variant="outline" className="w-full" onClick={(e) => { e.stopPropagation(); handleInvite(invite, 'accept'); }}>
+                      Accept
+                    </Button>
+                    <Button variant="outline" className="w-full" onClick={(e) => { e.stopPropagation(); handleInvite(invite, 'decline'); }}>
+                      Decline
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ))}
+            </div>
+          </>
+        ) : (
+          null
+        )}
+
+        {/* Confirmation Popup for Leaving Moderator Position */}
+        {displayLeaveModeratorPositionConfirmation && displayWhichWebsite && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div className="rounded-lg shadow-lg p-6 max-w-sm w-full">
+              <h2 className="text-xl font-semibold mb-2">
+                Leave Moderator Position?
+              </h2>
+              <p className="mb-4">
+                Are you sure you want to quit moderating for <span className="font-bold">{displayWhichWebsite.name || displayWhichWebsite.id}</span>?
+              </p>
+              <p className="text-sm text-muted-foreground mb-6">
+                If you leave now, you will need to be reinvited by the website owner. This is not reversible.
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setDisplayLeaveModeratorPositionConfirmation(false);
+                    setDisplayWhichWebsite(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={async () => {
+                    if (displayWhichWebsite) {
+                      await handleLeaveModeratorPosition(displayWhichWebsite);
+                    }
+                    setDisplayLeaveModeratorPositionConfirmation(false);
+                    setDisplayWhichWebsite(null);
+                  }}
+                >
+                   Leave
+                </Button>
+              </div>
+            </div>
           </div>
         )}
       </main>

@@ -8,6 +8,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
         user_display_name?: string;
         user_pfp?: string;
         role?: string;
+        is_pending: boolean;
     };
     const [websiteModerators, setWebsiteModerators] = React.useState<Moderator[]>([]);
 
@@ -65,14 +66,14 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
     }
 
     const handleAddModerator = async (user: any) => {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/add_moderator`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_request/invite`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({ websiteId, userName: user.user_name }),
         });
         if (response.ok) {
-            setWebsiteModerators(prev => [...prev, user]);
+            setWebsiteModerators(prev => [...prev, {user_name: user.user_name, user_display_name: user.user_display_name, user_id: user.user_id, user_pfp: user.user_pfp, role: user.role, is_pending: true }]);
         }
     };
 
@@ -198,9 +199,15 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                                         <span>@{mod.user_name}</span>
                                                         <span>•</span>
-                                                        <span className={`font-medium ${isOwner ? "text-yellow-600" : "text-blue-600"}`}>
-                                                            {isOwner ? "Owner" : "Moderator"}
-                                                        </span>
+                                                        {mod.is_pending ? (
+                                                            <span className="font-medium text-blue-200">
+                                                                Pending
+                                                            </span>
+                                                        ) : (
+                                                            <span className={`font-medium ${isOwner ? "text-yellow-600" : "text-blue-600"}`}>
+                                                                {isOwner ? "Owner" : "Moderator"}
+                                                            </span>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
@@ -210,7 +217,11 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                                     onClick={() => handleRemoveModerator(mod.user_name)}
                                                     className="px-3 py-1.5 text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                                 >
-                                                    Remove
+                                                    {mod.is_pending ? (
+                                                        "Cancel"
+                                                    ) : (
+                                                        "Remove"
+                                                    )}
                                                 </button>
                                             )}
                                         </div>
