@@ -170,9 +170,11 @@ export default function DashboardPage() {
       <main className="container mx-auto p-4 md:p-8 mt-14"> {/* Add mt-14 or similar for header height */}
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Select a Website</h1>
-          <Button onClick={handleCreateNewWebsite}>
-            <PlusCircle className="mr-2 h-4 w-4" /> Create New Website
-          </Button>
+          {managedWebsites !== null && managedWebsites.length > 0 && (
+            <Button onClick={handleCreateNewWebsite}>
+              <PlusCircle className="mr-2 h-4 w-4" /> Create New Website
+            </Button>
+          )}
         </div>
 
         {managedWebsites === null ? (

@@ -141,7 +141,7 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
         // More aggressive scrolling on mobile
         setTimeout(() => element.scrollIntoView({ 
           behavior: 'smooth', 
-          block: isMobile ? 'start' : 'center', // Mobile: scroll to top of element
+          block: 'center',
           inline: 'nearest' 
         }), 100);
         

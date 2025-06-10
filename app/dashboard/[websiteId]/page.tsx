@@ -17,8 +17,8 @@ import { CustomOnboarding } from '@/components/CustomOnboarding';
 
 // Move dummy data to a separate file later if needed
 const dummyWebsites: Website[] = [
-  { id: 'anikuro', name: 'Anikuro', url: 'https://anikuro.ru', data: "Blog specific data..." },
-  { id: 'dummy-1', name: 'Dummy Project Alpha', url: 'https://dummy-alpha.example.com', data: "Alpha project details..." },
+  { id: 'anikuro', name: 'Anikuro', url: 'https://anikuro.ru'},
+  { id: 'dummy-1', name: 'Dummy Project Alpha', url: 'https://dummy-alpha.example.com' },
 ];
 
 export default function WebsiteDashboardPage() {
@@ -66,7 +66,7 @@ export default function WebsiteDashboardPage() {
   // NOW define the useMemo hook AFTER all handlers are declared
   const dashboardNavItems: DashboardNavItem[] = useMemo(() => {
     const baseItems = [
-      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'comments' },
+      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'comments' },
       { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'moderated-users' },
       { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'analytics' },
       { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },

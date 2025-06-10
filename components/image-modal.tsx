@@ -80,6 +80,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
           transition={{ duration: 0.2 }}
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 backdrop-blur-sm"
           onClick={onClose} // Close on backdrop click remains
+          style={{ zIndex: 9999 }}
         >
           {/* Content Wrapper (Image + Controls) */}
           <motion.div

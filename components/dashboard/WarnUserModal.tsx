@@ -19,11 +19,11 @@ interface WarnUserModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   username: string;
-  email?: string;
+  user_id?: string;
   onWarnUser: (reason: string, commentAction: 'no-change' | 'delete') => void;
 }
 
-const WarnUserModal = ({ isOpen, onOpenChange, username, email, onWarnUser }: WarnUserModalProps) => {
+const WarnUserModal = ({ isOpen, onOpenChange, username, user_id, onWarnUser }: WarnUserModalProps) => {
   const [reason, setReason] = useState('');
   const [commentAction, setCommentAction] = useState<'no-change' | 'delete'>('no-change');
 
@@ -67,7 +67,6 @@ const WarnUserModal = ({ isOpen, onOpenChange, username, email, onWarnUser }: Wa
                 <h4 className="text-sm font-medium mb-1">User Information:</h4>
                 <div className="space-y-0.5 text-xs sm:text-sm">
                   <p className="truncate"><strong>User:</strong> @{username}</p>
-                  <p className="truncate"><strong>Email:</strong> {email || 'Not available'}</p>
                 </div>
               </div>
             </div>
@@ -78,6 +77,8 @@ const WarnUserModal = ({ isOpen, onOpenChange, username, email, onWarnUser }: Wa
             <p className="text-xs sm:text-sm text-yellow-800 dark:text-yellow-200">
               <strong>Warning:</strong> This will notify the user that their comment behavior needs improvement. 
               The warning will be recorded in their moderation history.
+
+              💡 You can also setup an automated punishment every X amount of warnings via the settings.
             </p>
           </div>
 

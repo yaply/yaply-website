@@ -5,7 +5,6 @@ export interface Website {
   id: string;
   name: string;
   url?: string;
-  data?: string;
 }
 
 export interface DashboardNavItem {
@@ -16,27 +15,84 @@ export interface DashboardNavItem {
 }
 
 export interface ReportDetail {
-  id: string;
-  reporterId: string;
-  reporterName: string;
-  reporterEmail: string;
-  reason: string;
-  customComment?: string;
-  timestamp: string;
-  reportType: 'spam' | 'harassment' | 'off-topic' | 'inappropriate' | 'other';
+  report_id: string;
+  report_reason: string;
+  details: string;
+  created_at: string;
+  resolved_at: string;
+  deleted_at: string;
+  resolved: boolean;
+  resolved_action_taken: string;
+  user_id: string;
+  comment_id: string;
+  comment_section_id: string;
+  website_id: string;
+  reported_by_id: string;
+  reported_by: {
+    user_name: string;
+    user_display_name: string;
+    user_id: string;
+  }
+}
+
+export interface AutoFlagDetail {
+  auto_flag_id: string;
+  comment_id: string;
+  comment_section_id: string;
+  user_id: string;
+  auto_flag_reason: string;
+  details: string;
+  created_at: string;
+  resolved_at: string;
+  resolved: boolean;
+  deleted_at: string;
 }
 
 export interface Comment {
   id: string;
-  author: string;
-  username: string;
-  text: string;
-  timestamp: string;
-  status: 'approved' | 'pending' | 'rejected';
-  source: 'regular' | 'auto-flagged' | 'reported';
-  flagReason?: string;
-  reportCount?: number;
-  reports?: ReportDetail[];
+  comment_section_id: string;
+  parent_comment_id: string;
+  nested_level_2_comment_id: string;
+  upvotes: number;
+  downvotes: number;
+  nested_level: number;
+  relevance: number;
+  commented_time: string;
+  commenter_id: string;
+  commenter: {
+    user_name: string;
+    user_display_name: string;
+    user_id: string;
+  };
+  replying_to_id: string;
+  attachment: string;
+  content: string;
+  attachment_is_spoiler: string;
+  is_edited: string;
+  is_deleted: string;
+  reports: ReportDetail[];
+  auto_flags: AutoFlagDetail[];
+  status?: string | null;
+  source?: string;
+  replying_to?: {
+    user_name: string;
+    user_id: string;
+    user_display_name: string;
+  }
+}
+
+export interface ModHistory {
+  id: string;
+  type: string;
+  issued_by_id?: string;
+  is_automatic: boolean;
+  reason?: string;
+  created_at: string;
+  issued_by?: {
+    user_id: string;
+    user_name: string;
+    user_display_name: string;
+  }
 }
 
 export interface ModerationHistoryEntry {
