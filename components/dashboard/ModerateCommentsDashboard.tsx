@@ -22,6 +22,7 @@ import WarnUserModal from './WarnUserModal';
 import { MarkdownRenderer } from '../markdown-renderer';
 import { RiEyeCloseLine } from 'react-icons/ri';
 import { ImageModal } from '@/components/image-modal';
+import BulkActionModal from './BulkActionModal';
 
 const DATE_MAPPINGS_UNIX_TIMESTAMP = {
     "1 day": 86_400,
@@ -54,8 +55,8 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
   const [userToBan, setUserToBan] = useState<{user_name: string; user_id: string;} | null>(null);
   const [userToWarn, setUserToWarn] = useState<{user_name: string; user_id: string; id: string;} | null>(null);
   const [sortBy, setSortBy] = useState<'recent' | 'oldest' | 'relevant'>('recent');
-  const [showSortDropDown, setShowSortDropdown] = useState<boolean>(false);
-  const sortDropdownRef = useRef<HTMLInputElement>(null);
+  const [isBulkActionModalOpen, setIsBulkActionModalOpen] = useState(false);
+  const [bulkActionType, setBulkActionType] = useState<'approve' | 'delete' | null>(null);
 
   const [modalImage, setModalImage] = useState<string | null>(null);
 
@@ -331,6 +332,39 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
     }
   };
 
+  //bulk actions
+
+  const handleBulkApprove = () => {
+    if (selectedCommentIds.size === 0) return;
+    setBulkActionType('approve');
+    setIsBulkActionModalOpen(true);
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedCommentIds.size === 0) return;
+    setBulkActionType('delete');
+    setIsBulkActionModalOpen(true);
+  };
+
+  const confirmBulkAction = () => {
+    if (bulkActionType === 'approve') {
+      console.log('Bulk approving comments:', Array.from(selectedCommentIds));
+      // TODO: Implement bulk approve API call
+    } else if (bulkActionType === 'delete') {
+      console.log('Bulk deleting comments:', Array.from(selectedCommentIds));
+      // TODO: Implement bulk delete API call
+    }
+    
+    // Clear selection after action
+    setSelectedCommentIds(new Set());
+    setBulkActionType(null);
+  };
+
+  // Calculate pending comments count for approval action
+  const pendingCommentsCount = data?.filter(comment => 
+    selectedCommentIds.has(comment.id) && comment.status === 'pending'
+  ).length ?? 0;
+
   // Action handlers
   const handleApproveComment = (commentId: string) => {
     console.log(`Approving comment ${commentId}`);
@@ -427,12 +461,6 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
       ) {
         setIsSearchPrefixDropdownOpen(false);
       }
-
-      if (
-        showSortDropDown && sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)
-      ) {
-        setShowSortDropdown(false);
-      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
@@ -461,7 +489,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
             <SelectTrigger className="w-full sm:w-[180px] h-9">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent align="end">
               <SelectItem value="all">
                 <div className="flex items-center justify-between w-full min-w-0">
                   <span className="truncate">All Comments</span>
@@ -575,70 +603,17 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
           )}
         </div>
         <div className="flex gap-2 ml-auto w-full sm:w-auto">
-          <div className="relative">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 flex-grow sm:flex-grow-0"
-              onClick={() => setShowSortDropdown((prev) => !prev)}
-              aria-haspopup="listbox"
-              aria-expanded={showSortDropDown}
-            >
+          <Select value={sortBy} onValueChange={(value: 'recent' | 'oldest' | 'relevant') => setSortBy(value)}>
+            <SelectTrigger className="w-full sm:w-[140px] h-9">
               <ArrowUpDown className="h-3.5 w-3.5 mr-1.5" />
-              {sortBy === "recent" && "Recent"}
-              {sortBy === "oldest" && "Oldest"}
-              {sortBy === "relevant" && "Relevant"}
-            </Button>
-            {showSortDropDown && (
-              <div
-                className="absolute z-30 mt-1 w-40 right-0 bg-background border border-border rounded-md shadow-lg"
-                tabIndex={-1}
-                role="listbox"
-                onBlur={() => setShowSortDropdown(false)}
-                ref={sortDropdownRef}
-              >
-                <button
-                  className={`w-full text-left px-4 py-2 text-sm hover:bg-accent rounded-t-md ${
-                    sortBy === "recent" ? "bg-accent font-semibold" : ""
-                  }`}
-                  onClick={() => {
-                    setSortBy("recent");
-                    setShowSortDropdown(false);
-                  }}
-                  role="option"
-                  aria-selected={sortBy === "recent"}
-                >
-                  Recent
-                </button>
-                <button
-                  className={`w-full text-left px-4 py-2 text-sm hover:bg-accent ${
-                    sortBy === "oldest" ? "bg-accent font-semibold" : ""
-                  }`}
-                  onClick={() => {
-                    setSortBy("oldest");
-                    setShowSortDropdown(false);
-                  }}
-                  role="option"
-                  aria-selected={sortBy === "oldest"}
-                >
-                  Oldest
-                </button>
-                <button
-                  className={`w-full text-left px-4 py-2 text-sm hover:bg-accent rounded-b-md ${
-                    sortBy === "relevant" ? "bg-accent font-semibold" : ""
-                  }`}
-                  onClick={() => {
-                    setSortBy("relevant");
-                    setShowSortDropdown(false);
-                  }}
-                  role="option"
-                  aria-selected={sortBy === "relevant"}
-                >
-                  Relevant
-                </button>
-              </div>
-            )}
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="recent">Recent</SelectItem>
+              <SelectItem value="oldest">Oldest</SelectItem>
+              <SelectItem value="relevant">Relevant</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
       
@@ -659,17 +634,29 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
           </div>
           
           <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">
-            <span className="hidden sm:inline">Showing {currentPage * itemsPerPage} of {statusCounts.all}</span>
-            <span className="sm:hidden">{currentPage * itemsPerPage} of {statusCounts.all}</span>
+            <span className="hidden sm:inline">Showing {Math.min(currentPage * itemsPerPage, statusCounts.all)} of {statusCounts.all}</span>
+            <span className="sm:hidden">{Math.min(currentPage * itemsPerPage, statusCounts.all)} of {statusCounts.all}</span>
           </div>
         </div>
         
         <div className={`flex gap-1 sm:gap-2 flex-shrink-0 ${selectedCommentIds.size > 0 ? 'visible' : 'invisible'}`}>
-          <Button variant="outline" size="sm" className="text-green-600 border-green-500 hover:bg-green-50 hover:text-green-700 h-7 sm:h-8 px-2 sm:px-3">
-            <CheckCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 sm:mr-1.5" />
-            <span className="hidden sm:inline">Approve ({data?.filter(comment => selectedCommentIds.has(comment.id) && comment.status === 'pending').length ?? 0})</span>
-          </Button>
-          <Button variant="outline" size="sm" className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700 h-7 sm:h-8 px-2 sm:px-3">
+          {pendingCommentsCount > 0 && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="text-green-600 border-green-500 hover:bg-green-50 hover:text-green-700 h-7 sm:h-8 px-2 sm:px-3"
+              onClick={handleBulkApprove}
+            >
+              <CheckCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 sm:mr-1.5" />
+              <span className="hidden sm:inline">Approve ({pendingCommentsCount})</span>
+            </Button>
+          )}
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700 h-7 sm:h-8 px-2 sm:px-3"
+            onClick={handleBulkDelete}
+          >
             <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 sm:mr-1.5" />
             <span className="hidden sm:inline">Delete ({selectedCommentIds.size})</span>
           </Button>
@@ -887,7 +874,14 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
       {/* Moderation Modal */}
       {selectedCommentForModeration && (
         <Dialog open={isModerationModalOpen} onOpenChange={handleModalOpenChange}>
-          <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
+          <DialogContent 
+            className="sm:max-w-2xl max-h-[90vh] flex flex-col"
+            onPointerDownOutside={(e) => {
+              if (modalImage) {
+                e.preventDefault();
+              }
+            }}
+          >
             <DialogHeader>
               <DialogTitle>Comment Details & User Actions</DialogTitle>
               <DialogDescription>
@@ -904,47 +898,50 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
                       <MarkdownRenderer content={selectedCommentForModeration.content} />
                     )}
                     {selectedCommentForModeration.attachment && (
-                      <div className="mt-4 pb-2 relative max-w-full max-h-64 inline-block overflow-hidden rounded-lg">
-                        {selectedCommentForModeration.attachment_is_spoiler && !isSpoilerRevealed[Number(selectedCommentForModeration.id)] && (
-                          <div
-                            className="absolute inset-0 rounded-lg shadow-md bg-black/70 backdrop-blur-md flex items-center justify-center cursor-pointer z-10"
+                      <div className="mt-4 pb-2 w-full">
+                        <div className="relative w-full max-w-full overflow-hidden rounded-lg">
+                          {selectedCommentForModeration.attachment_is_spoiler && !isSpoilerRevealed[Number(selectedCommentForModeration.id)] && (
+                            <div
+                              className="absolute inset-0 rounded-lg shadow-md bg-black/70 backdrop-blur-md flex items-center justify-center cursor-pointer z-10"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setIsSpoilerRevealed(prev => ({
+                                  ...prev,
+                                  [selectedCommentForModeration.id]: true
+                                }));
+                              }}
+                              style={{ pointerEvents: isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'none' : 'auto' }}
+                            >
+                              <div className="text-center p-4 flex flex-col items-center">
+                                <RiEyeCloseLine className="text-white w-8 h-8 mb-2" />
+                                <span className="text-white font-semibold text-lg sm:text-xl block">
+                                  Spoiler
+                                </span>
+                                <span className="text-gray-300 text-sm sm:text-base mt-1 block">
+                                  Click to reveal
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                          <img
+                            src={selectedCommentForModeration.attachment}
+                            alt="Attachment"
+                            className={`w-full h-auto max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
+                              selectedCommentForModeration.attachment_is_spoiler && !isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
+                            } ${
+                              !selectedCommentForModeration.attachment_is_spoiler || isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'cursor-pointer' : ''
+                            }`}
+                            style={{
+                              objectFit: "contain",
+                            }}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setIsSpoilerRevealed(prev => ({
-                                ...prev,
-                                [selectedCommentForModeration.id]: true
-                              }));
+                              if (selectedCommentForModeration.attachment && (!selectedCommentForModeration.attachment_is_spoiler || isSpoilerRevealed[Number(selectedCommentForModeration.id)])) {
+                                openImageModal(selectedCommentForModeration.attachment);
+                              }
                             }}
-                            style={{ pointerEvents: isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'none' : 'auto' }}
-                          >
-                            <div className="text-center p-4 flex flex-col items-center">
-                              <RiEyeCloseLine className="text-white w-8 h-8 mb-2" />
-                              <span className="text-white font-semibold text-lg sm:text-xl block">
-                                Spoiler
-                              </span>
-                              <span className="text-gray-300 text-sm sm:text-base mt-1 block">
-                                Click to reveal
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                        <img
-                          src={selectedCommentForModeration.attachment}
-                          alt="Attachment"
-                          className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
-                            selectedCommentForModeration.attachment_is_spoiler && !isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
-                          } ${
-                            !selectedCommentForModeration.attachment_is_spoiler || isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'cursor-pointer' : ''
-                          }`}
-                          style={{
-                            objectFit: "contain",
-                          }}
-                          onClick={() => {
-                            if (selectedCommentForModeration.attachment && (!selectedCommentForModeration.attachment_is_spoiler || isSpoilerRevealed[Number(selectedCommentForModeration.id)])) {
-                              openImageModal(selectedCommentForModeration.attachment);
-                            }
-                          }}
-                        />
+                          />
+                        </div>
                       </div>
                     )}
                     <div className="flex items-center gap-2 flex-wrap">
@@ -992,47 +989,50 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
                         )}
 
                         {comment.attachment && (
-                          <div className="mt-4 pb-2 relative max-w-full max-h-64 inline-block overflow-hidden rounded-lg">
-                            {comment.attachment_is_spoiler && !isSpoilerRevealed[Number(comment.id)] && (
-                              <div
-                                className="absolute inset-0 rounded-lg shadow-md bg-black/70 backdrop-blur-md flex items-center justify-center cursor-pointer z-10"
+                          <div className="mt-4 pb-2 w-full">
+                            <div className="relative w-full max-w-full overflow-hidden rounded-lg">
+                              {comment.attachment_is_spoiler && !isSpoilerRevealed[Number(comment.id)] && (
+                                <div
+                                  className="absolute inset-0 rounded-lg shadow-md bg-black/70 backdrop-blur-md flex items-center justify-center cursor-pointer z-10"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsSpoilerRevealed(prev => ({
+                                      ...prev,
+                                      [comment.id]: true
+                                    }));
+                                  }}
+                                  style={{ pointerEvents: isSpoilerRevealed[Number(comment.id)] ? 'none' : 'auto' }}
+                                >
+                                  <div className="text-center p-4 flex flex-col items-center">
+                                    <RiEyeCloseLine className="text-white w-8 h-8 mb-2" />
+                                    <span className="text-white font-semibold text-lg sm:text-xl block">
+                                      Spoiler
+                                    </span>
+                                    <span className="text-gray-300 text-sm sm:text-base mt-1 block">
+                                      Click to reveal
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                              <img
+                                src={comment.attachment}
+                                alt="Attachment"
+                                className={`w-full h-auto max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
+                                  comment.attachment_is_spoiler && !isSpoilerRevealed[Number(comment.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
+                                } ${
+                                  !comment.attachment_is_spoiler || isSpoilerRevealed[Number(comment.id)] ? 'cursor-pointer' : ''
+                                }`}
+                                style={{
+                                  objectFit: "contain",
+                                }}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setIsSpoilerRevealed(prev => ({
-                                    ...prev,
-                                    [comment.id]: true
-                                  }));
+                                  if (comment.attachment && (!comment.attachment_is_spoiler || isSpoilerRevealed[Number(comment.id)])) {
+                                    openImageModal(comment.attachment);
+                                  }
                                 }}
-                                style={{ pointerEvents: isSpoilerRevealed[Number(comment.id)] ? 'none' : 'auto' }}
-                              >
-                                <div className="text-center p-4 flex flex-col items-center">
-                                  <RiEyeCloseLine className="text-white w-8 h-8 mb-2" />
-                                  <span className="text-white font-semibold text-lg sm:text-xl block">
-                                    Spoiler
-                                  </span>
-                                  <span className="text-gray-300 text-sm sm:text-base mt-1 block">
-                                    Click to reveal
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                            <img
-                              src={comment.attachment}
-                              alt="Attachment"
-                              className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
-                                comment.attachment_is_spoiler && !isSpoilerRevealed[Number(comment.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
-                              } ${
-                                !comment.attachment_is_spoiler || isSpoilerRevealed[Number(comment.id)] ? 'cursor-pointer' : ''
-                              }`}
-                              style={{
-                                objectFit: "contain",
-                              }}
-                              onClick={() => {
-                                if (comment.attachment && (!comment.attachment_is_spoiler || isSpoilerRevealed[Number(comment.id)])) {
-                                  openImageModal(comment.attachment);
-                                }
-                              }}
-                            />
+                              />
+                            </div>
                           </div>
                         )}
 
@@ -1205,6 +1205,16 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
         username={userToWarn?.user_name || ''}
         user_id={userToWarn?.user_id}
         onWarnUser={handleWarnConfirm}
+      />
+
+      {/* Bulk Action Modal */}
+      <BulkActionModal
+        isOpen={isBulkActionModalOpen}
+        onOpenChange={setIsBulkActionModalOpen}
+        action={bulkActionType}
+        selectedCount={selectedCommentIds.size}
+        pendingCount={pendingCommentsCount}
+        onConfirm={confirmBulkAction}
       />
 
       {/* For attachments to comments */}
