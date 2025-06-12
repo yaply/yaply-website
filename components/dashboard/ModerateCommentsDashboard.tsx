@@ -60,6 +60,8 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
 
   const [modalImage, setModalImage] = useState<string | null>(null);
 
+  const [counterToRetriggerDataPull, setCounterToRetriggerDataPull] = useState<number>(0);
+
   const openImageModal = (imageUrl: string) => {
     setModalImage(imageUrl);
   };
@@ -83,6 +85,10 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
     { label: 'Approved', value: 'approved', count: statusCounts.approved },
     { label: 'Deleted', value: 'deleted', count: statusCounts.deleted },
   ]);
+
+  useEffect(() => {
+    console.log(activeStatusTab);
+  }, [activeStatusTab])
 
   // Debounce searchTerm changes and update actualSearchTerm after 0.5s
   useEffect(() => {
@@ -170,6 +176,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
 
   // FETCH DATA
   useEffect(() => {
+    alert(activeStatusTab);
     if (!websiteId) return;
 
     const fetchComments = async () => {
@@ -198,14 +205,27 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
         setIsSpoilerRevealed({});
 
         result.results.forEach((comment: Comment) => {
-          if ((comment.reports && comment.reports.length > 0 && comment.reports[0].resolved_at !== null && comment.reports[0].deleted_at === null) || (comment.auto_flags && comment.auto_flags.length > 0 && comment.auto_flags[0].resolved_at !== null && comment.auto_flags[0].deleted_at === null)) {
-            comment.status = 'accepted';
-          } else if ((comment.reports && comment.reports.length > 0 && comment.reports[0].resolved_at === null) || (comment.auto_flags && comment.auto_flags.length > 0 && comment.auto_flags[0].resolved_at === null)) {
-            comment.status = 'pending';
-          } else if ((comment.reports && comment.reports.length > 0) || (comment.auto_flags && comment.auto_flags.length)) {
+          // Check the first report and auto_flag for resolved_action_taken
+          const firstReport = comment.reports && comment.reports.length > 0 ? comment.reports[0] : null;
+          const firstAutoFlag = comment.auto_flags && comment.auto_flags.length > 0 ? comment.auto_flags[0] : null;
+
+          // Determine status based on resolved_action_taken
+          if (
+            (firstReport && firstReport.resolved_action_taken === 'approve') ||
+            (firstAutoFlag && firstAutoFlag.resolved_action_taken === 'approve')
+          ) {
+            comment.status = 'approved';
+          } else if (
+            (firstReport && firstReport.resolved_action_taken === 'delete') ||
+            (firstAutoFlag && firstAutoFlag.resolved_action_taken === 'delete')
+          ) {
             comment.status = 'rejected';
+          } else if (
+            (firstReport && !firstReport.resolved_action_taken) ||
+            (firstAutoFlag && !firstAutoFlag.resolved_action_taken)
+          ) {
+            comment.status = 'pending';
           }
-          
         });
 
         // Fill in the spoiler revealed map for each comment by id, defaulting to false
@@ -218,6 +238,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
         // result should contain: comments, statusCounts, typeCounts
         setData(result.results || []);
         if (result.statusCounts && Object.keys(result.statusCounts).length > 0) {
+          console.log("SETTING STATUS COUNTS!");
           setStatusCounts(result.statusCounts);
             setStatusTabs(prev =>
               prev.map(tab => ({
@@ -226,7 +247,6 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
               }))
             );
         }
-        setStatusCounts(result.statusCounts || { all: 0, approved: 0, pending: 0, deleted: 0 });
         if (result.typeCounts && Object.keys(result.typeCounts).length > 0) {
           setTypeCounts(result.typeCounts);
         }
@@ -239,7 +259,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
     };
 
     fetchComments();
-  }, [currentPage, actualSearchTerm, activeStatusTab, commentSourceFilter, sortBy, websiteId]);
+  }, [currentPage, actualSearchTerm, activeStatusTab, commentSourceFilter, sortBy, websiteId, counterToRetriggerDataPull]);
 
 
   const getReportTypeColor = (type: ReportDetail['report_reason']) => {
@@ -333,6 +353,41 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
   };
 
   //bulk actions
+  const handleAction = (action: string, comment_ids: string[]) => {
+    if (!websiteId) return;
+    const endpoint =
+      action === 'approve'
+      ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_comments/approve`
+      : action === 'delete'
+      ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_comments/delete`
+      : null;
+
+    if (!endpoint) return;
+
+    fetch(endpoint, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        commentIds: comment_ids,
+        websiteId: websiteId,
+      }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const error = await res.text();
+          throw new Error(error || "Failed to perform action");
+        }
+
+        // refresh data
+        setCounterToRetriggerDataPull(prev => prev + 1);
+      })
+      .catch((err) => {
+        alert(err.message || "Failed to perform action");
+      });
+  }
 
   const handleBulkApprove = () => {
     if (selectedCommentIds.size === 0) return;
@@ -348,11 +403,9 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
 
   const confirmBulkAction = () => {
     if (bulkActionType === 'approve') {
-      console.log('Bulk approving comments:', Array.from(selectedCommentIds));
-      // TODO: Implement bulk approve API call
+      handleAction('approve', Array.from(selectedCommentIds));
     } else if (bulkActionType === 'delete') {
-      console.log('Bulk deleting comments:', Array.from(selectedCommentIds));
-      // TODO: Implement bulk delete API call
+      handleAction('delete', Array.from(selectedCommentIds));
     }
     
     // Clear selection after action
@@ -367,11 +420,11 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
 
   // Action handlers
   const handleApproveComment = (commentId: string) => {
-    console.log(`Approving comment ${commentId}`);
+    handleAction('approve', [commentId]);
   };
 
   const handleDeleteComment = (commentId: string) => {
-    console.log(`Deleting comment ${commentId}`);
+    handleAction('delete', [commentId]);
   };
 
   const handleWarnUser = (authorUsername: string, user_id: string, id: string) => {
@@ -634,8 +687,21 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
           </div>
           
           <div className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap">
-            <span className="hidden sm:inline">Showing {Math.min(currentPage * itemsPerPage, statusCounts.all)} of {statusCounts.all}</span>
-            <span className="sm:hidden">{Math.min(currentPage * itemsPerPage, statusCounts.all)} of {statusCounts.all}</span>
+            {(() => {
+              let total = 0;
+              console.log({ activeStatusTab, statusCounts });
+              if (activeStatusTab === 'all') total = statusCounts.all;
+              else if (activeStatusTab === 'pending') total = statusCounts.pending;
+              else if (activeStatusTab === 'approved') total = statusCounts.approved;
+              else if (activeStatusTab === 'rejected') total = statusCounts.deleted;
+              console.log(total);
+              return (
+                <>
+                  <span className="hidden sm:inline">Showing {Math.min(currentPage * itemsPerPage, total)} of {total}</span>
+                  <span className="sm:hidden">{Math.min(currentPage * itemsPerPage, total)} of {total}</span>
+                </>
+              );
+            })()}
           </div>
         </div>
         
@@ -1207,17 +1273,20 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
         onWarnUser={handleWarnConfirm}
       />
 
-      {/* Bulk Action Modal */}
       <BulkActionModal
         isOpen={isBulkActionModalOpen}
         onOpenChange={setIsBulkActionModalOpen}
         action={bulkActionType}
-        selectedCount={selectedCommentIds.size}
+        selectedCount={
+          bulkActionType === 'approve'
+        ? data?.filter(comment => selectedCommentIds.has(comment.id) && comment.status === 'pending').length ?? 0
+        : selectedCommentIds.size
+        }
         pendingCount={pendingCommentsCount}
         onConfirm={confirmBulkAction}
       />
 
-      {/* For attachments to comments */}
+        {/* For attachments to comments */}
       <ImageModal imageUrl={modalImage} onClose={closeImageModal}/>
     </div>
   );

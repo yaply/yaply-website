@@ -37,6 +37,8 @@ export default function WebsiteDashboardPage() {
   
   const websiteId = params.websiteId as string;
 
+  const [isWebsiteOwner, setIsWebsiteOwner] = useState<boolean>(false);
+
   // MOVE ALL EVENT HANDLERS BEFORE useMemo
   const handleGoBackToSelection = () => {
     router.push('/dashboard'); 
@@ -104,6 +106,8 @@ export default function WebsiteDashboardPage() {
 
   // Check if user has seen integration and set default
   useEffect(() => {
+    if (!isWebsiteOwner) return;
+
     const hasCompletedIntegration = localStorage.getItem(`integration-completed-${websiteId}`) === 'true';
     
     setHasSeenIntegration(hasCompletedIntegration);
@@ -112,7 +116,7 @@ export default function WebsiteDashboardPage() {
     if (!hasCompletedIntegration) {
       setShowIntegrationDashboard(true);
     }
-  }, [websiteId]);
+  }, [websiteId, isWebsiteOwner]);
 
   // URL sync effect
   useEffect(() => {
@@ -133,14 +137,11 @@ export default function WebsiteDashboardPage() {
     }
   }, [nextSearchParams, dashboardNavItems, isLoading, activeDashboardSectionName]);
 
-  useEffect(() => {
-    // Check if this is a new website (from the create page) OR if it's the anikuro dummy site
-    const isOnboarding = nextSearchParams.get('onboarding') === 'true' || websiteId === 'anikuro';
-    
+  useEffect(() => {    
     // Also check if user hasn't seen onboarding for this website yet
     const hasSeenOnboarding = localStorage.getItem(`onboarding-completed-${websiteId}`) === 'true';
     
-    if (isOnboarding && !isLoading && websiteDetails && !hasSeenOnboarding) {
+    if (!isLoading && websiteDetails && !hasSeenOnboarding) {
       setShowOnboarding(true);
       // Clean up the URL if it has onboarding parameter
       if (nextSearchParams.get('onboarding') === 'true') {
@@ -153,15 +154,37 @@ export default function WebsiteDashboardPage() {
   useEffect(() => {
     if (websiteId) {
       setIsLoading(true);
-      const foundWebsite = dummyWebsites.find(site => site.id === websiteId);
-      setTimeout(() => { 
-        if (foundWebsite) {
-          setWebsiteDetails(foundWebsite);
-        } else {
+
+      // Try to fetch from backend
+      fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/list`, {
+        method: 'GET',
+        credentials: 'include',
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error('Failed to fetch');
+          const data = await res.json();
+          const { ownedWebsites = [], moderatedWebsites = [] } = data;
+
+          // Find website in owned or moderated
+          const allWebsites = [...ownedWebsites, ...moderatedWebsites];
+          const backendWebsite = allWebsites.find((site: Website) => site.id === websiteId);
+
+          if (backendWebsite) {
+            setWebsiteDetails(backendWebsite);
+            setIsWebsiteOwner(!!ownedWebsites.find((site: Website) => site.id === websiteId));
+          } else {
+            setWebsiteDetails(null);
+            setIsWebsiteOwner(false);
+          }
+        })
+        .catch(() => {
+          // fallback to dummy
           setWebsiteDetails(null);
-        }
-        setIsLoading(false);
-      }, 500);
+          setIsWebsiteOwner(false);
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
     } else {
       setIsLoading(false); 
       setWebsiteDetails(null);

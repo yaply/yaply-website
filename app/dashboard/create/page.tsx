@@ -226,7 +226,16 @@ export default function CreateWebsitePage() {
           return;
         }
 
-        // Redirect to onboarding
+        // set 2 local storage items
+        // integration-completed-{website_id}
+        // onboarding-completed-{website_id}
+        // set them both to have value "false"
+        if (typeof window !== "undefined") {
+          const websiteId = formData.websiteId.trim();
+          localStorage.setItem(`integration-completed-${websiteId}`, "false");
+          localStorage.setItem(`onboarding-completed-${websiteId}`, "false");
+        }
+
         router.push(`/dashboard/${formData.websiteId.trim()}?onboarding=true`);
       } catch (err) {
         setSubmitError("Something went wrong, try again later.");

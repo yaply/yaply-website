@@ -46,6 +46,7 @@ export interface AutoFlagDetail {
   resolved_at: string;
   resolved: boolean;
   deleted_at: string;
+  resolved_action_taken: string;
 }
 
 export interface Comment {
