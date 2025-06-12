@@ -910,16 +910,16 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
               </Button>
 
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>Page {currentPage} of {Math.ceil(statusCounts.all / itemsPerPage)}</span>
+                <span>Page {currentPage} of {Math.ceil(statusCounts[activeStatusTab as keyof typeof statusCounts] / itemsPerPage)}</span>
                 <span>•</span>
-                <span>{statusCounts.all} total comments</span>
+                <span>{statusCounts[activeStatusTab as keyof typeof statusCounts]} total comments</span>
               </div>
 
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleNextPage}
-                disabled={currentPage === Math.ceil(statusCounts.all / itemsPerPage)}
+                disabled={currentPage === Math.ceil(statusCounts[activeStatusTab as keyof typeof statusCounts] / itemsPerPage)}
                 className="flex items-center gap-2"
               >
                 Next
