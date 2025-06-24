@@ -125,7 +125,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
             if (!res.ok) throw new Error("Failed to fetch other comments");
             const result = await res.json();
 
-            result.forEach((comment: Comment) => {
+            result.result.forEach((comment: Comment) => {
               if ((comment.reports && comment.reports.length > 0 && comment.reports[0].resolved_at !== null && comment.reports[0].deleted_at === null) || (comment.auto_flags && comment.auto_flags.length > 0 && comment.auto_flags[0].resolved_at !== null && comment.auto_flags[0].deleted_at === null)) {
                 comment.status = 'accepted';
               } else if ((comment.reports && comment.reports.length > 0 && comment.reports[0].resolved_at === null) || (comment.auto_flags && comment.auto_flags.length > 0 && comment.auto_flags[0].resolved_at === null)) {
@@ -136,7 +136,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
               
             });
 
-            setOtherComments(result || []);
+            setOtherComments(result.result || []);
         } catch (err) {
           alert(err);
           setOtherComments([]);
@@ -804,7 +804,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
                     </div>
                     
                     {comment.content ? (
-                      <MarkdownRenderer content={comment.content} />) :
+                      <MarkdownRenderer content={comment.content} mark_words={comment?.auto_flags[0]?.bad_words || undefined} />) :
                       null
                     }
 
@@ -961,7 +961,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
                   <div className="p-3 sm:p-4 border rounded-md bg-muted/50">
                     <p className="text-xs text-muted-foreground mb-1">{new Date(selectedCommentForModeration.commented_time).toLocaleString()}</p>
                     {selectedCommentForModeration.content && (
-                      <MarkdownRenderer content={selectedCommentForModeration.content} />
+                      <MarkdownRenderer content={selectedCommentForModeration.content} mark_words={selectedCommentForModeration?.auto_flags[0]?.bad_words} />
                     )}
                     {selectedCommentForModeration.attachment && (
                       <div className="mt-4 pb-2 w-full">
@@ -1051,7 +1051,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
                       <div key={comment.id} className="p-2.5 border rounded-md text-xs bg-background shadow-sm">
                         <p className="text-muted-foreground text-[11px] mb-0.5">{new Date(comment.commented_time).toLocaleString()} - <span className={`font-medium ${comment.status === 'approved' ? 'text-green-600' : comment.status === 'pending' ? 'text-yellow-600' : comment.status === 'rejected' ? 'text-red-600' : 'text-muted-foreground'}`}>{comment.status || "Normal comment"} - {comment.replying_to?.user_id ? ('replying to @' + comment.replying_to?.user_display_name) : 'Top level comment'}</span></p>
                         {comment.content && (
-                          <MarkdownRenderer content={comment.content} />
+                          <MarkdownRenderer content={comment.content} mark_words={comment?.auto_flags[0]?.bad_words} />
                         )}
 
                         {comment.attachment && (

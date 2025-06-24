@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +24,7 @@ type SettingsTab = 'general' | 'automod' | 'appearance' | 'reactions';
 
 const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+  const [error, setError] = useState<string | null>(null);
   
   // General Settings
   const [minAccountAge, setMinAccountAge] = useState(0);
@@ -37,6 +38,14 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
   const [reactionsEnabled, setReactionsEnabled] = useState(true);
   const [allowedReactions, setAllowedReactions] = useState(['like', 'love', 'laugh']);
   const [reactionCooldown, setReactionCooldown] = useState(5);
+
+  const [settingsSavedSuccess, setSettingsSavedSuccess] = useState<boolean>(false);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setSettingsSavedSuccess(false);
+    }, 1000);
+  }, [settingsSavedSuccess])
   
   // Custom Auto-Action Rules
   const [autoActionRules, setAutoActionRules] = useState<AutoActionRule[]>([
@@ -55,6 +64,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
   ] as const;
 
   const actionLabels = {
+    'flag': 'Flag the message for review',
     'delete': 'Delete message only',
     'ban-1d': 'Delete & ban for 1 day',
     'ban-7d': 'Delete & ban for 7 days', 
@@ -80,6 +90,63 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
     { id: 'sad', label: '😢 Sad', emoji: '😢' },
     { id: 'angry', label: '😠 Angry', emoji: '😠' },
   ];
+
+  // load settings
+  useEffect(() => {
+    const fetch_and_load_data = async () => {
+      try {
+        // extract website_id from the URL (assumes /dashboard/:website_id)
+        const match = window.location.pathname.match(/\/dashboard\/([^/?]+)/);
+        const website_id = match ? match[1] : null;
+
+        if (!website_id) {
+          setError("Could not determine website ID from URL.");
+          return;
+        }
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/settings/fetch?website_id=${website_id}`, {
+          credentials: 'include',
+        });
+
+        if (!res.ok) {
+          setError("Failed to fetch settings.");
+          return;
+        }
+
+        const data = await res.json();
+        if (typeof data.minimum_account_age_in_days === "number") {
+          setMinAccountAge(data.minimum_account_age_in_days);
+        }
+        if (typeof data.enable_auto_flag === 'boolean') {
+          setAutoFlagEnabled(data.enable_auto_flag);
+        }
+        if (typeof data.bad_word_filter === 'boolean') {
+          setBadWordFilterEnabled(data.bad_word_filter);
+        }
+        if (typeof data.spam_protection === 'boolean') {
+          setSpamFilterEnabled(data.spam_protection);
+        }
+        if (Array.isArray(data.auto_action_rules) && data.auto_action_rules.every(
+          (rule: any) =>
+            typeof rule === "object" &&
+            typeof rule.words === "string" &&
+            typeof rule.action === "string"
+        )) {
+          setAutoActionRules(
+            data.auto_action_rules.map((rule: any, idx: number) => ({
+              id: rule.id || String(idx + 1),
+              words: rule.words,
+              action: rule.action,
+            }))
+          );
+        }
+      } catch {
+        setError("Failed to fetch settings.");
+      }
+    };
+    
+    fetch_and_load_data();
+  }, [])
 
   const addNewRule = () => {
     if (newRuleWords.trim()) {
@@ -108,7 +175,71 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
 
   const saveSettings = () => {
     console.log('Saving settings for tab:', activeTab);
-    // TODO: Implement actual save logic per tab
+    
+    if (activeTab === 'general') {
+      // verify that minAccountAge is a number between 0 and 365
+      if (isNaN(minAccountAge) || minAccountAge < 0 || minAccountAge > 365) {
+        setError("Account age must be a number between 0 and 365.");
+        return;
+      }
+      // extract website_id from the URL
+      const match = window.location.pathname.match(/\/dashboard\/([^/?]+)/);
+      const website_id = match ? match[1] : null;
+      if (!website_id) {
+        setError("Could not determine website ID from URL.");
+        return;
+      }
+      setError(null);
+      fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/settings/edit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          minimum_account_age_in_days: minAccountAge,
+          website_id,
+        }),
+        credentials: 'include',
+      })
+        .then(async (r) => {
+          if (!r.ok) {
+            const data = await r.json();
+            setError(data.message || "Failed to save settings.");
+          }
+          setSettingsSavedSuccess(true);
+        })
+        .catch(() => setError("Failed to save settings."));
+    }
+
+    if (activeTab === 'automod') {
+      // extract website_id from the URL
+      const match = window.location.pathname.match(/\/dashboard\/([^/?]+)/);
+      const website_id = match ? match[1] : null;
+      if (!website_id) {
+        setError("Could not determine website ID from URL.");
+        return;
+      }
+      setError(null);
+      fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/settings/automod`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          enable_auto_flag: autoFlagEnabled,
+          bad_word_filter: badWordFilterEnabled,
+          spam_protection: spamFilterEnabled,
+          auto_action_rules: autoActionRules,
+          website_id,
+        }),
+        credentials: 'include',
+      })
+        .then(async (r) => {
+          if (!r.ok) {
+            const data = await r.json();
+            setError(data.message || "Failed to save settings.");
+          }
+          setSettingsSavedSuccess(true);
+        })
+        .catch(() => setError("Failed to save settings."));
+    }
+
   };
 
   return (
@@ -368,7 +499,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
           </Card>
         )}
         
-
+        {/*
         {activeTab === 'reactions' && (
           <Card>
             <CardHeader className="pb-3 sm:pb-6">
@@ -449,13 +580,28 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
             </CardContent>
           </Card>
         )}
+        */}
       </div>
+
+      {/* Display error taken from error here */}
+      {error && (
+        <div className="p-3 mb-2 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2">
+          <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Save Button */}
       <div className="flex justify-end pt-2">
-        <Button onClick={saveSettings} className="min-w-[100px] sm:min-w-[120px] text-sm" size="sm">
-          Save Settings
-        </Button>
+        {settingsSavedSuccess ? (
+          <Button className="min-w-[100px] sm:min-w-[120px] text-sm bg-green-400" size="sm">
+            Saved OK
+          </Button>
+        ) : (
+          <Button onClick={saveSettings} className="min-w-[100px] sm:min-w-[120px] text-sm" size="sm">
+            Save Settings
+          </Button>
+        )}
       </div>
     </div>
   );

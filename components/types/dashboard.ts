@@ -47,6 +47,11 @@ export interface AutoFlagDetail {
   resolved: boolean;
   deleted_at: string;
   resolved_action_taken: string;
+  bad_words: {
+    bad_word: string,
+    start_position: string,
+    end_position: string,
+  }[],
 }
 
 export interface Comment {

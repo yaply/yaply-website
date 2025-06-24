@@ -17,6 +17,7 @@ import {
 
 interface ModeratedUsersDashboardProps {
   websiteName?: string;
+  userData: any;
 }
 
 interface ModeratedUser {
@@ -40,7 +41,7 @@ interface ModeratedUser {
   status: 'muted' | 'banned',
 }
 
-const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) => {
+const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashboardProps) => {
   const [activeStatusTab, setActiveStatusTab] = useState('all');
   const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(new Set());
   const [selectedUserForDetails, setSelectedUserForDetails] = useState<ModeratedUser | null>(null);
@@ -56,12 +57,15 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
   const [websiteId, setWebsiteId] = useState<string>("");
 
   useEffect(() => {
-      // Extract website ID from the URL path (e.g., /dashboard/[websiteId])
       const match = window.location.pathname.match(/\/dashboard\/([^/?]+)/);
       if (match && match[1]) {
         setWebsiteId(match[1]);
       }
   }, []);
+
+  useEffect(() => {
+      console.log("User Data:", userData);
+  }, [userData]);
 
   // Fetch users from backend
   const fetchModeratedUsers = async (page = 1, type = 'all', search = '') => {
@@ -200,14 +204,61 @@ const ModeratedUsersDashboard = ({ websiteName }: ModeratedUsersDashboardProps) 
   };
 
   // Action handlers
-  const handleUnmoderateUser = (userId: string) => {
-    console.log(`Unmoderating user ${userId}`);
-    // TODO: Implement actual unmoderate logic
+  const handleUnmoderateUser = async (userId: string) => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/moderation/unban`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            website_id: websiteId,
+            user_id: userData?.user_id,
+            banned_user_id: userId,
+          }),
+        }
+      );
+      if (!res.ok) {
+        const error = await res.json();
+        alert(error?.message || "Failed to unmoderate user.");
+        return;
+      }
+      await fetchModeratedUsers(currentPage, activeStatusTab, searchTerm);
+    } catch (err) {
+      alert("An error occurred while unmoderating the user.");
+    }
   };
 
-  const handleBulkUnmoderate = () => {
-    console.log('Bulk unmoderating users:', Array.from(selectedUserIds));
-    // TODO: Implement bulk unmoderate logic
+  const handleBulkUnmoderate = async () => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/moderation/unban_multiple`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            website_id: websiteId,
+            user_id: userData?.user_id,
+            unbanned_user_ids: Array.from(selectedUserIds),
+          }),
+        }
+      );
+      if (!res.ok) {
+        const error = await res.json();
+        alert(error?.message || "Failed to unmoderate users.");
+        return;
+      }
+      setSelectedUserIds(new Set());
+      await fetchModeratedUsers(currentPage, activeStatusTab, searchTerm);
+    } catch (err) {
+      alert("An error occurred while unmoderating users.");
+    }
   };
 
   return (

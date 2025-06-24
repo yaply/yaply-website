@@ -7,6 +7,12 @@ import { Element } from 'hast';
 
 interface MarkdownRendererProps {
   content: string;
+  mark_words?: {
+    bad_word: string;
+    start_position: string;
+    end_position: string;
+    word: string;
+  }[] | undefined,
 }
 
 const preprocessInlineSpoilers = (markdown: string): string => {
@@ -16,16 +22,55 @@ const preprocessInlineSpoilers = (markdown: string): string => {
   return markdown.replace(/\|\|(.+?)\|\|/gs, '<inline-spoiler>$1</inline-spoiler>');
 };
 
-export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
-  const processedContent = preprocessInlineSpoilers(content);
+const injectMarkHighlights = (
+  content: string,
+  markWords: {
+    bad_word: string;
+    start_position?: string;
+    end_position?: string;
+    word: string;
+  }[]
+): string => {
+  let updatedContent = content;
+
+  const withPositions = markWords.filter(m => m.start_position && m.end_position);
+  const withoutPositions = markWords.filter(m => !m.start_position || !m.end_position);
+
+  // Handle position-based highlights (sort descending to avoid messing up indices)
+  const sortedMarks = [...withPositions].sort((a, b) => parseInt(b.start_position!) - parseInt(a.start_position!));
+  for (const { start_position, end_position } of sortedMarks) {
+    const start = parseInt(start_position!, 10);
+    const end = parseInt(end_position!, 10);
+
+    if (isNaN(start) || isNaN(end) || start >= end || start < 0 || end > updatedContent.length) continue;
+
+    updatedContent = updatedContent.slice(0, start) + `<mark>` + updatedContent.slice(start, end) + `</mark>` + updatedContent.slice(end);
+  }
+
+  // Handle word-only based highlights (replace all occurrences)
+  for (const { word } of withoutPositions) {
+    if (!word) continue;
+
+    // Escape RegExp special characters and match whole words
+    const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(${escapedWord})`, 'gi');
+
+    updatedContent = updatedContent.replace(regex, '<mark>$1</mark>');
+  }
+
+  return updatedContent;
+};
+
+export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, mark_words }) => {
+  let processedContent = preprocessInlineSpoilers(content);
+
+  if (mark_words) {
+    processedContent = injectMarkHighlights(processedContent, mark_words);
+  }
+
   const contentWithUserLinks = processedContent.replace(/\/u\//g, `${process.env.NEXT_PUBLIC_LANDING_PAGE_URL}/user/`);
 
-  console.log("Before sanitization:", contentWithUserLinks); // Check if <inline-spoiler> is present
-
-  
   const sanitized = sanitizeComment(contentWithUserLinks);
-  
-  console.log("After sanitization:", sanitized);
 
   
 
@@ -80,7 +125,12 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                 {children}
               </span>
             );
-          }
+          },
+          mark: ({ node, children, ...htmlProps }) => (
+            <mark className="bg-yellow-300 dark:bg-yellow-600 text-black dark:text-white px-1 rounded" {...htmlProps}>
+              {children}
+            </mark>
+          ),
         }}
       >
         {sanitized}

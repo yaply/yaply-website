@@ -30,6 +30,7 @@ export function AnimatedBackground() {
     let mouseX = 0
     let mouseY = 0
     let isMouseMoving = false
+    const mouseTimeoutRef = { current: 0 as ReturnType<typeof setTimeout> | number }
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth
@@ -81,7 +82,7 @@ export function AnimatedBackground() {
         // Draw connections
         if (isMouseMoving) {
           const dx = mouseX - particle.x
-          const dy = mouseY - particle.y
+          const dy = mouseY - particle.y - 100
           const distance = Math.sqrt(dx * dx + dy * dy)
 
           if (distance < 120) {
@@ -91,7 +92,7 @@ export function AnimatedBackground() {
               : `rgba(100, 50, 255, ${0.15 * (1 - distance / 120)})`
             ctx.lineWidth = 0.5
             ctx.moveTo(particle.x, particle.y)
-            ctx.lineTo(mouseX, mouseY)
+            ctx.lineTo(mouseX, mouseY - 100)
             ctx.stroke()
 
             // Attract particles to mouse
@@ -127,14 +128,12 @@ export function AnimatedBackground() {
       mouseX = e.clientX
       mouseY = e.clientY
       isMouseMoving = true
-
       // Reset mouse moving after 2 seconds of inactivity
-      clearTimeout(window.mouseTimeout)
-      window.mouseTimeout = setTimeout(() => {
+      clearTimeout(mouseTimeoutRef.current)
+      mouseTimeoutRef.current = setTimeout(() => {
         isMouseMoving = false
       }, 2000)
     }
-
     // Initialize
     resizeCanvas()
     window.addEventListener("resize", resizeCanvas)
