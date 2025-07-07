@@ -68,9 +68,9 @@ export default function WebsiteDashboardPage() {
   // NOW define the useMemo hook AFTER all handlers are declared
   const dashboardNavItems: DashboardNavItem[] = useMemo(() => {
     const baseItems = [
-      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'comments' },
-      { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'moderated-users' },
-      { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'analytics' },
+      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} userData={userData} />, pathSuffix: 'comments' },
+      { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} userData={userData} />, pathSuffix: 'moderated-users' },
+      { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'analytics' },
       { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },
       { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={userData} />, pathSuffix: 'users' },
     ];

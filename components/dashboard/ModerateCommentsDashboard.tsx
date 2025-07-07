@@ -34,9 +34,10 @@ const DATE_MAPPINGS_UNIX_TIMESTAMP = {
 interface ModerateCommentsDashboardProps {
   websiteName?: string;
   websiteId?: string;
+  userData?: any;
 }
 
-const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsDashboardProps) => {
+const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: ModerateCommentsDashboardProps) => {
   const [activeStatusTab, setActiveStatusTab] = useState('all');
   const [commentSourceFilter, setCommentSourceFilter] = useState<'all' | 'regular' | 'flagged' | 'reported'>('all');
   const [selectedCommentIds, setSelectedCommentIds] = useState<Set<string>>(new Set());
@@ -89,6 +90,11 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
   useEffect(() => {
     console.log(activeStatusTab);
   }, [activeStatusTab])
+
+  useEffect(() => {
+    console.log("A");
+    console.log("Data from Moderate Comments Dashboard:", userData);
+  }, [userData]);
 
   // Debounce searchTerm changes and update actualSearchTerm after 0.5s
   useEffect(() => {
@@ -485,6 +491,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId }: ModerateCommentsD
         ban_permanent: banType === "permanent" ? true : false,
         ban_for_time: duration && duration !== "Forever" ? DATE_MAPPINGS_UNIX_TIMESTAMP[duration.replace("-", " ") as keyof typeof DATE_MAPPINGS_UNIX_TIMESTAMP] : null,
         delete_comments: deleteComments,
+        user_id: userData.userId,
     };
 
     try {
