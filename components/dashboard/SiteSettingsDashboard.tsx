@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Settings, Shield, Ban, Clock, AlertTriangle, Info, Plus, X, Eye, Heart, ThumbsUp } from 'lucide-react';
+import ThemePreview from './ThemePreview';
 
 interface SiteSettingsDashboardProps {
   websiteName?: string;
@@ -38,6 +39,9 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
   const [reactionsEnabled, setReactionsEnabled] = useState(true);
   const [allowedReactions, setAllowedReactions] = useState(['like', 'love', 'laugh']);
   const [reactionCooldown, setReactionCooldown] = useState(5);
+
+  // Selected theme
+  const [selectedTheme, setSelectedTheme] = useState<'white' | 'dark'>('white');
 
   const [settingsSavedSuccess, setSettingsSavedSuccess] = useState<boolean>(false);
 
@@ -126,6 +130,10 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
         if (typeof data.spam_protection === 'boolean') {
           setSpamFilterEnabled(data.spam_protection);
         }
+        if (data.theme === 'white' || data.theme === 'dark') {
+          setSelectedTheme(data.theme);
+        }
+
         if (Array.isArray(data.auto_action_rules) && data.auto_action_rules.every(
           (rule: any) =>
             typeof rule === "object" &&
@@ -238,6 +246,41 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
           setSettingsSavedSuccess(true);
         })
         .catch(() => setError("Failed to save settings."));
+    }
+
+    if (activeTab === 'appearance') {
+      const match = window.location.pathname.match(/\/dashboard\/([^/?]+)/);
+      const website_id = match ? match[1] : null;
+      
+      if (!website_id) {
+        setError("Could not determine website ID from URL.");
+        return;
+      }
+      
+      try {
+        setError(null);
+        
+        fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/settings/theme`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ theme: selectedTheme, website_id }),
+            credentials: "include",
+          }
+        ).then(async (r) => {
+          if (!r.ok) {
+            const data = await r.json();
+            setError(data.message || "Failed to save settings.");
+          }
+          setSettingsSavedSuccess(true);
+        })
+        .catch(() => setError("Failed to save settings."));
+        
+        setSettingsSavedSuccess(true);
+      } catch {
+        setError("Failed to save theme.");
+      }
     }
 
   };
@@ -481,19 +524,37 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
           <Card>
             <CardHeader className="pb-3 sm:pb-6">
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                <Eye className="h-4 w-4" />
-                Appearance Settings
+          <Eye className="h-4 w-4" />
+          Appearance Settings
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">
-                Customize how the comment widget looks on your site
+          Customize how the comment widget looks on your site
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="p-6 sm:p-8 bg-muted/30 rounded-md text-center">
-                <Eye className="h-8 w-8 sm:h-12 sm:w-12 mx-auto mb-2 sm:mb-3 text-muted-foreground" />
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Theme settings, color customization, and widget appearance options will be available here.
-                </p>
+              <div className="max-w-2xl mx-auto">
+          <label className="block text-sm font-medium mb-4">Theme</label>
+          <div className="flex flex-col sm:flex-row gap-4">
+            {/* Light Theme Preview */}
+            <ThemePreview
+              theme="white"
+              selected={selectedTheme === 'white'}
+              onSelect={async () => {
+                setSelectedTheme('white');
+              }}
+            />
+            {/* Dark Theme Preview */}
+            <ThemePreview
+              theme="dark"
+              selected={selectedTheme === 'dark'}
+              onSelect={async () => {
+                setSelectedTheme('dark');
+              }}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-4">
+            Choose between a light or dark theme for your comment widget.
+          </p>
               </div>
             </CardContent>
           </Card>
