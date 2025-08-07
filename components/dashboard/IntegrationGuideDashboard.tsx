@@ -1,35 +1,50 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BookOpen, Copy, Check, ChevronLeft, ChevronRight, ExternalLink, Code, Globe, Zap } from 'lucide-react';
+import { cn } from "@/lib/utils";
+
 
 interface IntegrationGuideDashboardProps {
   websiteName?: string;
   websiteId?: string;
+  websiteUrl: string;
   onComplete?: () => void;
 }
 
 
 
-const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: IntegrationGuideDashboardProps) => {
+const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onComplete }: IntegrationGuideDashboardProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [copiedStates, setCopiedStates] = useState<{ [key: string]: boolean }>({});
+  const [selectedPlatform, setSelectedPlatform] = useState<'html' | 'frameworks'>('html');
 
-  // Move these BEFORE the steps array
   const scriptCode = `<!-- Yaply Comments Script -->
-<script src="https://cdn.yaply.com/comments.js"></script>
 <script>
-  Yaply.init({
-    siteId: '${websiteId}',
-    theme: 'auto' // 'light', 'dark', or 'auto'
-  });
-</script>`;
+  (function () {
+    var script = document.createElement("script");
+    script.src = "http://localhost:3001/embed/s.js";
+    script.async = true;
+
+    script.onload = function () {
+      if (window.Yaply) {
+        window.Yaply.init({
+          website_id: "${websiteId}",
+          theme: "light"
+        });
+      }
+    };
+
+    document.body.appendChild(script);
+  })();
+</script>
+`;
 
   const containerCode = `<!-- Place this where you want comments to appear -->
-<div id="yaply-comments" data-page-id="unique-page-identifier"></div>`;
+<div id="yaply"></div>`;
 
   const handleCopy = async (key: string, text: string) => {
     try {
@@ -72,7 +87,17 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
             Choose the integration method that works best for your website:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="border-2 border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-950/20">
+            
+            {/* HTML/JavaScript Card */}
+            <Card
+              onClick={() => setSelectedPlatform('html')}
+              className={cn(
+                "cursor-pointer transition-all",
+                selectedPlatform === 'html'
+                  ? "border-2 border-blue-200 bg-blue-50/30 dark:border-blue-800 dark:bg-blue-950/20"
+                  : "border-border"
+              )}
+            >
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Code className="h-5 w-5 text-blue-600" />
@@ -80,7 +105,7 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
                   <Badge variant="secondary">Recommended</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground mb-3">
-                  Simple script tag - works with any website, blog, or CMS
+                  Simple script tag – works with any website, blog, or CMS
                 </p>
                 <ul className="text-sm space-y-1 text-muted-foreground">
                   <li>• WordPress, Squarespace, Wix</li>
@@ -89,8 +114,17 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
                 </ul>
               </CardContent>
             </Card>
-            
-            <Card className="border-border">
+
+            {/* Frameworks Card */}
+            <Card
+              onClick={() => setSelectedPlatform('frameworks')}
+              className={cn(
+                "cursor-pointer transition-all",
+                selectedPlatform === 'frameworks'
+                  ? "border-2 border-green-200 bg-green-50/30 dark:border-green-800 dark:bg-green-950/20"
+                  : "border-border"
+              )}
+            >
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Zap className="h-5 w-5 text-green-600" />
@@ -149,7 +183,6 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
             <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
               <li>• Just before the closing <code>&lt;/body&gt;</code> tag</li>
               <li>• On every page where you want comments</li>
-              <li>• Or in your site's footer template</li>
             </ul>
           </div>
         </div>
@@ -191,15 +224,6 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
               <code>{containerCode}</code>
             </pre>
           </div>
-          
-          <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
-            <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">Pro Tips:</h4>
-            <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
-              <li>• Use unique <code>data-page-id</code> for each page (e.g., post ID, URL slug)</li>
-              <li>• Place after your main content for best user experience</li>
-              <li>• The container will automatically expand to fit comments</li>
-            </ul>
-          </div>
         </div>
       )
     },
@@ -229,10 +253,19 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
               </li>
             </ul>
           </div>
+
+          <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
+            <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">Please read:</h4>
+            <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
+              <li>• Learn how to get the most out of Yaply here: <a href="https://yaply.chat/help/get-the-most-out-of-yaply" className="text-blue-400">Click me</a></li>
+              <li>• This includes: dynamically changing the color theme, including more than 1 comment section per page and more.</li>
+              <li>• Thank YOU for choosing Yaply.</li>
+            </ul>
+          </div>
           
           <div className="flex flex-col sm:flex-row gap-3">
             <Button 
-              onClick={() => window.open(websiteName || '#', '_blank')}
+              onClick={() => window.open(websiteUrl || '#', '_blank')}
               className="flex-1"
             >
               <ExternalLink className="mr-2 h-4 w-4" />
@@ -251,7 +284,180 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, onComplete }: Integ
     }
   ];
 
-  const currentStepData = steps[currentStep];
+  const reactScriptCode = `<!-- Yaply React Comments Script -->
+  import { useRef } from 'react';
+  import { YaplyComments, YaplyHandle } from 'yaply-comments-react';
+
+  function App() {
+    const comment1Ref = useRef<YaplyHandle>(null);
+
+    return (
+      <div>
+        <h1>Test Yaply Comments</h1>
+        <YaplyComments ref={comment1Ref} website_id="${websiteId}" />
+      </div>
+    );
+  }
+
+  export default App;
+  `;
+
+  const vueScriptCode = `<!-- Yaply Vue Comments Script -->
+  <template>
+    <div>
+      <h1>Test Yaply Comments</h1>
+      <YaplyComments
+        ref="yaplyRef"
+        website_id="${websiteId}"
+      />
+    </div>
+  </template>
+
+  <script setup lang="ts">
+    import { ref } from 'vue'
+    import YaplyComments from './components/YaplyComments.vue'
+
+    const yaplyRef = ref<any>()
+  </script>
+  `;
+
+
+  const stepsForSecondIntegration = [
+    {
+      title: "Ignore this",
+      icon: Code,
+      description: "Ignore this",
+      content: (<div></div>)
+    }, 
+    {
+      title: "Follow the instructions",
+      icon: Copy,
+      description: "React & Vue Support Available",
+      content: (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* React Instructions */}
+          <div className="p-4 bg-muted/50 rounded-lg border border-border space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">React</span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleCopy('script', reactScriptCode)}
+                className="h-7"
+              >
+                {copiedStates.react ? (
+                  <>
+                    <Check className="mr-1 h-3 w-3" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1 h-3 w-3" />
+                    Copy
+                  </>
+                )}
+              </Button>
+            </div>
+            <pre className="text-xs bg-background p-3 rounded border overflow-x-auto">
+              <code>npm i yaply-comments-react</code>
+            </pre>
+            <pre className="text-xs bg-background p-3 rounded border overflow-x-auto">
+              <code>{reactScriptCode}</code>
+            </pre>
+          </div>
+
+          {/* Vue Instructions */}
+          <div className="p-4 bg-muted/50 rounded-lg border border-border space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">Vue</span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => handleCopy('script', vueScriptCode)}
+                className="h-7"
+              >
+                {copiedStates.vue ? (
+                  <>
+                    <Check className="mr-1 h-3 w-3" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="mr-1 h-3 w-3" />
+                    Copy
+                  </>
+                )}
+              </Button>
+            </div>
+            <pre className="text-xs bg-background p-3 rounded border overflow-x-auto">
+              <code>npm i yaply-comments-vue</code>
+            </pre>
+            <pre className="text-xs bg-background p-3 rounded border overflow-x-auto">
+              <code>{vueScriptCode}</code>
+            </pre>
+          </div>
+        </div>
+      )
+    },
+    {
+      title: "Please Note",
+      icon: Code,
+      description: "Learn more about Yaply",
+      content: (
+        <div className="space-y-4 text-sm text-muted-foreground">
+          <p>
+            The scripts you just saw and probably already implemented are very basic examples of Yaply usage.
+          </p>
+
+          <p>
+            To find out more about how you can get the most out of Yaply, visit:
+          </p>
+
+          <ul className="list-disc list-inside space-y-1 pl-2">
+            <li>
+              <span className="font-medium text-foreground">React → </span>
+              <a
+                href="https://yaply.com/help/react-docs"
+                className="text-primary underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                yaply.com/help/react-docs
+              </a>
+            </li>
+            <li>
+              <span className="font-medium text-foreground">Vue → </span>
+              <a
+                href="https://yaply.com/help/vue-docs"
+                className="text-primary underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                yaply.com/help/vue-docs
+              </a>
+            </li>
+          </ul>
+
+          <p>
+            For any support needed, contact us. <strong>24/7</strong>.
+          </p>
+
+          <p>Thank you for choosing Yaply. You can always go back to this window. Go to the next step to mark it as completed.</p>
+        </div>
+      )
+    },
+    {
+      title: "Ignore this",
+      icon: Code,
+      description: "Ignore this",
+      content: (<div></div>)
+    }
+  ]
+
+  const currentStepData =
+    (selectedPlatform === 'frameworks' && (currentStep === 1 || currentStep === 2))
+      ? stepsForSecondIntegration[currentStep]
+      : steps[currentStep];
 
   return (
     <div className="space-y-6">

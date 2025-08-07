@@ -1,9 +1,42 @@
+async function verifySection(comment_section_id, website_id, currentUrl, title) {
+    let verify_section_response;
+
+    try {
+        const response = await fetch("http://localhost:4000/api/comment_section/verify_section", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                comment_section_id: comment_section_id,
+                website_id: website_id,
+                url: currentUrl,
+                title: title
+            })
+        });
+
+        verify_section_response = await response.json();
+    } catch (e) {
+        console.error("Error verifying section:", e);
+        return;
+    }
+
+    console.log("Verify section response:", verify_section_response);
+    console.log("Verify section response data:", verify_section_response.data);
+    console.log("Verify section response data website:", verify_section_response.data?.website);
+    console.log("Verify section response data website theme:", verify_section_response.data?.website?.theme);
+
+    return verify_section_response.data.website.theme;
+}
+
+
 (function () {
     class Yaply {
-        constructor() {
+        constructor(containerId) {
             this.iframe = null;
             this.currentTheme = "white";
             this.lastInitOptions = null;
+            this.containerId = containerId;
         }
 
         /// IMPORTANT !!!!!!
@@ -16,9 +49,9 @@
                 return;
             }
 
-            const container = document.getElementById("yaply");
+            const container = document.getElementById(this.containerId);
             if (!container) {
-                console.error("Yaply: No element with ID 'yaply' found.");
+                console.error(`Yaply: No element with ID '${this.containerId}' found.`);
                 return;
             }
 
@@ -50,42 +83,59 @@
                 (encodedIdentifier ? separator + encodedIdentifier : "");
 
 
-            try {
-                fetch("http://localhost:4000/api/comment_section/verify_section", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        comment_section_id: comment_section_id,
-                        website_id: website_id,
-                        url: currentUrl,
-                        title: title
-                    })
-                }).catch(() => { });
-            } catch (e) {
-                // ignore errors
-            }
+            let theme_settings = verifySection(comment_section_id, website_id, currentUrl, title);
 
+            if (theme) theme_settings = theme;
 
             const embedUrl =
                 "http://localhost:3000/embed/comments?comment_section_id=" +
                 comment_section_id +
                 "&sort=best";
 
+            let loaderTextColor = "#333";
+            let loaderBgColor = "#e0e0e0";
+            let loaderBarGradient = "linear-gradient(90deg, #007bff, #00c6ff)";
+            let refreshBtnBg = "#007bff";
+            let refreshBtnHover = "#0056b3";
+            let refreshBtnActive = "#004999";
+
+            // Check verify_section_response for theme and swap colors accordingly
+            if (
+                theme_settings
+            ) {
+                console.log("Site theme:", theme_settings);
+                if (theme === "light") {
+                    // Use dark colors for text
+                    loaderTextColor = "#fff";
+                    loaderBgColor = "#222";
+                    loaderBarGradient = "linear-gradient(90deg, #ff9800, #ffc107)";
+                    refreshBtnBg = "#444";
+                    refreshBtnHover = "#222";
+                    refreshBtnActive = "#111";
+                } else if (theme_settings === "dark") {
+                    // Use light colors for text
+                    loaderTextColor = "#f5f5f5";
+                    loaderBgColor = "#f5f5f5";
+                    loaderBarGradient = "linear-gradient(90deg, #007bff, #00c6ff)";
+                    refreshBtnBg = "#007bff";
+                    refreshBtnHover = "#0056b3";
+                    refreshBtnActive = "#004999";
+                }
+            }
+
             const loaderHTML = `
-                <div id="yaply-loader" style="font-family: 'Segoe UI', sans-serif; color: #333; text-align: center; padding: 24px;">
+                <div id="yaply-loader" style="font-family: 'Segoe UI', sans-serif; color: ${loaderTextColor}; text-align: center; padding: 24px;">
                     <p style="font-size: 16px; margin-bottom: 16px;">
                         <strong>Yaply is loading</strong><br>
                         If this takes longer than a few seconds, try refreshing.
                     </p>
 
-                    <div style="position: relative; margin: 0 auto 20px; width: 80%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden;">
-                        <div class="yaply-loading-bar" style="position: absolute; top: 0; left: 0; height: 100%; width: 100%; background: linear-gradient(90deg, #007bff, #00c6ff); animation: yaply-bar 1.5s linear infinite;"></div>
+                    <div style="position: relative; margin: 0 auto 20px; width: 80%; height: 8px; background: ${loaderBgColor}; border-radius: 4px; overflow: hidden;">
+                        <div class="yaply-loading-bar" style="position: absolute; top: 0; left: 0; height: 100%; width: 100%; background: ${loaderBarGradient}; animation: yaply-bar 1.5s linear infinite;"></div>
                     </div>
 
                     <button id="yaply-refresh"
-                        style="background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-size: 14px; cursor: pointer; transition: background 0.3s;">
+                        style="background: ${refreshBtnBg}; color: ${loaderTextColor}; border: none; padding: 10px 20px; border-radius: 5px; font-size: 14px; cursor: pointer; transition: background 0.3s;">
                         🔄 Refresh
                     </button>
                 </div>
@@ -101,22 +151,29 @@
                     }
 
                     #yaply-refresh:hover {
-                        background: #0056b3;
+                        background: ${refreshBtnHover};
                     }
 
                     #yaply-refresh:active {
-                        background: #004999;
+                        background: ${refreshBtnActive};
                     }
                 </style>
             `;
             container.innerHTML = loaderHTML;
 
+            container.style.width = "100%";
+            container.style.aspectRatio = "16 / 9";
+            container.style.position = "relative";
+            container.style.borderRadius = "16px";
+            container.style.overflow = "hidden";
+
             const iframe = document.createElement("iframe");
             iframe.src = embedUrl;
-            iframe.width = "100%";
-            iframe.height = "500px";
-            iframe.style.border = "none";
-            iframe.style.display = "none";
+            iframe.style.width = "100%";
+            iframe.style.height = "100%";
+            iframe.style.border = "0";
+            iframe.style.display = "block";
+            iframe.style.borderRadius = "inherit";
 
             this.iframe = iframe;
 
@@ -176,5 +233,9 @@
         }
     }
 
-    window.Yaply = new Yaply();
+    window.Yaply = {
+        create: function (containerId) {
+            return new Yaply(containerId);
+        },
+    };
 })();
