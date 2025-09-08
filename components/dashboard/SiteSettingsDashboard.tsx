@@ -41,7 +41,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
   const [reactionCooldown, setReactionCooldown] = useState(5);
 
   // Selected theme
-  const [selectedTheme, setSelectedTheme] = useState<'white' | 'dark'>('white');
+  const [selectedTheme, setSelectedTheme] = useState<'light' | 'dark'>('light');
 
   const [settingsSavedSuccess, setSettingsSavedSuccess] = useState<boolean>(false);
 
@@ -130,7 +130,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
         if (typeof data.spam_protection === 'boolean') {
           setSpamFilterEnabled(data.spam_protection);
         }
-        if (data.theme === 'white' || data.theme === 'dark') {
+        if (data.theme === 'light' || data.theme === 'dark') {
           setSelectedTheme(data.theme);
         }
 
@@ -535,23 +535,24 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
               <div className="max-w-2xl mx-auto">
           <label className="block text-sm font-medium mb-4">Theme</label>
           <div className="flex flex-col sm:flex-row gap-4">
-            {/* Light Theme Preview */}
-            <ThemePreview
-              theme="white"
-              selected={selectedTheme === 'white'}
-              onSelect={async () => {
-                setSelectedTheme('white');
-              }}
-            />
-            {/* Dark Theme Preview */}
-            <ThemePreview
-              theme="dark"
-              selected={selectedTheme === 'dark'}
-              onSelect={async () => {
-                setSelectedTheme('dark');
-              }}
-            />
-          </div>
+    {/* Light Theme Preview */}
+    <ThemePreview
+      theme="light"
+      selected={selectedTheme === 'light'}
+      onSelect={async () => {
+        setSelectedTheme('light');
+      }}
+    />
+
+    {/* Dark Theme Preview */}
+    <ThemePreview
+      theme="dark"
+      selected={selectedTheme === 'dark'}
+      onSelect={async () => {
+        setSelectedTheme('dark');
+      }}
+    />
+</div>
           <p className="text-xs text-muted-foreground mt-4">
             Choose between a light or dark theme for your comment widget.
           </p>

@@ -60,6 +60,7 @@ const DUMMY: Report[] = [
 ];
 
 export default function AdminReportsPage() {
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [reports, setReports] = useState<Report[] | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
@@ -249,6 +250,8 @@ export default function AdminReportsPage() {
     <>
       <Header setUserDataOutside={() => {}} />
 
+        
+
       <main className="container mx-auto px-4 md:px-8 mt-14 max-w-6xl pb-6">
         <div className="border rounded-lg p-4 md:p-6 shadow-lg bg-card">
           {/* Header */}
@@ -259,11 +262,46 @@ export default function AdminReportsPage() {
             </div>
             <div className="flex items-center gap-2">
               <div className="text-sm text-muted-foreground">Page {page} / {totalPages}</div>
-              <Button variant="outline" size="sm" onClick={() => { setPage(1); setQuery(""); setTypeFilter("all"); setSelectedReports(new Set()); }}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => { setPage(1); setQuery(""); setTypeFilter("all"); setSelectedReports(new Set()); }}
+              >
                 Refresh
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                className="bg-primary text-white hover:bg-primary/90"
+                onClick={() => setIsPopupOpen(true)}
+              >
+                Open Popup
               </Button>
             </div>
           </div>
+
+          {/* Existing content */}
+
+          {/* Popup Dialog */}
+          <Dialog open={isPopupOpen} onOpenChange={setIsPopupOpen}>
+            <DialogContent className="sm:max-w-lg rounded-lg">
+              <DialogHeader>
+                <DialogTitle>Popup Title</DialogTitle>
+              </DialogHeader>
+              <div className="py-4">
+                <p className="text-sm text-muted-foreground">
+                  This is the content of the popup. You can add any text or components here.
+                </p>
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="ghost" className="w-full sm:w-auto">
+                    Close
+                  </Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           {/* Search and Filters */}
           <div className="flex flex-col sm:flex-row gap-3 items-center mb-4">

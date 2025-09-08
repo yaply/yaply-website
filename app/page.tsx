@@ -76,7 +76,7 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row gap-4 animate-fade-up w-full sm:w-auto">
                 <Button size="lg" className="px-8 w-full sm:w-auto group relative overflow-hidden">
                   <span className="relative z-10">Get Started for Free</span>
-                  <span className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                  <span className="absolute inset-0 bg-gradient-to-r from-[#6EC1E4] to-[#FAD6A5] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
                 </Button>
                 <Button size="lg" variant="outline" className="px-8 w-full sm:w-auto">
                   See Demo
@@ -637,7 +637,7 @@ export default function Home() {
                 <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                   <Button size="lg" className="px-8 w-full sm:w-auto group relative overflow-hidden">
                     <span className="relative z-10">Get Started for Free</span>
-                    <span className="absolute inset-0 bg-gradient-to-r from-purple-600 to-pink-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                    <span className="absolute inset-0 bg-gradient-to-r from-[#6EC1E4] to-[#FAD6A5] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
                   </Button>
                   <Button size="lg" variant="outline" className="px-8 w-full sm:w-auto">
                     View Pricing
