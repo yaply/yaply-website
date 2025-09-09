@@ -417,23 +417,23 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
             <li>
               <span className="font-medium text-foreground">React → </span>
               <a
-                href="https://yaply.com/help/react-docs"
+                href="https://yaply.chat/help/react-docs"
                 className="text-primary underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                yaply.com/help/react-docs
+                yaply.chat/help/react-docs
               </a>
             </li>
             <li>
               <span className="font-medium text-foreground">Vue → </span>
               <a
-                href="https://yaply.com/help/vue-docs"
+                href="https://yaply.chat/help/vue-docs"
                 className="text-primary underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                yaply.com/help/vue-docs
+                yaply.chat/help/vue-docs
               </a>
             </li>
           </ul>
