@@ -15,62 +15,83 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Flag, Trash2, AlertTriangle, UserX, ChevronLeft, ChevronRight, CheckCircle, Search } from "lucide-react";
+import { Flag, Trash2, AlertTriangle, UserX, ChevronLeft, ChevronRight, CheckCircle, Search, Clock } from "lucide-react";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { RiEyeCloseLine } from 'react-icons/ri';
+import { ImageModal } from "@/components/image-modal";
 
 type Report = {
-  id: string;
-  commentId: string;
-  commentText: string;
-  reporterName?: string;
-  reportedAt: string;
-  websiteId?: string;
-  reason?: string;
-  details?: string | null;
+  report_id: string;
+  report_reason: string;
+  details?: string;
+  created_at: string;
+  resolved_at?: string;
+  delete_at?: string;
+  resolved_action_taken?: string;
+  user_id: string;
+  comment_id: string;
+  comment_section_id: string;
+  website_id: string;
+  reported_by_id: string;
+  reported_by: {
+    user_name: string;
+    user_display_name: string;
+    user_id: string;
+  };
+  comment: {
+    id: string;
+    content?: string;
+    attachment?: string;
+    commented_time: string;
+    attachment_is_spoiler: boolean;
+    replying_to: {
+      user_display_name: string;
+      user_name: string;
+      user_id: string;
+    }
+    commenter: {
+      user_name: string;
+      user_display_name: string;
+      user_id: string;
+      user_pfp?: string;
+    }
+  }
 };
 
-const DUMMY: Report[] = [
-  {
-    id: "rpt-1",
-    commentId: "cmt-101",
-    commentText: "This comment contains spam links and is irrelevant to the topic. Please remove.",
-    reporterName: "alice",
-    reportedAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
-    websiteId: "dummy-1",
-    reason: "Spam",
-  },
-  {
-    id: "rpt-2",
-    commentId: "cmt-202",
-    commentText: "Abusive language directed at other users. Harassment and threats included.",
-    reporterName: "bob",
-    reportedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-    websiteId: "dummy-1",
-    reason: "Abuse",
-  },
-  {
-    id: "rpt-3",
-    commentId: "cmt-303",
-    commentText: "Possible bot / repeated posting across threads. Looks automated and low quality.",
-    reporterName: "charlie",
-    reportedAt: new Date().toISOString(),
-    websiteId: "anikuro",
-    reason: "Bot",
-  },
-];
-
 export default function AdminReportsPage() {
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  // before allowing users to this page, check their cookies, there should be an admin_key cookie, if there is, verify it by sending an empty POST request with included credentials to process.env.NEXT_PUBLIC_BACKEND_URL/api/admin/auth/verify, if return != 200, redirect to /admin/auth
+  useEffect(() => {
+    const verifyAdmin = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/auth/verify`,
+          {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          }
+        );
+        if (!res.ok) {
+          window.location.href = "/admin/auth";
+        }
+      } catch {
+        window.location.href = "/admin/auth";
+      }
+    };
+    verifyAdmin();
+  }, []);
+
   const [reports, setReports] = useState<Report[] | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
 
   const [query, setQuery] = useState("");
-  const [typeFilter, setTypeFilter] = useState<"all" | "spam" | "abuse" | "bot">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | "tos" | "underage" | "donotagree">("all");
 
   const [activeReport, setActiveReport] = useState<Report | null>(null);
-  const [actionKind, setActionKind] = useState<"delete" | "warn" | "delete-account">("delete");
+  const [actionKind, setActionKind] = useState<"resolve" | "delete" | "warn" | "delete-account">("delete");
   const [details, setDetails] = useState<string>("");
   const [processing, setProcessing] = useState(false);
 
@@ -78,16 +99,40 @@ export default function AdminReportsPage() {
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [isBulkDialogOpen, setIsBulkDialogOpen] = useState(false);
 
+  const [isWarningHistoryDialogOpen, setIsWarningHistoryDialogOpen] = useState(false);
+  const [processingWarningHistory, setProcessingWarningHistory] = useState(false);
+  const [warningHistory, setWarningHistory] = useState<any[]>([]);
+
   const searchRef = useRef<HTMLInputElement | null>(null);
+
+  const [modalImage, setModalImage] = useState<string | null>(null);
+
+  const openImageModal = (imageUrl: string) => {
+    setModalImage(imageUrl);
+  };
+
+  const closeImageModal = () => {
+    setModalImage(null);
+  };
+
+  const [isSpoilerRevealed, setIsSpoilerRevealed] = useState<Record<number, boolean>>({});
 
   // fetch reports (paginated, searchable)
   useEffect(() => {
     let mounted = true;
     setLoading(true);
 
-    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports?page=${page}&q=${encodeURIComponent(query)}&type=${typeFilter}`;
+    const url = `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports/get`;
 
-    fetch(url, { credentials: "include" })
+    fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+      page,
+      type: typeFilter,
+      }),
+    })
       .then(async (res) => {
         if (!res.ok) throw new Error("Failed to load");
         const json = await res.json();
@@ -97,15 +142,10 @@ export default function AdminReportsPage() {
       })
       .catch(() => {
         if (!mounted) return;
-        if (process.env.NODE_ENV === "development") {
-          setReports(DUMMY);
-          setTotalPages(1);
-        } else {
-          setReports([]);
-          setTotalPages(1);
-        }
+        setReports([]);
+        setTotalPages(1);
       })
-      .finally(() => {
+        .finally(() => {
         if (!mounted) return;
         setLoading(false);
       });
@@ -130,6 +170,39 @@ export default function AdminReportsPage() {
     setDetails("");
   };
 
+  const openWarningHistory = async (r: Report) => {
+    setWarningHistory([]);
+    setIsWarningHistoryDialogOpen(true);
+    setProcessingWarningHistory(true);
+    try {
+      const res = await fetch(
+      `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports/fetch-previous-warnings`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: r.user_id }),
+      }
+      );
+      if (!res.ok) throw new Error("Failed to fetch warning history");
+      const json = await res.json();
+      setWarningHistory(json.warnings ?? []);
+    } catch (err) {
+      console.error(err);
+      setWarningHistory([]);
+    } finally {
+      setProcessingWarningHistory(false);
+    }
+
+  }
+
+  const closeWarningHistory = () => {
+    if (processingWarningHistory) return;
+    setIsWarningHistoryDialogOpen(false);
+    setProcessingWarningHistory(false);
+    setWarningHistory([]);
+  };
+
   const submitAction = async () => {
     if (!activeReport) return;
     if ((actionKind === "warn" || actionKind === "delete-account") && details.trim().length === 0) {
@@ -138,18 +211,20 @@ export default function AdminReportsPage() {
     }
     setProcessing(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports/action`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports/delete`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reportId: activeReport.id,
-          action: actionKind,
+          report_id: activeReport.report_id,
+          action_taken: actionKind,
           details: details.trim(),
+          user_id: activeReport.comment.commenter.user_id,
+          comment_id: activeReport.comment.id,
         }),
       });
       if (!res.ok) throw new Error("Action failed");
-      setReports((p) => (p ? p.filter((x) => x.id !== activeReport.id) : []));
+      setReports((p) => (p ? p.filter((x) => x.report_id !== activeReport.report_id) : []));
       closeAction();
     } catch (err) {
       console.error(err);
@@ -175,7 +250,7 @@ export default function AdminReportsPage() {
       if (selectedReports.size === reports.length) {
         setSelectedReports(new Set());
       } else {
-        setSelectedReports(new Set(reports.map((r) => r.id)));
+        setSelectedReports(new Set(reports.map((r) => r.report_id)));
       }
     }
   };
@@ -202,18 +277,19 @@ export default function AdminReportsPage() {
     }
     setBulkDeleting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports/bulk-action`, {
+      const reportIds = Array.from(selectedReports);
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || ""}/api/admin/reports/delete_bulk`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          reportIds: Array.from(selectedReports),
-          action: actionKind,
+          report_ids: reportIds,
+          action_taken: actionKind,
           details: details.trim(),
         }),
       });
       if (!res.ok) throw new Error("Bulk action failed");
-      setReports((p) => (p ? p.filter((r) => !selectedReports.has(r.id)) : []));
+      setReports((p) => (p ? p.filter((r) => !selectedReports.has(r.report_id)) : []));
       setSelectedReports(new Set());
       closeBulkAction();
     } catch (err) {
@@ -226,13 +302,13 @@ export default function AdminReportsPage() {
   const getReasonBadge = (reason?: string) => {
     if (!reason) return <span className="text-xs text-muted-foreground italic">No reason</span>;
     const colors = {
-      Spam: "bg-red-100 text-red-700 border-red-200",
-      Abuse: "bg-yellow-100 text-yellow-700 border-yellow-200",
-      Bot: "bg-blue-100 text-blue-700 border-blue-200",
+      tos: "bg-red-100 text-red-700 border-red-200",
+      underage: "bg-yellow-100 text-yellow-700 border-yellow-200",
+      donotagree: "bg-blue-100 text-blue-700 border-blue-200",
     };
     return (
       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs border ${colors[reason as keyof typeof colors] || "bg-gray-100 text-gray-700 border-gray-200"}`}>
-        {reason}
+        {"tos" === reason ? "Breaking ToS" : "underage" === reason ? "Underaged user" : "donotagree" === reason ? "Do not agree" : reason}
       </span>
     );
   };
@@ -240,7 +316,7 @@ export default function AdminReportsPage() {
   const selectAllCheckboxState: boolean | 'indeterminate' = (() => {
     if (reports?.length === 0) return false;
     if (selectedReports.size === 0) return false;
-    const selectedOnPage = reports?.filter(r => selectedReports.has(r.id)).length ?? 0;
+    const selectedOnPage = reports?.filter(r => selectedReports.has(r.report_id)).length ?? 0;
     if (selectedOnPage === 0) return false;
     if (selectedOnPage === reports?.length) return true;
     return 'indeterminate';
@@ -249,8 +325,6 @@ export default function AdminReportsPage() {
   return (
     <>
       <Header setUserDataOutside={() => {}} />
-
-        
 
       <main className="container mx-auto px-4 md:px-8 mt-14 max-w-6xl pb-6">
         <div className="border rounded-lg p-4 md:p-6 shadow-lg bg-card">
@@ -269,43 +343,12 @@ export default function AdminReportsPage() {
               >
                 Refresh
               </Button>
-              <Button
-                variant="default"
-                size="sm"
-                className="bg-primary text-white hover:bg-primary/90"
-                onClick={() => setIsPopupOpen(true)}
-              >
-                Open Popup
-              </Button>
             </div>
           </div>
 
-          {/* Existing content */}
-
-          {/* Popup Dialog */}
-          <Dialog open={isPopupOpen} onOpenChange={setIsPopupOpen}>
-            <DialogContent className="sm:max-w-lg rounded-lg">
-              <DialogHeader>
-                <DialogTitle>Popup Title</DialogTitle>
-              </DialogHeader>
-              <div className="py-4">
-                <p className="text-sm text-muted-foreground">
-                  This is the content of the popup. You can add any text or components here.
-                </p>
-              </div>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="ghost" className="w-full sm:w-auto">
-                    Close
-                  </Button>
-                </DialogClose>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-
           {/* Search and Filters */}
           <div className="flex flex-col sm:flex-row gap-3 items-center mb-4">
-            <div className="relative w-full sm:max-w-xs">
+            {/*<div className="relative w-full sm:max-w-xs">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
               <Input
                 ref={searchRef}
@@ -315,6 +358,7 @@ export default function AdminReportsPage() {
                 className="pl-9 w-full h-9"
               />
             </div>
+              TO BE IMPLEMENTED */}
             <div className="w-full sm:w-[180px]">
               <Select value={typeFilter} onValueChange={(v: any) => { setTypeFilter(v); setPage(1); }}>
                 <SelectTrigger className="h-9">
@@ -322,9 +366,9 @@ export default function AdminReportsPage() {
                 </SelectTrigger>
                 <SelectContent align="end">
                   <SelectItem value="all">All types</SelectItem>
-                  <SelectItem value="spam">Spam</SelectItem>
-                  <SelectItem value="abuse">Abuse</SelectItem>
-                  <SelectItem value="bot">Bot</SelectItem>
+                  <SelectItem value="tos">Breaking TOS or Guidelines</SelectItem>
+                  <SelectItem value="underage">Underaged users</SelectItem>
+                  <SelectItem value="donotagree">Do not agree</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -368,51 +412,135 @@ export default function AdminReportsPage() {
           ) : (reports && reports.length > 0) ? (
             <div className="space-y-4">
               {reports.map((r) => (
-                <div key={r.id} className="p-3 sm:p-4 border rounded-md bg-background shadow-sm">
+                <div key={r.report_id} className="p-3 sm:p-4 border rounded-md bg-background shadow-sm">
                   <div className="flex items-start gap-3">
                     <Checkbox
-                      id={`report-${r.id}-checkbox`}
+                      id={`report-${r.report_id}-checkbox`}
                       className="mt-1 flex-shrink-0"
-                      checked={selectedReports.has(r.id)}
-                      onCheckedChange={() => toggleSelectReport(r.id)}
+                      checked={selectedReports.has(r.report_id)}
+                      onCheckedChange={() => toggleSelectReport(r.report_id)}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="flex flex-col sm:flex-row justify-between items-start mb-3">
+                      <div className="flex flex-col sm:flex-row justify-between items-start mb-2">
                         <div className="mb-2 sm:mb-0 flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-base truncate">{r.reporterName ?? "anonymous"}</h4>
-                            <span className="text-sm text-muted-foreground truncate hidden sm:inline">{new Date(r.reportedAt).toLocaleString()}</span>
+                          <div className="flex items-center justify-between mb-1">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <p className="font-semibold text-sm truncate" title={r.comment.commenter.user_display_name}>
+                                {r.comment.commenter.user_display_name}
+                                <span className="text-xs text-muted-foreground ml-1 truncate" title={r.comment.commenter.user_name}>
+                                  @{r.comment.commenter.user_name}
+                                </span>
+                              </p>
+                              
+                              {getReasonBadge(
+                                r.report_reason === "User is not following Yaply's Terms of Service or Guidelines."
+                                  ? "tos"
+                                  : r.report_reason === "User is under the age of 13."
+                                  ? "underage"
+                                  : r.report_reason === "I do not agree with this user."
+                                  ? "donotagree"
+                                  : undefined
+                              )}
+                            </div>
                           </div>
-                          <span className="text-sm text-muted-foreground truncate block sm:hidden">{new Date(r.reportedAt).toLocaleString()}</span>
-                          <div className="text-xs text-muted-foreground">Comment ID: {r.commentId}</div>
+                          
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(r.comment.commented_time).toLocaleString()}
+                          </p>
                         </div>
-                        <div className="flex flex-col items-start sm:items-end gap-1">
-                          {getReasonBadge(r.reason)}
-                        </div>
-                      </div>
-                      <div className="mb-3 p-3 bg-muted/50 border border-border/50 rounded-md">
-                        <MarkdownRenderer content={r.commentText} />
-                      </div>
-                      <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-2">
-                        <div className="flex gap-2 flex-wrap">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700"
-                            onClick={() => openAction(r)}
+                        
+                        {r.comment && (
+                          <span 
+                            className={`
+                              inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full 
+                              whitespace-nowrap flex-shrink-0 self-start
+                              'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100'
+                            `}
                           >
-                            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                            Removal options
-                          </Button>
-                          <a
-                            href={`/dashboard/${r.websiteId ?? ""}?section=comments&comment=${r.commentId}`}
-                            className="text-xs text-blue-600 hover:underline ml-0 sm:ml-2 self-center"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            <Clock className="mr-1 h-3.5 w-3.5" />
+                            Pending | Comment won't be visible to users
+                          </span>
+                        )}
+                      </div>
+                      
+                      {r.comment.content ? (
+                        <MarkdownRenderer content={r.comment.content} mark_words={undefined} />) :
+                        null
+                      }
+
+                      {r.comment.attachment && (
+                      <div className="mt-4 pb-2 relative max-w-full max-h-64 inline-block overflow-hidden rounded-lg">
+                        {r.comment.attachment_is_spoiler && !isSpoilerRevealed[Number(r.comment.id)] && (
+                          <div
+                            className="absolute inset-0 rounded-lg shadow-md bg-black/70 backdrop-blur-md flex items-center justify-center cursor-pointer z-10"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsSpoilerRevealed(prev => ({
+                                ...prev,
+                                [r.comment.id]: true
+                              }));
+                            }}
+                            style={{ pointerEvents: isSpoilerRevealed[Number(r.comment.id)] ? 'none' : 'auto' }}
                           >
-                            View in context
-                          </a>
-                        </div>
+                            <div className="text-center p-4 flex flex-col items-center">
+                              <RiEyeCloseLine className="text-white w-8 h-8 mb-2" />
+                              <span className="text-white font-semibold text-lg sm:text-xl block">
+                                Spoiler
+                              </span>
+                              <span className="text-gray-300 text-sm sm:text-base mt-1 block">
+                                Click to reveal
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                        <img
+                          src={r.comment.attachment}
+                          alt="Attachment"
+                          className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
+                            r.comment.attachment_is_spoiler && !isSpoilerRevealed[Number(r.comment.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
+                          } ${
+                            !r.comment.attachment_is_spoiler || isSpoilerRevealed[Number(r.comment.id)] ? 'cursor-pointer' : ''
+                          }`}
+                          style={{
+                            objectFit: "contain",
+                          }}
+                          onClick={() => {
+                            if (r.comment.attachment && (!r.comment.attachment_is_spoiler || isSpoilerRevealed[Number(r.comment.id)])) {
+                              openImageModal(r.comment.attachment);
+                            }
+                          }}
+                        />
+                      </div>
+                      )}
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-2">
+                      <div className="flex gap-2 flex-wrap">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700"
+                          onClick={() => openAction(r)}
+                        >
+                          <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                          Removal options
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-yellow-600 border-yellow-500 hover:bg-yellow-50 hover:text-yellow-700"
+                          onClick={() => openWarningHistory(r)}
+                        >
+                          <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                          View previous warnings
+                        </Button>
+                        <a
+                          href={`/404`} // TO BE IMPLEMENTED
+                          className="text-xs text-blue-600 hover:underline ml-0 sm:ml-2 self-center"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View in context
+                        </a>
                       </div>
                     </div>
                   </div>
@@ -423,7 +551,7 @@ export default function AdminReportsPage() {
             <div className="mt-6 py-10 border-dashed border-2 border-border rounded-md flex flex-col items-center justify-center text-center">
               <Flag className="h-12 w-12 text-muted-foreground mb-3" />
               <p className="text-lg font-medium text-muted-foreground">No reports found.</p>
-              <p className="text-sm text-muted-foreground">Try adjusting your search or filter criteria.</p>
+              <p className="text-sm text-muted-foreground">Good job on staying report-clean.</p>
             </div>
           )}
 
@@ -465,8 +593,15 @@ export default function AdminReportsPage() {
                 <DialogTitle>Removal options</DialogTitle>
               </DialogHeader>
               <div className="space-y-3 py-2">
-                <div className="text-sm text-muted-foreground">Comment ID: {activeReport?.commentId}</div>
+                <div className="text-sm text-muted-foreground">Comment ID: {activeReport?.comment.id}</div>
                 <div className="flex flex-col sm:flex-row gap-2">
+                  <label
+                    className={`flex items-center gap-2 px-3 py-1 rounded cursor-pointer border transition-colors ${actionKind === "resolve" ? "bg-green-100/80 border-green-300" : "bg-muted border-border hover:bg-muted/70"}`}
+                    onClick={() => setActionKind("resolve")}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-600" />
+                    <span className="text-sm">Dismiss this report with no action</span>
+                  </label>
                   <label
                     className={`flex items-center gap-2 px-3 py-1 rounded cursor-pointer border transition-colors ${actionKind === "delete" ? "bg-red-100/80 border-red-300" : "bg-muted border-border hover:bg-muted/70"}`}
                     onClick={() => setActionKind("delete")}
@@ -575,6 +710,61 @@ export default function AdminReportsPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+
+          {/* Warning History Dialog */}
+          <Dialog open={isWarningHistoryDialogOpen} onOpenChange={() => closeWarningHistory()}>
+            <DialogContent className="sm:max-w-lg rounded-lg">
+              <DialogHeader>
+                <DialogTitle>Warning History</DialogTitle>
+              </DialogHeader>
+                {/* Display warning history from warningHistory */}
+                <div className="space-y-4 py-2">
+                {processingWarningHistory ? (
+                  <div className="text-center text-muted-foreground py-6">Loading warning history...</div>
+                ) : warningHistory.length === 0 ? (
+                  <div className="text-center text-muted-foreground py-6">No previous warnings found.</div>
+                ) : (
+                  warningHistory.map((warning, idx) => (
+                  <Card key={idx} className="border rounded-md shadow-sm">
+                    <CardContent className="p-3 space-y-2">
+                    <div className="text-sm font-medium text-yellow-700">Reason: {warning.text || <span className="italic text-muted-foreground">No reason provided</span>}</div>
+                    {warning.comment_content && (
+                      <div>
+                      <label className="text-xs text-muted-foreground">Comment Content:</label>
+                      <MarkdownRenderer content={warning.comment_content} mark_words={undefined} />
+                      </div>
+                    )}
+                    {warning.comment_attachment && (
+                      <div className="mt-2 pb-2 relative max-w-full max-h-64 inline-block overflow-hidden rounded-lg">
+                      <img
+                        src={warning.comment_attachment}
+                        alt="Attachment"
+                        className="block max-w-full max-h-64 rounded-lg shadow-md cursor-pointer"
+                        style={{ objectFit: "contain" }}
+                        onClick={() => {
+                        if (warning.comment_attachment) {
+                          setModalImage(warning.comment_attachment);
+                        }
+                        }}
+                      />
+                      </div>
+                    )}
+                    </CardContent>
+                  </Card>
+                  ))
+                )}
+                </div>
+                <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="ghost" className="w-full sm:w-auto">
+                  Close
+                  </Button>
+                </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <ImageModal imageUrl={modalImage} onClose={closeImageModal}/>
         </div>
       </main>
     </>

@@ -317,6 +317,9 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
                 <Link href="/pricing" className="text-muted-foreground transition-colors hover:text-foreground">
                   Pricing
                 </Link>
+                <Link href="/status" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Status
+                </Link>
               </>
             )}
           </nav>
