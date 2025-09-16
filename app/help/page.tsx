@@ -221,29 +221,28 @@ export default function HelpPage() {
   const showSearchResults = searchQuery.trim().length > 0
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
       <Header />
 
       <main className="flex-1">
-        <section className="py-10 md:py-16">
-          <div className="container px-4 md:px-6">
+        <section className="py-12 md:py-20">
+          <div className="container px-4 md:px-6 max-w-7xl">
             <ScrollReveal>
-              <div className="text-center mb-10 md:mb-12">
-                <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter mb-4">
+              <div className="text-center mb-12">
+                <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-6 text-foreground">
                   How can we help you?
                 </h1>
-                <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-                  Find answers to your questions, learn how to use Yaply, and get the most out of your commenting
-                  system.
+                <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+                  Find answers to your questions, learn how to use Yaply, and get the most out of your commenting system.
                 </p>
 
                 {/* Search Bar */}
-                <div className="max-w-md mx-auto relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                <div className="max-w-lg mx-auto relative mb-6">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground h-5 w-5" />
                   <Input
                     type="text"
                     placeholder="Search help articles..."
-                    className="pl-10 pr-4 py-2 w-full"
+                    className="pl-12 pr-4 py-3 w-full text-lg border-border focus:border-primary"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -251,9 +250,8 @@ export default function HelpPage() {
 
                 {/* Search Results Count */}
                 {showSearchResults && (
-                  <p className="text-sm text-muted-foreground mt-4">
-                    {filteredCategories.reduce((acc, cat) => acc + cat.articles.length, 0)} results found for "
-                    {searchQuery}"
+                  <p className="text-sm text-muted-foreground">
+                    {filteredCategories.reduce((acc, cat) => acc + cat.articles.length, 0)} results for "{searchQuery}"
                   </p>
                 )}
               </div>
@@ -262,60 +260,52 @@ export default function HelpPage() {
             {/* Quick Links - Only show when not searching */}
             {!showSearchResults && (
               <ScrollReveal delay={0.1}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-12 md:mb-16">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
                   <Link href="/help/quick-start-guide" className="group">
-                    <div className="bg-background rounded-lg p-4 border border-border hover:border-primary transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <Book className="h-5 w-5 text-primary" />
+                    <div className="bg-card rounded-xl p-6 border border-border hover:border-primary hover:shadow-lg transition-all duration-300">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Book className="h-6 w-6 text-primary" />
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-medium group-hover:text-primary transition-colors">Quick Start</h3>
-                          <p className="text-sm text-muted-foreground">Get started in 5 minutes</p>
-                        </div>
+                        <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">Quick Start</h3>
                       </div>
+                      <p className="text-muted-foreground">Get started in 5 minutes</p>
                     </div>
                   </Link>
 
                   <Link href="/help/html-integration" className="group">
-                    <div className="bg-background rounded-lg p-4 border border-border hover:border-primary transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <Code className="h-5 w-5 text-primary" />
+                    <div className="bg-card rounded-xl p-6 border border-border hover:border-primary hover:shadow-lg transition-all duration-300">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Code className="h-6 w-6 text-primary" />
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-medium group-hover:text-primary transition-colors">Installation</h3>
-                          <p className="text-sm text-muted-foreground">Add to your website</p>
-                        </div>
+                        <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">Installation</h3>
                       </div>
+                      <p className="text-muted-foreground">Add to your website</p>
                     </div>
                   </Link>
 
                   <Link href="/help/styling-comments" className="group">
-                    <div className="bg-background rounded-lg p-4 border border-border hover:border-primary transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <Settings className="h-5 w-5 text-primary" />
+                    <div className="bg-card rounded-xl p-6 border border-border hover:border-primary hover:shadow-lg transition-all duration-300">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Settings className="h-6 w-6 text-primary" />
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-medium group-hover:text-primary transition-colors">Customization</h3>
-                          <p className="text-sm text-muted-foreground">Match your brand</p>
-                        </div>
+                        <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">Customization</h3>
                       </div>
+                      <p className="text-muted-foreground">Match your brand</p>
                     </div>
                   </Link>
 
                   <Link href="/help/comments-not-loading" className="group">
-                    <div className="bg-background rounded-lg p-4 border border-border hover:border-primary transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <HelpCircle className="h-5 w-5 text-primary" />
+                    <div className="bg-card rounded-xl p-6 border border-border hover:border-primary hover:shadow-lg transition-all duration-300">
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <HelpCircle className="h-6 w-6 text-primary" />
                         </div>
-                        <div className="min-w-0">
-                          <h3 className="font-medium group-hover:text-primary transition-colors">Troubleshooting</h3>
-                          <p className="text-sm text-muted-foreground">Fix common issues</p>
-                        </div>
+                        <h3 className="font-semibold text-lg group-hover:text-primary transition-colors">Troubleshooting</h3>
                       </div>
+                      <p className="text-muted-foreground">Fix common issues</p>
                     </div>
                   </Link>
                 </div>
@@ -323,14 +313,13 @@ export default function HelpPage() {
             )}
 
             {/* Help Categories or Search Results */}
-            <div className="space-y-12">
+            <div className="space-y-16">
               {filteredCategories.length === 0 && showSearchResults ? (
-                <div className="text-center py-12">
-                  <HelpCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium mb-2">No articles found</h3>
-                  <p className="text-muted-foreground mb-4">
-                    We couldn't find any articles matching your search. Try different keywords or browse our categories
-                    below.
+                <div className="text-center py-16">
+                  <HelpCircle className="h-16 w-16 text-muted-foreground mx-auto mb-6" />
+                  <h3 className="text-2xl font-semibold mb-4">No articles found</h3>
+                  <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                    Try different keywords or browse our categories.
                   </p>
                   <Button variant="outline" onClick={() => setSearchQuery("")}>
                     Clear Search
@@ -339,30 +328,30 @@ export default function HelpPage() {
               ) : (
                 filteredCategories.map((category, categoryIndex) => (
                   <ScrollReveal key={category.title} delay={showSearchResults ? 0 : categoryIndex * 0.1}>
-                    <div>
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="bg-card rounded-xl p-8 border border-border">
+                      <div className="flex items-center gap-4 mb-8">
+                        <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
                           {category.icon}
                         </div>
-                        <div className="min-w-0">
-                          <h2 className="text-xl md:text-2xl font-bold">{category.title}</h2>
-                          <p className="text-muted-foreground">{category.description}</p>
+                        <div>
+                          <h2 className="text-2xl md:text-3xl font-bold text-foreground">{category.title}</h2>
+                          <p className="text-muted-foreground text-lg">{category.description}</p>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {category.articles.map((article) => (
                           <Link key={article.title} href={article.href} className="group">
                             <div className="bg-background rounded-lg p-6 border border-border hover:border-primary hover:shadow-md transition-all duration-300 h-full">
-                              <h3 className="font-medium mb-2 group-hover:text-primary transition-colors">
+                              <h3 className="font-semibold mb-3 group-hover:text-primary transition-colors text-lg">
                                 {article.title}
                               </h3>
-                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2 flex-1">
+                              <p className="text-muted-foreground mb-4 line-clamp-2">
                                 {article.description}
                               </p>
                               <div className="flex items-center justify-between">
-                                <span className="text-xs text-muted-foreground">{article.readTime}</span>
-                                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                                <span className="text-sm text-muted-foreground">{article.readTime}</span>
+                                <ExternalLink className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                               </div>
                             </div>
                           </Link>
@@ -376,31 +365,24 @@ export default function HelpPage() {
 
             {/* Contact Support */}
             <ScrollReveal delay={0.3}>
-              <div className="mt-16 text-center">
-                <div className="bg-muted/50 rounded-xl p-8 md:p-12">
-                  <h2 className="text-xl md:text-2xl font-bold mb-4">Still need help?</h2>
-                  <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-                    Can't find what you're looking for? Our support team is here to help you get the most out of Yaply.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <Button size="lg" className="px-8" asChild>
-                      <Link href="/contact">
-                        Contact Support
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </Link>
-                    </Button>
-                    <Button size="lg" variant="outline" className="px-8 bg-transparent" disabled>
-                      Community (Coming Soon)
-                    </Button>
-                  </div>
-                </div>
+              <div className="mt-20 text-center bg-muted/30 rounded-xl p-12">
+                <h2 className="text-2xl md:text-3xl font-bold mb-6">Still need help?</h2>
+                <p className="text-muted-foreground mb-8 max-w-xl mx-auto text-lg">
+                  Can't find what you're looking for? Our support team is here to help.
+                </p>
+                <Button size="lg" className="px-8" asChild>
+                  <Link href="/contact">
+                    Contact Support
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Link>
+                </Button>
               </div>
             </ScrollReveal>
           </div>
         </section>
       </main>
 
-      <Footer />
+
     </div>
   )
 }

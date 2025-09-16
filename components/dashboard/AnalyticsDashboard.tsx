@@ -26,6 +26,7 @@ import {
   Loader2,
   Globe,
 } from "lucide-react"
+import { MapPin, List, ZoomIn, ZoomOut } from "lucide-react" 
 
 const countryCodeToName: { [key: string]: string } = {
   AF: "Afghanistan",
@@ -330,6 +331,8 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeMetric, setActiveMetric] = useState<"comments" | "users">("comments")
+  const [isMobileView, setIsMobileView] = useState(false)
+  const [mapZoom, setMapZoom] = useState(1) 
   // const [data, setData] = useState<AnalyticsData | null>(null)
   // const [loading, setLoading] = useState(true)
   // const [error, setError] = useState<string | null>(null)
@@ -457,6 +460,16 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
       fetchAnalytics(timeRange)
     }
   }, [websiteId, timeRange])
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768
+      setIsMobileView(mobile)
+    }
+    checkMobile()
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
+  }, [])
 
   const handlePeriodChange = (newPeriod: Period) => {
     setTimeRange(newPeriod)
@@ -1139,12 +1152,12 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
 
               return (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Country List */}
-                  <div className="lg:col-span-1">
+                  {/* Country List - Always visible, but adjust layout */}
+                  <div className={`lg:col-span-1 ${isMobileView ? "col-span-1" : ""}`}>
                     <h4 className="font-medium mb-3">Top Countries</h4>
-                    <div className="space-y-2">
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
                       {countryList.map(({ country, percentage }, index) => (
-                        <div key={country} className="flex items-center justify-between p-2 rounded-md bg-muted/30">
+                        <div key={country} className="flex items-center justify-between p-2 rounded-md bg-muted/30 hover:bg-muted/50 transition-colors">
                           <div className="flex items-center gap-2">
                             <div className="w-6 h-4 rounded-sm overflow-hidden flex items-center justify-center">
                               {country === "Unknown" ? (
@@ -1161,21 +1174,54 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
                     </div>
                   </div>
 
-                  {/* Interactive World Map */}
-                  <div className="lg:col-span-2">
-                    <div className="aspect-[2/1] rounded-lg overflow-hidden">
-                      <WorldMap
-                        data={Object.fromEntries(
-                          Object.entries(countryData).map(([country, percentage]) => [
-                            country,
-                            typeof percentage === "string"
-                              ? Number.parseFloat(percentage.replace("%", ""))
-                              : percentage,
-                          ])
-                        )}
-                      />
+                  {/* Interactive World Map - Only show on desktop */}
+                  {!isMobileView && (
+                    <div className="lg:col-span-2">
+                      <div className="relative w-full h-64 sm:h-80 overflow-hidden rounded-lg border">
+                        {/* Custom Zoom Controls */}
+                        <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setMapZoom(Math.min(mapZoom + 0.2, 2))}
+                            className="h-8 w-8 p-0 bg-white/80 hover:bg-white"
+                          >
+                            <ZoomIn className="h-4 w-4 text-black" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setMapZoom(Math.max(mapZoom - 0.2, 0.5))}
+                            className="h-8 w-8 p-0 bg-white/80 hover:bg-white"
+                          >
+                            <ZoomOut className="h-4 w-4 text-black" />
+                          </Button>
+                        </div>
+                        {/* Fixed container for zoom */}
+                        <div className="w-full h-full overflow-hidden">
+                          <div
+                            className="w-full h-full"
+                            style={{
+                              transform: `scale(${mapZoom})`,
+                              transformOrigin: "center",
+                              transition: "transform 0.3s ease",
+                            }}
+                          >
+                            <WorldMap
+                              data={Object.fromEntries(
+                                Object.entries(countryData).map(([country, percentage]) => [
+                                  country,
+                                  typeof percentage === "string"
+                                    ? Number.parseFloat(percentage.replace("%", ""))
+                                    : percentage,
+                                ])
+                              )}
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               )
             } else {
