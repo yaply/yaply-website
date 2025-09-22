@@ -2,8 +2,9 @@
 
 import { Header } from '@/components/Header';
 import { useState, ReactNode, useRef, useEffect } from 'react';
-import { User, Shield, LockKeyhole, LucideIcon } from 'lucide-react';
+import { User, Shield, LockKeyhole, LucideIcon, User2Icon } from 'lucide-react';
 import { toast } from 'react-toastify';
+import PurchaseButton from '@/components/purchase-button';
 
 interface SettingsNavItem {
   name: string;
@@ -163,7 +164,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         <div>
           <h3 className="text-lg font-medium">Profile</h3>
           <p className="text-sm text-muted-foreground">
-            Control your profile information, both what it says and what other people see. User profiles are shown across all Disqus sites. To understand what's acceptable to display on profiles, please read our{' '}
+            Control your profile information, both what it says and what other people see. User profiles are shown across all Yaply comment sections. To understand what's acceptable to display on profiles, please read our{' '}
             <a className="underline" href="#" target="_blank" rel="noopener noreferrer">guidelines</a>.
           </p>
         </div>
@@ -689,6 +690,191 @@ const BlockingSettings = () => {
   );
 };
 
+const CosmeticSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
+  const [hasColoredName, setHasColoredName] = useState<boolean | null>(null);
+  const [showManageModal, setShowManageModal] = useState(false);
+
+  // Customization state
+  const [displayNameColor, setDisplayNameColor] = useState("#3b82f6");
+  const [glowColor, setGlowColor] = useState("#3b82f6");
+  const [glowEnabled, setGlowEnabled] = useState(true);
+  const [glowPulsating, setGlowPulsating] = useState(true);
+
+  // Fetch ownership info
+  useEffect(() => {
+    if (!userData) return;
+    const checkOwnership = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/check_cosmetics`,
+          {
+            credentials: "include",
+          }
+        );
+        const data = await res.json();
+        setHasColoredName(data.has_colored_name_effect);
+      } catch (err) {
+        console.error("Error checking cosmetics:", err);
+        setHasColoredName(false);
+      }
+    };
+    checkOwnership();
+  }, [userData]);
+
+  if (!userData) return null;
+
+  const getDisplayNameStyle = (): React.CSSProperties => {
+    const baseStyle: React.CSSProperties = { color: displayNameColor };
+    if (glowEnabled) {
+      const glowIntensity = "0 0 10px";
+      const glowAnimation = glowPulsating ? "pulse-glow 2s ease-in-out infinite" : "none";
+      return {
+        ...baseStyle,
+        textShadow: `${glowIntensity} ${glowColor}, ${glowIntensity} ${glowColor}`,
+        animation: glowAnimation,
+      };
+    }
+    return baseStyle;
+  };
+
+  return (
+    <div className="border rounded-lg p-6 shadow-lg bg-card flex justify-start">
+      <style jsx>{`
+        @keyframes pulse-glow {
+          0%,
+          100% {
+            text-shadow: 0 0 5px ${glowColor}, 0 0 10px ${glowColor}, 0 0 15px ${glowColor};
+          }
+          50% {
+            text-shadow: 0 0 10px ${glowColor}, 0 0 20px ${glowColor}, 0 0 30px ${glowColor};
+          }
+        }
+      `}</style>
+
+      {/* Left-aligned cosmetic card */}
+      <div className="w-80 bg-background border rounded-lg p-4 space-y-4">
+        {/* Preview comment box */}
+        <div className="border rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            {/* User avatar */}
+            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+              {userData.userPfp ? (
+                <img
+                  src={userData.userPfp}
+                  alt="User Profile"
+                  className="w-full h-full rounded-full object-cover"
+                />
+              ) : (
+                <span className="text-muted-foreground font-semibold text-sm">?</span>
+              )}
+            </div>
+
+            {/* Display name + sample comment */}
+            <div className="flex-1 min-w-0">
+              <span className="font-semibold text-base" style={getDisplayNameStyle()}>
+                {userData.userDisplayName || userData.userName || "Anonymous"}
+              </span>
+              <p className="text-sm text-muted-foreground mt-1">
+                This is a preview of your colored name cosmetic.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Cosmetic info + price + action button */}
+        <div className="flex flex-col items-start space-y-2">
+          <p className="text-lg font-semibold text-card-foreground">Colored Name Effect</p>
+          <p className="text-sm text-muted-foreground">$1.49 Lifetime Access</p>
+
+          {hasColoredName === null ? (
+            <p className="text-muted-foreground text-sm">Loading...</p>
+          ) : hasColoredName ? (
+            <button
+              className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors"
+              onClick={() => setShowManageModal(true)}
+            >
+              Manage
+            </button>
+          ) : (
+            <PurchaseButton userId={userData.userId} price={149}  />
+          )}
+        </div>
+      </div>
+
+      {/* Manage Modal */}
+      {showManageModal && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-card border rounded-lg p-6 w-96 shadow-lg space-y-4">
+            <h2 className="text-xl font-semibold">Manage Colored Name Effect</h2>
+
+            {/* Preview */}
+            <div className="border rounded-lg p-4">
+              <span className="font-semibold text-base" style={getDisplayNameStyle()}>
+                {userData.userDisplayName || userData.userName || "Anonymous"}
+              </span>
+            </div>
+
+            {/* Controls */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium">Name Color</label>
+                <input
+                  type="color"
+                  value={displayNameColor}
+                  onChange={(e) => setDisplayNameColor(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium">Glow Color</label>
+                <input
+                  type="color"
+                  value={glowColor}
+                  onChange={(e) => setGlowColor(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={glowEnabled}
+                  onChange={(e) => setGlowEnabled(e.target.checked)}
+                />
+                <span className="text-sm">Enable Glow</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={glowPulsating}
+                  onChange={(e) => setGlowPulsating(e.target.checked)}
+                  disabled={!glowEnabled}
+                />
+                <span className="text-sm">Pulsating Glow</span>
+              </div>
+            </div>
+
+            {/* Save & Close */}
+            <div className="flex justify-end">
+              <button
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/80 transition-colors"
+                onClick={() => {
+                  // TODO: send customization to backend
+                  setShowManageModal(false);
+                }}
+              >
+                Save & Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const [userData, setUserData] = useState<{
     userId: string;
@@ -707,6 +893,7 @@ export default function SettingsPage() {
   const settingsNavItems: SettingsNavItem[] = [
     { name: 'Profile', icon: User, content: <ProfileSettings userData={userData} /> },
     { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData} /> },
+    { name: 'Cosmetics', icon: User2Icon, content: <CosmeticSettings userData={userData} /> },
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
   ];
 
