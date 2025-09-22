@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, MessageSquare, Settings, BarChart3, Users, X, ArrowLeft, ArrowRight, UserX } from 'lucide-react';
+import { CheckCircle, MessageSquare, Settings, BarChart3, Users, X, ArrowLeft, ArrowRight, UserX, BookOpen } from 'lucide-react';
 
 interface OnboardingStep {
   title: string;
@@ -80,6 +80,15 @@ const onboardingSteps: OnboardingStep[] = [
     mobileContent: "Manage user permissions and invite moderators.",
     icon: Users,
     targetSelector: '.onboarding-users',
+    autoClick: true,
+  },
+  {
+    title: "Website Rules",
+    description: "Manage website rules",
+    content: "Create your own set of rules that will be displayed in your comment sections for your users to abide by.",
+    mobileContent: "Create your own set of rules.",
+    icon: BookOpen,
+    targetSelector: '.onboarding-rules',
     autoClick: true,
   },
 ];

@@ -12,6 +12,7 @@ import SiteSettingsDashboard from '@/components/dashboard/SiteSettingsDashboard'
 import UserManagementDashboard from '@/components/user-management-dashboard';
 import ModeratedUsersDashboard from '@/components/dashboard/ModeratedUsersDashboard';
 import IntegrationGuideDashboard from '@/components/dashboard/IntegrationGuideDashboard';
+import WebsiteRules from "@/components/dashboard/WebsiteRules";
 import { Website, DashboardNavItem } from '@/components/types/dashboard';
 import { CustomOnboarding } from '@/components/CustomOnboarding';
 
@@ -73,6 +74,7 @@ export default function WebsiteDashboardPage() {
       { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'analytics' },
       { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },
       { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={userData} />, pathSuffix: 'users' },
+      { name: 'Website Rules', icon: BookOpen, content: <WebsiteRules websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'rules' },
     ];
 
     // Add Integration Guide as a dashboard section when needed
@@ -301,6 +303,7 @@ export default function WebsiteDashboardPage() {
                     else if (item.name === 'Site Settings') onboardingClass = 'onboarding-settings';
                     else if (item.name === 'Analytics') onboardingClass = 'onboarding-analytics';
                     else if (item.name === 'User Management') onboardingClass = 'onboarding-users';
+                    else if (item.name === 'Website Rules') onboardingClass = 'onboarding-rules';
                     
                     return (
                       <button
