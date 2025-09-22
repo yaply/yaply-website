@@ -2,7 +2,7 @@
 
 import { Header } from '@/components/Header';
 import { useState, ReactNode, useRef, useEffect } from 'react';
-import { User, Shield, LockKeyhole, LucideIcon } from 'lucide-react';
+import { User, Shield, LockKeyhole, LucideIcon, Palette, Sparkles, Eye, Crown } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 interface SettingsNavItem {
@@ -31,6 +31,13 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   const [avatarPreview, setAvatarPreview] = useState(userData?.userPfp || 'https://avatar.vercel.sh/leerob');
   const bio__before = useRef<string | undefined>("");
 
+  // New state for paid user and customizations
+  const [isPaid, setIsPaid] = useState(false);
+  const [nameColor, setNameColor] = useState('#000000');
+  const [glowEnabled, setGlowEnabled] = useState(false);
+  const [glowColor, setGlowColor] = useState('#ffffff');
+  const [glowAnimation, setGlowAnimation] = useState('none');
+
   useEffect(() => {
     const fetchUserBio = async () => {
       const request = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/bio`, {
@@ -46,6 +53,12 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         const data = await request.json();
         setBio(data.userInfo.user_bio);
         bio__before.current = data.userInfo.user_bio;
+        // Assume isPaid is fetched here or from another endpoint; for demo, set to false
+        setIsPaid(data.userInfo.isPaid || false);
+        setNameColor(data.userInfo.nameColor || '#000000');
+        setGlowEnabled(data.userInfo.glowEnabled || false);
+        setGlowColor(data.userInfo.glowColor || '#ffffff');
+        setGlowAnimation(data.userInfo.glowAnimation || 'none');
       }
     };
   
@@ -98,6 +111,31 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     setErrors((prev) => ({ ...prev, avatar: '' }));
   };
 
+  const handlePaidToggle = (checked: boolean) => {
+    setIsPaid(checked);
+    setFormChanged(true);
+  };
+
+  const handleNameColorChange = (color: string) => {
+    setNameColor(color);
+    setFormChanged(true);
+  };
+
+  const handleGlowToggle = (enabled: boolean) => {
+    setGlowEnabled(enabled);
+    setFormChanged(true);
+  };
+
+  const handleGlowColorChange = (color: string) => {
+    setGlowColor(color);
+    setFormChanged(true);
+  };
+
+  const handleGlowAnimationChange = (animation: string) => {
+    setGlowAnimation(animation);
+    setFormChanged(true);
+  };
+
   const handleSubmit = async () => {
     const formData = new FormData();
     if (userData) formData.append('userId', userData.userId);
@@ -108,7 +146,16 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     }
     if (avatar) formData.append('attachment', avatar);
 
-    if (name === (userData?.userDisplayName || '') && bio === bio__before.current && avatar === null) {
+    // Add paid status and customizations
+    formData.append('isPaid', isPaid.toString());
+    if (isPaid) {
+      formData.append('nameColor', nameColor);
+      formData.append('glowEnabled', glowEnabled.toString());
+      formData.append('glowColor', glowColor);
+      formData.append('glowAnimation', glowAnimation);
+    }
+
+    if (name === (userData?.userDisplayName || '') && bio === bio__before.current && avatar === null && !formChanged) {
       setFormChanged(false);
       return;
     }
@@ -157,102 +204,277 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     }
   };
 
-  return (
-    <div className="border rounded-lg p-6 shadow-lg bg-card">
-      <div className="space-y-6">
-        <div>
-          <h3 className="text-lg font-medium">Profile</h3>
-          <p className="text-sm text-muted-foreground">
-            Control your profile information, both what it says and what other people see. User profiles are shown across all Disqus sites. To understand what's acceptable to display on profiles, please read our{' '}
-            <a className="underline" href="#" target="_blank" rel="noopener noreferrer">guidelines</a>.
-          </p>
-        </div>
+  // Quick presets
+  const colorPresets = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+  const animationPresets = ['none', 'pulse', 'bounce'];
 
-        <div className="space-y-4">
+  // Preview styles
+  const previewStyle = {
+    color: nameColor,
+    textShadow: glowEnabled ? `0 0 10px ${glowColor}` : 'none',
+  };
+
+  // Animation class
+  const animationClass = glowAnimation === 'pulse' ? 'animate-pulse' : glowAnimation === 'bounce' ? 'animate-bounce' : '';
+
+  return (
+    <div className="space-y-8">
+      {/* Profile Overview */}
+      <div className="border rounded-lg p-6 shadow-lg bg-card">
+        <div className="flex items-center space-x-4 mb-6">
+          <User className="h-6 w-6 text-primary" />
+          <h3 className="text-xl font-semibold">Profile Overview</h3>
+        </div>
+        <p className="text-sm text-muted-foreground mb-6">
+          Control your profile information, both what it says and what other people see. User profiles are shown across all Yaply sites.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Avatar Section */}
-          <div className="flex items-center gap-4">
-            <span className="relative flex h-16 w-16 shrink-0 overflow-hidden rounded-full">
-              <img className="aspect-square h-full w-full" alt="User avatar" src={avatarPreview} />
+          <div className="flex flex-col items-center space-y-4">
+            <span className="relative flex h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-border">
+              <img className="aspect-square h-full w-full object-cover" alt="User avatar" src={avatarPreview} />
             </span>
-            <div className="space-y-1">
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                className="px-3 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md"
-              >
-                Change Avatar
-              </button>
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              className="px-4 py-2 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
+            >
+              Change Avatar
+            </button>
+            <input
+              type="file"
+              accept="image/*"
+              ref={avatarInputRef}
+              onChange={handleAvatarChange}
+              className="hidden"
+            />
+            {errors.avatar && <p className="text-sm text-red-500">{errors.avatar}</p>}
+          </div>
+
+          {/* Name and Bio */}
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-foreground">Display Name</label>
               <input
-                type="file"
-                accept="image/*"
-                ref={avatarInputRef}
-                onChange={handleAvatarChange}
-                className="hidden"
+                type="text"
+                id="name"
+                name="name"
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors"
+                value={name}
+                onChange={(e) => handleInputChange('name', e.target.value)}
               />
-              {errors.avatar && <p className="text-sm text-red-500">{errors.avatar}</p>}
+              {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
+            </div>
+            <div>
+              <label htmlFor="bio" className="block text-sm font-medium text-foreground">Bio</label>
+              <textarea
+                id="bio"
+                name="bio"
+                rows={3}
+                className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary sm:text-sm transition-colors"
+                value={bio}
+                onChange={(e) => handleInputChange('bio', e.target.value)}
+              />
+              {errors.bio && <p className="text-sm text-red-500">{errors.bio}</p>}
             </div>
           </div>
 
-          {/* Name Field */}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-foreground">
-              Name
-            </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-              value={name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-            />
-            {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
-          </div>
-
-          {/* Bio Field */}
-          <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-foreground">
-              Bio
-            </label>
-            <textarea
-              id="bio"
-              name="bio"
-              rows={3}
-              className="mt-1 block w-full px-3 py-2 border border-input bg-background rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-              value={bio}
-              onChange={(e) => handleInputChange('bio', e.target.value)}
-            />
-            {errors.bio && <p className="text-sm text-red-500">{errors.bio}</p>}
+          {/* Tier Section */}
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <Crown className="h-5 w-5 text-muted-foreground" />
+              <label className="text-sm font-medium text-foreground">Tier</label>
+            </div>
+            <div className="p-4 border border-input rounded-md bg-muted/30">
+              <div className="flex items-center space-x-2 mb-2">
+                <span className={`inline-block w-3 h-3 rounded-full ${isPaid ? 'bg-green-500' : 'bg-gray-500'}`}></span>
+                <span className="text-sm font-medium">{isPaid ? 'Paid' : 'Free'}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                {isPaid ? 'Enjoy premium features!' : 'Upgrade to unlock more features.'}
+              </p>
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">Benefits of Paid:</p>
+                <ul className="text-xs text-muted-foreground list-disc list-inside space-y-1">
+                  <li>Custom name styling</li>
+                  <li>Advanced customization options</li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* Save Button */}
+      {/* Paid Features */}
+      <div className="border rounded-lg p-6 shadow-lg bg-card">
+        <div className="flex items-center space-x-4 mb-6">
+          <Sparkles className="h-6 w-6 text-primary" />
+          <h3 className="text-xl font-semibold">Premium Features</h3>
+        </div>
+        <p className="text-sm text-muted-foreground mb-6">
+          Unlock custom name styling with a paid subscription.
+        </p>
+
+        <div className="flex items-center space-x-3 mb-6">
+          <input
+            type="checkbox"
+            id="isPaid"
+            checked={isPaid}
+            onChange={(e) => handlePaidToggle(e.target.checked)}
+            className="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded"
+          />
+          <label htmlFor="isPaid" className="text-sm font-medium text-foreground">
+            Enable Premium Styling
+          </label>
+        </div>
+
+        {isPaid && (
+          <div className="space-y-6">
+            {/* Preview */}
+            <div className="bg-muted/30 rounded-lg p-4">
+              <div className="flex items-center space-x-2 mb-3">
+                <Eye className="h-5 w-5 text-muted-foreground" />
+                <label className="text-sm font-medium text-foreground">Live Preview</label>
+              </div>
+              <div className="flex items-center space-x-4">
+                <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-full border border-border">
+                  <img className="aspect-square h-full w-full object-cover" alt="Preview avatar" src={avatarPreview} />
+                </span>
+                <div>
+                  <span style={previewStyle} className={`text-xl font-semibold ${animationClass}`}>
+                    {name || 'Your Name'}
+                  </span>
+                  <p className="text-sm text-muted-foreground mt-1">{bio || 'Your bio here...'}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Name Color */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <div className="flex items-center space-x-2 mb-3">
+                  <Palette className="h-5 w-5 text-muted-foreground" />
+                  <label className="text-sm font-medium text-foreground">Name Color</label>
+                </div>
+                <input
+                  type="color"
+                  id="nameColor"
+                  value={nameColor}
+                  onChange={(e) => handleNameColorChange(e.target.value)}
+                  className="w-12 h-10 border border-input rounded cursor-pointer"
+                />
+                <div className="flex gap-2 mt-3">
+                  {colorPresets.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => handleNameColorChange(preset)}
+                      className="w-8 h-8 rounded border-2 border-border hover:border-primary transition-colors"
+                      style={{ backgroundColor: preset }}
+                      title={`Select ${preset}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Glow Settings */}
+              <div>
+                <div className="flex items-center space-x-2 mb-3">
+                  <Sparkles className="h-5 w-5 text-muted-foreground" />
+                  <label className="text-sm font-medium text-foreground">Glow Effect</label>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="glowEnabled"
+                      checked={glowEnabled}
+                      onChange={(e) => handleGlowToggle(e.target.checked)}
+                      className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                    />
+                    <label htmlFor="glowEnabled" className="text-sm text-foreground">Enable Glow</label>
+                  </div>
+
+                  {glowEnabled && (
+                    <>
+                      <div>
+                        <label htmlFor="glowColor" className="block text-xs text-muted-foreground mb-1">Glow Color</label>
+                        <input
+                          type="color"
+                          id="glowColor"
+                          value={glowColor}
+                          onChange={(e) => handleGlowColorChange(e.target.value)}
+                          className="w-12 h-10 border border-input rounded cursor-pointer"
+                        />
+                        <div className="flex gap-2 mt-2">
+                          {colorPresets.slice(0, 4).map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => handleGlowColorChange(preset)}
+                              className="w-8 h-8 rounded border border-border hover:border-primary transition-colors"
+                              style={{ backgroundColor: preset }}
+                              title={`Select ${preset}`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs text-muted-foreground mb-2">Animation</label>
+                        <div className="flex gap-2">
+                          {animationPresets.map((anim) => (
+                            <button
+                              key={anim}
+                              type="button"
+                              onClick={() => handleGlowAnimationChange(anim)}
+                              className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors ${
+                                glowAnimation === anim
+                                  ? 'bg-primary text-primary-foreground border-primary'
+                                  : 'bg-background text-foreground border-input hover:bg-accent'
+                              }`}
+                            >
+                              {anim.charAt(0).toUpperCase() + anim.slice(1)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Save Section */}
+      <div className="flex justify-end items-center">
         {formChanged && (
-          <p className="text-sm text-muted-foreground">
-            Changes won&apos;t be saved until you press &quot;Save Changes&quot;.
+          <p className="text-sm text-muted-foreground mr-6">
+            You have unsaved changes.
           </p>
         )}
-
-        {saveError && <p className="text-sm text-red-500">{saveError}</p>}
-
-        <div>
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={disableSave || !formChanged}
-            className={`px-4 py-2 font-medium rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-              (disableSave || !formChanged)
-                ? 'bg-muted text-muted-foreground cursor-not-allowed'
-                : 'bg-primary text-primary-foreground hover:bg-primary/90'
-            }`}
-          >
-            Save Changes
-          </button>
-        </div>
+        {saveError && <p className="text-sm text-red-500 mr-6">{saveError}</p>}
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={disableSave || !formChanged}
+          className={`px-4 py-2 text-sm font-medium rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors ${
+            (disableSave || !formChanged)
+              ? 'bg-muted text-muted-foreground cursor-not-allowed'
+              : 'bg-primary text-primary-foreground hover:bg-primary/90'
+          }`}
+        >
+          Save Changes
+        </button>
       </div>
     </div>
   );
 };
+
+// ...existing code...
 
 const AccountSettings = ({ userData }: { userData?: { userName?: string | null } }) => { // Assuming userData might be passed for username
   const [username, setUsername] = useState<string | null>(userData?.userName || null);
