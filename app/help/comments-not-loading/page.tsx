@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle, Clock } from "lucide-react"
+import { ArrowLeft, AlertTriangle, CheckCircle, Clock } from "lucide-react"
 import { ArticleRating } from "@/components/article-rating"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
@@ -44,7 +44,7 @@ export default function CommentsNotLoadingPage() {
                   <div>
                     <h3 className="text-lg font-semibold text-red-900 dark:text-red-100 mb-2">Common Issue</h3>
                     <p className="text-red-800 dark:text-red-200 mb-0">
-                      If your comments aren't loading, don't worry! This is usually a quick fix. Follow the steps below
+                      If your comments aren&apos;t loading, don&apos;t worry! This is usually a quick fix. Follow the steps below
                       to diagnose and resolve the issue.
                     </p>
                   </div>
@@ -70,7 +70,7 @@ export default function CommentsNotLoadingPage() {
                   <div>
                     <h4 className="font-medium mb-1">Check your site URL matches</h4>
                     <p className="text-sm text-muted-foreground">
-                      The URL in your Yaply dashboard should match your website's URL
+                      The URL in your Yaply dashboard should match your website&apos;s URL
                     </p>
                   </div>
                 </div>
@@ -88,7 +88,7 @@ export default function CommentsNotLoadingPage() {
 
               <h2>Step 1: Check Browser Console</h2>
               <p>
-                Open your browser's developer tools (F12 or right-click → "Inspect") and look at the Console tab for any
+                Open your browser&apos;s developer tools (F12 or right-click → &quot;Inspect&quot;) and look at the Console tab for any
                 error messages related to Yaply. Yaply errors will usually start with <code>Yaply:</code>.
               </p>
 
@@ -97,13 +97,13 @@ export default function CommentsNotLoadingPage() {
                 <li className="flex items-start gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-foreground mt-2 flex-shrink-0"></div>
                   <span>
-                    <strong>404 Error:</strong> The embed script couldn't be loaded
+                    <strong>404 Error:</strong> The embed script couldn&apos;t be loaded
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-foreground mt-2 flex-shrink-0"></div>
                   <span>
-                    <strong>CORS Error:</strong> Your domain isn't authorized
+                    <strong>CORS Error:</strong> Your domain isn&apos;t authorized
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -133,7 +133,7 @@ export default function CommentsNotLoadingPage() {
                   <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                     <span className="text-xs font-medium text-primary">3</span>
                   </div>
-                  <span>You're using the correct Site ID in your embed code</span>
+                  <span>You&apos;re using the correct Site ID in your embed code</span>
                 </li>
               </ol>
 
@@ -161,7 +161,7 @@ export default function CommentsNotLoadingPage() {
               </ul>
 
               <h2>Step 5: Verify Network Connectivity</h2>
-              <p>Make sure your website can reach Yaply's servers:</p>
+              <p>Make sure your website can reach Yaply&apos;s servers:</p>
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-foreground mt-2 flex-shrink-0"></div>
@@ -182,13 +182,13 @@ export default function CommentsNotLoadingPage() {
               <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg p-6 my-8">
                 <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">💡 Pro Tip</h3>
                 <p className="text-blue-800 dark:text-blue-200 mb-0">
-                  If you're using a Content Security Policy (CSP), make sure to whitelist <code>embed.yaply.com</code> and{" "}
+                  If you&apos;re using a Content Security Policy (CSP), make sure to whitelist <code>embed.yaply.com</code> and{" "}
                   <code>api.yaply.com</code> in your policy.
                 </p>
               </div>
 
               <h2>Still Having Issues?</h2>
-              <p>If none of the above steps resolve the issue, here's what to do next:</p>
+              <p>If none of the above steps resolve the issue, here&apos;s what to do next:</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
                 <div className="p-4 border border-border rounded-lg">
@@ -232,7 +232,7 @@ export default function CommentsNotLoadingPage() {
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="h-1.5 w-1.5 rounded-full bg-foreground mt-2 flex-shrink-0"></div>
-                  <span>What troubleshooting steps you've already tried</span>
+                  <span>What troubleshooting steps you&apos;ve already tried</span>
                 </li>
               </ul>
             </div>

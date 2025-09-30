@@ -11,7 +11,7 @@ interface SiteSettingsDashboardProps {
 }
 
 
-const WebsiteRules = ({ websiteName, websiteId }: SiteSettingsDashboardProps) => {
+const WebsiteRules = ({ websiteId }: SiteSettingsDashboardProps) => {
   const [rules, setRules] = useState<string | null>(
     null
   );
@@ -54,15 +54,16 @@ const WebsiteRules = ({ websiteName, websiteId }: SiteSettingsDashboardProps) =>
 
       const data = await response.json();
       setRules(data.website_rules || "");
-    } catch (err: any) {
-      setError(err.message || "An error occurred while fetching rules.");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "An error occurred while fetching rules.";
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
     };
     
     fetch_and_load_data();
-  }, [])
+  }, [websiteId])
 
   const saveSettings = () => {
     // Save the rules to the backend
@@ -87,8 +88,9 @@ const WebsiteRules = ({ websiteName, websiteId }: SiteSettingsDashboardProps) =>
         }
         setSettingsSavedSuccess(true);
       })
-      .catch((err: any) => {
-        setError(err.message || "An error occurred while saving rules.");
+      .catch((err: unknown) => {
+        const errorMessage = err instanceof Error ? err.message : "An error occurred while saving rules.";
+        setError(errorMessage);
       })
       .finally(() => {
         setIsLoading(false);

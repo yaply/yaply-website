@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { Header } from "@/components/Header";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,6 +16,21 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { CheckCircle, ChevronDown, ChevronUp } from "lucide-react";
+
+type StatusUpdate = {
+  id: string;
+  message: string;
+  posted_at: string;
+  is_resolving_issue: boolean;
+};
+
+type Status = {
+  id: string;
+  title: string;
+  initial_message: string;
+  resolved_at?: string;
+  updates: StatusUpdate[];
+};
 
 export default function AdminStatusPage() {
   // --- Auth check ---
@@ -42,8 +57,8 @@ export default function AdminStatusPage() {
   }, []);
 
   // --- States ---
-  const [status, setStatus] = useState<any[]>([]);
-  const [resolvedStatuses, setResolvedStatuses] = useState<any[]>([]);
+  const [status, setStatus] = useState<Status[]>([]);
+  const [resolvedStatuses, setResolvedStatuses] = useState<Status[]>([]);
   const [loading, setLoading] = useState(false);
 
   // For new status popup
@@ -171,9 +186,9 @@ export default function AdminStatusPage() {
                   </Button>
                 </div>
                 {/* Show updates */}
-                {s.updates?.length > 0 && (
+                {s.updates.length > 0 && (
                   <div className="mt-3 space-y-2 text-sm">
-                    {s.updates.map((u: any) => (
+                    {s.updates.map((u: StatusUpdate) => (
                       <div key={u.id} className="border-l-2 pl-2">
                         <div>{u.message}</div>
                         <div className="text-xs text-muted-foreground">
@@ -206,7 +221,7 @@ export default function AdminStatusPage() {
                     <h4 className="font-semibold">{s.title}</h4>
                     <p className="text-sm text-muted-foreground">{s.initial_message}</p>
                     <div className="text-xs text-muted-foreground">
-                      Resolved at: {new Date(s.resolved_at).toLocaleString()}
+                      Resolved at: {s.resolved_at ? new Date(s.resolved_at).toLocaleString() : 'Unknown'}
                     </div>
                   </Card>
                 ))}
@@ -303,8 +318,8 @@ export default function AdminStatusPage() {
                 <label className="block text-sm font-medium mb-1">Affects</label>
                 <Select
                   value={newStatusAffects}
-                  onValueChange={(val) =>
-                    setNewStatusAffects(val as any)
+                  onValueChange={(val: "comment_interface" | "dashboard" | "cdn_and_assets" | "email_system" | "api" | "misc") =>
+                    setNewStatusAffects(val)
                   }
                 >
                   <SelectTrigger>

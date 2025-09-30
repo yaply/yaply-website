@@ -1,13 +1,10 @@
 "use client";
 
 import { Suspense } from "react";
-import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Check, HelpCircle } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { MobileNav } from "@/components/mobile-nav"
 import { Header } from "@/components/Header";
 
 export default function PricingPage() {
@@ -120,7 +117,7 @@ export default function PricingPage() {
                       <h3 className="font-medium">How is Yaply free?</h3>
                       <p className="text-muted-foreground text-sm mt-1">
                         Yaply is supported by small, unobtrusive ads that appear in the comment section. These ads are
-                        designed to be non-disruptive to your users' experience while allowing us to provide all
+                        designed to be non-disruptive to your users&apos; experience while allowing us to provide all
                         features for free.
                       </p>
                     </div>
@@ -142,7 +139,7 @@ export default function PricingPage() {
                     <AccordionTrigger>What kind of ads will appear in my comments?</AccordionTrigger>
                     <AccordionContent>
                       Yaply displays small, tasteful ads that are designed to be non-intrusive. We carefully review all
-                      ads to ensure they're appropriate and relevant. The ads are clearly marked and don't interfere
+                      ads to ensure they&apos;re appropriate and relevant. The ads are clearly marked and don&apos;t interfere
                       with the commenting experience.
                     </AccordionContent>
                   </AccordionItem>
@@ -150,21 +147,21 @@ export default function PricingPage() {
                     <AccordionTrigger>Can I remove the ads?</AccordionTrigger>
                     <AccordionContent>
                       Currently, all Yaply implementations include our unobtrusive ads, which allow us to provide the
-                      service for free. We've designed them to be as non-disruptive as possible while still supporting
+                      service for free. We&apos;ve designed them to be as non-disruptive as possible while still supporting
                       our operations.
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="item-4">
                     <AccordionTrigger>Is there a limit to how many comments I can have?</AccordionTrigger>
                     <AccordionContent>
-                      No, there's no limit to the number of comments your site can receive. Our infrastructure is built
+                      No, there&apos;s no limit to the number of comments your site can receive. Our infrastructure is built
                       to scale with your needs, whether you have a small blog or a large, active community.
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="item-5">
                     <AccordionTrigger>Do you offer customer support?</AccordionTrigger>
                     <AccordionContent>
-                      Yes, all Yaply users have access to our customer support team. We're here to help you with any
+                      Yes, all Yaply users have access to our customer support team. We&apos;re here to help you with any
                       questions or issues you might have with your implementation.
                     </AccordionContent>
                   </AccordionItem>

@@ -41,7 +41,7 @@ export default function TermsPage() {
                   <section>
                     <h2 className="text-2xl font-semibold mb-4">1. Agreement to Terms</h2>
                     <p className="text-muted-foreground leading-relaxed">
-                      By accessing and using Yaply ("the Service"), you accept and agree to be bound by the terms and provision of this agreement. 
+                      By accessing and using Yaply (&quot;the Service&quot;), you accept and agree to be bound by the terms and provision of this agreement. 
                       If you do not agree to abide by the above, please do not use this service.
                     </p>
                   </section>

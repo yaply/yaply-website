@@ -1,9 +1,8 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState, useMemo, Suspense } from 'react';
+import { useEffect, useState, useMemo, useCallback, Suspense } from 'react';
 import { Header } from '@/components/Header';
 import { MessageSquare, BarChart3, Settings, Users, ArrowLeft, UserX, BookOpen } from 'lucide-react';
 import ModerateCommentsDashboard from '@/components/dashboard/ModerateCommentsDashboard';
@@ -16,11 +15,21 @@ import WebsiteRules from "@/components/dashboard/WebsiteRules";
 import { Website, DashboardNavItem } from '@/components/types/dashboard';
 import { CustomOnboarding } from '@/components/CustomOnboarding';
 
-// Move dummy data to a separate file later if needed
-const dummyWebsites: Website[] = [
-  { id: 'anikuro', name: 'Anikuro', url: 'https://anikuro.ru'},
-  { id: 'dummy-1', name: 'Dummy Project Alpha', url: 'https://dummy-alpha.example.com' },
-];
+interface LoggedInUserProfile {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+  hasNotifications?: boolean;
+}
+
+// Define shared UserData interface for dashboard components
+interface DashboardUserData {
+  userId: string;
+  userName: string;
+  userDisplayName: string;
+  userPfp?: string;
+}
 
 export default function WebsiteDashboardPage() {
   const router = useRouter();
@@ -29,7 +38,7 @@ export default function WebsiteDashboardPage() {
 
   const [websiteDetails, setWebsiteDetails] = useState<Website | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [userData, setUserData] = useState<any>(null);
+  const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   
   // Integration Guide States
@@ -54,26 +63,30 @@ export default function WebsiteDashboardPage() {
     localStorage.setItem(`onboarding-completed-${websiteId}`, 'true');
   };
 
-  const handleIntegrationComplete = () => {
+  const handleIntegrationComplete = useCallback(() => {
     setShowIntegrationDashboard(false);
     setHasSeenIntegration(true);
     localStorage.setItem(`integration-completed-${websiteId}`, 'true');
-    // Navigate back to first main section
-    const firstMainSection = dashboardNavItems.find(item => item.name !== 'Integration Guide');
-    if (firstMainSection) {
-      setActiveDashboardSectionName(firstMainSection.name);
-      router.push(`/dashboard/${websiteId}?section=${firstMainSection.pathSuffix}`, { scroll: false });
-    }
-  };
+    // Navigate back to first main section - we'll handle this in a separate effect
+    router.push(`/dashboard/${websiteId}?section=comments`, { scroll: false });
+  }, [websiteId, router]);
 
   // NOW define the useMemo hook AFTER all handlers are declared
   const dashboardNavItems: DashboardNavItem[] = useMemo(() => {
+    // Convert LoggedInUserProfile to DashboardUserData format, or use undefined if null
+    const convertedUserData: DashboardUserData | undefined = userData ? {
+      userId: userData.userId,
+      userName: userData.userName || '',
+      userDisplayName: userData.userDisplayName || '',
+      userPfp: userData.userPfp || undefined,
+    } : undefined;
+
     const baseItems = [
-      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} userData={userData} />, pathSuffix: 'comments' },
-      { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} userData={userData} />, pathSuffix: 'moderated-users' },
+      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} userData={convertedUserData} />, pathSuffix: 'comments' },
+      { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} userData={convertedUserData} />, pathSuffix: 'moderated-users' },
       { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'analytics' },
       { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },
-      { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={userData} />, pathSuffix: 'users' },
+      { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={convertedUserData} />, pathSuffix: 'users' },
       { name: 'Website Rules', icon: BookOpen, content: <WebsiteRules websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'rules' },
     ];
 
@@ -93,7 +106,7 @@ export default function WebsiteDashboardPage() {
     }
 
     return baseItems;
-  }, [websiteId, userData, websiteDetails?.name, showIntegrationDashboard]);
+  }, [websiteId, userData, websiteDetails?.name, websiteDetails?.url, showIntegrationDashboard, handleIntegrationComplete]);
   
   const [activeDashboardSectionName, setActiveDashboardSectionName] = useState<string>(() => 
     dashboardNavItems.length > 0 ? dashboardNavItems[0].name : ''

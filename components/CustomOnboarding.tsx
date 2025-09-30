@@ -165,26 +165,7 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
     } else {
       setHighlightedElement(null);
     }
-  }, [currentStep, isActive, isMobile]);
-
-  const handleNext = useCallback(() => {
-    if (isTransitioning) return;
-    setIsTransitioning(true);
-    setTimeout(() => setIsTransitioning(false), 500);
-    
-    if (currentStep < onboardingSteps.length - 1) {
-      setCurrentStep(currentStep + 1);
-    } else {
-      handleComplete();
-    }
-  }, [currentStep, isTransitioning, onboardingSteps.length]);
-
-  const handlePrevious = useCallback(() => {
-    if (isTransitioning || currentStep === 0) return;
-    setIsTransitioning(true);
-    setTimeout(() => setIsTransitioning(false), 500);
-    setCurrentStep(currentStep - 1);
-  }, [currentStep, isTransitioning]);
+  }, [currentStep, isActive, isMobile, highlightedElement]);
 
   const handleComplete = useCallback(() => {
     if (isTransitioning) return;
@@ -199,6 +180,25 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
       setCurrentStep(0);
     }, 300);
   }, [highlightedElement, onComplete, isTransitioning]);
+
+  const handleNext = useCallback(() => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setTimeout(() => setIsTransitioning(false), 500);
+    
+    if (currentStep < onboardingSteps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      handleComplete();
+    }
+  }, [currentStep, isTransitioning, handleComplete]);
+
+  const handlePrevious = useCallback(() => {
+    if (isTransitioning || currentStep === 0) return;
+    setIsTransitioning(true);
+    setTimeout(() => setIsTransitioning(false), 500);
+    setCurrentStep(currentStep - 1);
+  }, [currentStep, isTransitioning]);
 
   const handleSkip = useCallback(() => {
     if (isTransitioning) return;

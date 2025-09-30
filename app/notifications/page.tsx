@@ -1,11 +1,19 @@
 "use client";
 
 import { Header } from '@/components/Header';
-import { useState, ReactNode, useEffect, Suspense } from 'react';
-import { Bell, AtSign, MessageSquare, Settings, User, LucideIcon } from 'lucide-react';
+import { useState, ReactNode, useEffect, Suspense, useMemo, useCallback } from 'react';
+import { Bell, AtSign, MessageSquare, LucideIcon } from 'lucide-react';
+import Image from 'next/image';
 import CommentCard from '@/components/comment-card';
 import { ImageModal } from '@/components/image-modal';
-import { set } from 'date-fns';
+
+interface UserData {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+  hasNotifications?: boolean;
+}
 
 interface NotificationItem {
   id: string;
@@ -106,7 +114,7 @@ const AllNotificationsView = ({ notifications = [],  openImageModal }: { notific
 
 
 export default function NotificationsPage() {
-  const [userData, setUserData] = useState<any>(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
   const [receivedData, setReceivedData] = useState<string>('not_received');
 
   const [pages, setPages] = useState<{ all: number; mention: number; reply: number }>({
@@ -147,13 +155,13 @@ export default function NotificationsPage() {
 
   const [modalImage, setModalImage] = useState<string | null>(null);
 
-  const openImageModal = (imageUrl: string) => {
+  const openImageModal = useCallback((imageUrl: string) => {
     setModalImage(imageUrl);
-  };
+  }, []);
 
-  const closeImageModal = () => {
+  const closeImageModal = useCallback(() => {
     setModalImage(null);
-  };
+  }, []);
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -195,7 +203,7 @@ export default function NotificationsPage() {
           }));
           setReceivedData('received');
         }
-      } catch (err) {
+      } catch {
         //setReceivedData('error');
       }
     };
@@ -208,11 +216,11 @@ export default function NotificationsPage() {
     }
   }, [receivedData]);
 
-  const notificationsNavItems: NotificationsNavItem[] = [
+  const notificationsNavItems: NotificationsNavItem[] = useMemo(() => [
     { name: 'All Notifications', icon: Bell, filterType: 'all', content: <AllNotificationsView notifications={notificationsCache.all[pages.all]} openImageModal={openImageModal} /> },
     { name: 'Mentions', icon: AtSign, filterType: 'mentioned', content: <AllNotificationsView notifications={notificationsCache.mention[pages.mention]} openImageModal={openImageModal} /> },
     { name: 'Replies', icon: MessageSquare, filterType: 'replied', content: <AllNotificationsView notifications={notificationsCache.reply[pages.reply]} openImageModal={openImageModal} /> },
-  ];
+  ], [notificationsCache, pages, openImageModal]);
 
   const [activeTab, setActiveTab] = useState<string>(notificationsNavItems[0].name);
 
@@ -237,7 +245,7 @@ export default function NotificationsPage() {
 
 
   // this is used to fetch additional pages
-  const fetchNotifications = async (type: 'all' | 'mention' | 'reply', page: number) => {
+  const fetchNotifications = useCallback(async (type: 'all' | 'mention' | 'reply', page: number) => {
     try {
       if (notificationsCache[type][page]) {
         return; // Already cached
@@ -286,30 +294,30 @@ export default function NotificationsPage() {
       console.log("Error fetching notifications:", err);
       //setReceivedData('error');
     }
-  };
+  }, [notificationsCache, totalAmount]);
+
+  const fetchCurrentTabNotifications = useCallback(async () => {
+    let tabKey: 'all' | 'mention' | 'reply' = 'all'; // Default to 'all'
+    const temp = notificationsNavItems.find(item => item.name === activeTab)?.filterType as 'all' | 'mentioned' | 'replied';
+    if (temp === 'mentioned') {
+      tabKey = 'mention'; // Normalize to match cache keys
+    } else if (temp === 'replied') {
+      tabKey = 'reply'; // Normalize to match cache keys
+    }
+
+    if (notificationsCache[tabKey] && notificationsCache[tabKey][1]) return;
+
+    console.log("", `Fetching notifications for tab: ${tabKey}, page: 1`);
+    await fetchNotifications(tabKey, 1);
+    console.log("", `Fetched notifications for tab: ${tabKey}, page: 1`);
+
+    setPages(prev => ({
+      ...prev,
+      [tabKey]: 1
+    }))
+  }, [activeTab, fetchNotifications, notificationsCache, notificationsNavItems]);
 
   useEffect(() => {
-    const fetchCurrentTabNotifications = async () => {
-      let tabKey: 'all' | 'mention' | 'reply' = 'all'; // Default to 'all'
-      let temp = notificationsNavItems.find(item => item.name === activeTab)?.filterType as 'all' | 'mentioned' | 'replied';
-      if (temp === 'mentioned') {
-        tabKey = 'mention'; // Normalize to match cache keys
-      } else if (temp === 'replied') {
-        tabKey = 'reply'; // Normalize to match cache keys
-      }
-
-      //if (notificationsCache[tabKey][1]) return; // Already cached
-
-      console.log("", `Fetching notifications for tab: ${tabKey}, page: 1`);
-      await fetchNotifications(tabKey, 1);
-      console.log("", `Fetched notifications for tab: ${tabKey}, page: 1`);
-
-      setPages(prev => ({
-        ...prev,
-        [tabKey]: 1
-      }))
-    };
-
     fetchCurrentTabNotifications();
   }, [activeTab])
 
@@ -345,13 +353,15 @@ export default function NotificationsPage() {
               {userData && (
                 <div className="bg-card p-4 rounded-lg shadow-lg border border-border mb-6">
                   <div className="flex flex-col items-center text-center">
-                    <img
-                      src={userData.userPfp || 'https://avatar.vercel.sh/nouser'} // Fallback PFP
-                      alt={userData.userDisplayName || userData.userName || "User"}
+                    <Image
+                      src={userData.userPfp ?? 'https://avatar.vercel.sh/nouser'} // Fallback PFP
+                      alt={userData.userDisplayName ?? userData.userName ?? "User"}
+                      width={80}
+                      height={80}
                       className="w-20 h-20 rounded-full object-cover border-2 border-background shadow-md mb-3"
                     />
-                    <h2 className="text-lg font-semibold text-foreground truncate w-full" title={userData.userDisplayName || userData.userName}>
-                      {userData.userDisplayName || userData.userName}
+                    <h2 className="text-lg font-semibold text-foreground truncate w-full" title={userData.userDisplayName ?? userData.userName ?? undefined}>
+                      {userData.userDisplayName ?? userData.userName}
                     </h2>
                     {userData.userName && userData.userDisplayName && userData.userName !== userData.userDisplayName && (
                        <p className="text-sm text-muted-foreground truncate w-full" title={`@${userData.userName}`}>@{userData.userName}</p>

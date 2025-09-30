@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Yaply } from "@/components/yaply-logo";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -10,7 +11,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -81,7 +81,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
         } else {
           setHasNewNotifications(false);
         }
-      } catch (error) {
+      } catch {
         setHasNewNotifications(false);
       }
     }
@@ -90,11 +90,21 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
   }, []);
 
 
-  useEffect(() => {
+  const setUserDataCallback = useCallback((data: LoggedInUserProfile | null) => {
     if (setUserDataOutside) {
-      setUserDataOutside(userData);
+      setUserDataOutside(data);
     }
-  }, [userData, setUserDataOutside]);
+  }, [setUserDataOutside]);
+
+  const setReceivedDataCallback = useCallback((status: string) => {
+    if (setReceivedData) {
+      setReceivedData(status);
+    }
+  }, [setReceivedData]);
+
+  useEffect(() => {
+    setUserDataCallback(userData);
+  }, [userData, setUserDataCallback]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -121,8 +131,8 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
             // Refresh failed, user is not logged in
             setIsLoggedIn(false);
             setUserData(null);
-            if (setUserDataOutside) setUserDataOutside(null);
-            if (setReceivedData) setReceivedData('failed');
+            setUserDataCallback(null);
+            setReceivedDataCallback('failed');
             return; // Exit early
           }
         }
@@ -136,25 +146,21 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
           };
           setIsLoggedIn(true);
           setUserData(dataWithNotifications);
-          if (setUserDataOutside) {
-            setUserDataOutside(dataWithNotifications);
-          }
-          if (setReceivedData) {
-            setReceivedData('logged_in');
-          }
+          setUserDataCallback(dataWithNotifications);
+          setReceivedDataCallback('logged_in');
         } else {
           // Failed to get user data even after potential refresh
           setIsLoggedIn(false);
           setUserData(null);
-          if (setUserDataOutside) setUserDataOutside(null);
-          if (setReceivedData) setReceivedData('failed');
+          setUserDataCallback(null);
+          setReceivedDataCallback('failed');
         }
-      } catch (error) {
+      } catch {
         // console.error("Failed to fetch user status", error);
         setIsLoggedIn(false);
         setUserData(null);
-        if (setUserDataOutside) setUserDataOutside(null);
-        if (setReceivedData) setReceivedData('failed');
+        setUserDataCallback(null);
+        setReceivedDataCallback('failed');
       }
     };
     checkUserStatus();
@@ -191,7 +197,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
     } else {
       setIsMouseNearTop(false);
     }
-  }, [MOUSE_TOP_THRESHOLD]); 
+  }, []); 
 
   useEffect(() => {
     if (!isMounted) return;
@@ -216,7 +222,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
       setShowHeader(newShouldShow);
     }
     prevScrollYRef.current = currentActualScrollY;
-  }, [isMounted, lastScrollY, isMouseNearTop, showHeader, HEADER_HEIGHT]);
+  }, [isMounted, lastScrollY, isMouseNearTop, showHeader]);
 
   useEffect(() => {
     if (isMounted && typeof window !== 'undefined') {
@@ -330,9 +336,11 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
                       {/* Avatar Image */}
-                      <img
+                      <Image
                         src={getAvatarSrc(userData.userPfp, userData.userName)}
                         alt={userData.userDisplayName || userData.userName || "User Profile"}
+                        width={32}
+                        height={32}
                         className="h-full w-full rounded-full object-cover"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;

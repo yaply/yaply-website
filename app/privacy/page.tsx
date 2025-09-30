@@ -41,9 +41,9 @@ export default function PrivacyPage() {
                   <section>
                     <h2 className="text-2xl font-semibold mb-4">1. Introduction</h2>
                     <p className="text-muted-foreground leading-relaxed">
-                      Yaply ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains 
+                      Yaply (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy. This Privacy Policy explains 
                       how we collect, use, disclose, and safeguard your information when you use our commenting platform 
-                      service, including our website and related services (collectively, the "Service").
+                      service, including our website and related services (collectively, the &quot;Service&quot;).
                     </p>
                   </section>
 
@@ -181,7 +181,7 @@ export default function PrivacyPage() {
                   </section>
 
                   <section>
-                    <h2 className="text-2xl font-semibold mb-4">10. Children's Privacy</h2>
+                    <h2 className="text-2xl font-semibold mb-4">10. Children&apos;s Privacy</h2>
                     <p className="text-muted-foreground leading-relaxed">
                       Our service is not intended for children under 13 years of age. We do not knowingly collect 
                       personal information from children under 13. If you believe we have collected information from 
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
                     <h2 className="text-2xl font-semibold mb-4">11. Changes to This Privacy Policy</h2>
                     <p className="text-muted-foreground leading-relaxed">
                       We may update this Privacy Policy from time to time. We will notify you of any material changes 
-                      by posting the new Privacy Policy on our website and updating the "Last updated" date. Your 
+                      by posting the new Privacy Policy on our website and updating the &quot;Last updated&quot; date. Your 
                       continued use of the service after such changes constitutes acceptance of the updated policy.
                     </p>
                   </section>

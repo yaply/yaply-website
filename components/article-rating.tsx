@@ -37,7 +37,7 @@ export function ArticleRating({ articleId, className }: ArticleRatingProps) {
             downvotes: data.downvotes || 0,
           }))
         }
-      } catch (error) {
+      } catch {
         // Fallback to mock data if API fails
         setRating((prev) => ({
           ...prev,
@@ -112,7 +112,7 @@ export function ArticleRating({ articleId, className }: ArticleRatingProps) {
             previousVote: previousVote,
           }),
         })
-      } catch (apiError) {
+      } catch {
         // API call failed, but we've already updated the UI
         console.log("API call failed, using local storage only")
       }

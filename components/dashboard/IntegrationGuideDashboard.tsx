@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -236,7 +236,7 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
           <div className="p-4 bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-950/20 dark:to-blue-950/20 rounded-lg border border-green-200 dark:border-green-800">
             <h4 className="font-medium text-green-900 dark:text-green-100 mb-3">🎉 Almost there!</h4>
             <p className="text-sm text-green-700 dark:text-green-300 mb-4">
-              Your comment system is now ready. Here's what to check:
+              Your comment system is now ready. Here&apos;s what to check:
             </p>
             <ul className="text-sm text-green-700 dark:text-green-300 space-y-2">
               <li className="flex items-start gap-2">

@@ -6,6 +6,18 @@ import { useState, useRef } from "react"
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from "react-simple-maps"
 import { useEffect, useMemo } from "react"
 
+// Define interface for the geo object
+interface GeoProperties {
+  ISO_A3?: string
+  ADM0_A3?: string
+  [key: string]: unknown
+}
+
+interface GeoObject {
+  id: string | number
+  properties: GeoProperties
+}
+
 const countryNumericMap: { [key: string]: string } = {
   "004": "Afghanistan",
   "008": "Albania",
@@ -540,10 +552,10 @@ const WorldMap = ({ data }: WorldMapProps) => {
 
     useEffect(() => {
         console.log("This is computed country data:", dataByCountryName);
-    }, [data])
+    }, [dataByCountryName])
 
   // Get color based on percentage - try multiple country code fields
-  const getCountryColor = (geo: any) => {
+  const getCountryColor = (geo: GeoObject) => {
     const countryName = getCountryName(geo);
     if (countryName === "Unknown") return "#f1f5f9";
     const percentage = dataByCountryName[countryName];
@@ -561,16 +573,16 @@ const WorldMap = ({ data }: WorldMapProps) => {
   }
 
   // Country name mapping for better display
-  const getCountryName = (geo: any) => {
+  const getCountryName = (geo: GeoObject) => {
     return countryNumericMap[String(geo.id)] || "Unknown";
   }
 
-  const handleMouseEnter = (geo: any, event: React.MouseEvent) => {
+  const handleMouseEnter = (geo: GeoObject, event: React.MouseEvent) => {
     const countryName = getCountryName(geo)
     const percentage = dataByCountryName[countryName]
 
     // Get the country code for debugging
-    const countryCode = geo.properties.ISO_A3 || geo.properties.ADM0_A3 || geo.id
+    const countryCode = geo.properties.ISO_A3 || geo.properties.ADM0_A3 || String(geo.id)
 
 
     setHoveredCountry({

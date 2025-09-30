@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useEffect, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,9 +16,16 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
+interface UserData {
+  userId: string;
+  userName: string;
+  userDisplayName: string;
+  userPfp?: string;
+}
+
 interface ModeratedUsersDashboardProps {
   websiteName?: string;
-  userData: any;
+  userData?: UserData;
 }
 
 interface ModeratedUser {
@@ -53,7 +61,6 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
   // Data fetching state
   const [fetchedUsers, setFetchedUsers] = useState<ModeratedUser[]>([]);
   const [counts, setCounts] = useState<{ all: number; muted: number; banned: number } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [websiteId, setWebsiteId] = useState<string>("");
 
   useEffect(() => {
@@ -68,8 +75,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
   }, [userData]);
 
   // Fetch users from backend
-  const fetchModeratedUsers = async (page = 1, type = 'all', search = '') => {
-    setIsLoading(true);
+  const fetchModeratedUsers = useCallback(async (page = 1, type = 'all', search = '') => {
     try {
       const params = new URLSearchParams({
         page: page.toString(),
@@ -82,13 +88,11 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
       const data = await res.json();
       setFetchedUsers(data.bans || []);
       if (data.counts) setCounts(data.counts);
-    } catch (err) {
+    } catch {
       // handle error
       setFetchedUsers([]);
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, [websiteId]);
 
   // Fetch on mount and when filters change
   // Debounce searchTerm changes
@@ -99,12 +103,12 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
     }, 300);
 
     return () => clearTimeout(handler);
-  }, [searchTerm, activeStatusTab, websiteId]);
+  }, [searchTerm, activeStatusTab, websiteId, fetchModeratedUsers]);
 
   // Fetch on mount and when filters/page change (but NOT searchTerm)
   useEffect(() => {
     fetchModeratedUsers(currentPage, activeStatusTab, searchTerm);
-  }, [currentPage, activeStatusTab, websiteId]);
+  }, [currentPage, activeStatusTab, websiteId, fetchModeratedUsers, searchTerm]);
 
   // Pagination
   const totalItems = counts?.all || 0;
@@ -216,7 +220,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
           credentials: "include",
           body: JSON.stringify({
             website_id: websiteId,
-            user_id: userData?.user_id,
+            user_id: userData?.userId,
             banned_user_id: userId,
           }),
         }
@@ -227,7 +231,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
         return;
       }
       await fetchModeratedUsers(currentPage, activeStatusTab, searchTerm);
-    } catch (err) {
+    } catch {
       alert("An error occurred while unmoderating the user.");
     }
   };
@@ -244,7 +248,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
           credentials: "include",
           body: JSON.stringify({
             website_id: websiteId,
-            user_id: userData?.user_id,
+            user_id: userData?.userId,
             unbanned_user_ids: Array.from(selectedUserIds),
           }),
         }
@@ -256,7 +260,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
       }
       setSelectedUserIds(new Set());
       await fetchModeratedUsers(currentPage, activeStatusTab, searchTerm);
-    } catch (err) {
+    } catch {
       alert("An error occurred while unmoderating users.");
     }
   };
@@ -364,9 +368,11 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                   />
                   
                   {/* Avatar */}
-                  <img
-                    src={user.user.user_pfp}
-                    alt={user.user.user_display_name}
+                  <Image
+                    src={user.user.user_pfp || '/placeholder-user.jpg'}
+                    alt={user.user.user_display_name || 'User'}
+                    width={40}
+                    height={40}
                     className="h-10 w-10 rounded-full flex-shrink-0 mt-0.5"
                   />
                   
@@ -504,9 +510,11 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                     ${selectedUserForDetails.status === 'muted' ? 'border-yellow-200 bg-yellow-50/20 dark:border-yellow-800 dark:bg-yellow-900/10' : 'bg-muted/50'}
                     ${selectedUserForDetails.status === 'banned' ? 'border-red-200 bg-red-50/20 dark:border-red-800 dark:bg-red-900/10' : 'bg-muted/50'}
                     `}>
-                  <img
+                  <Image
                     src={selectedUserForDetails.user.user_pfp}
                     alt={selectedUserForDetails.user.user_display_name}
+                    width={48}
+                    height={48}
                     className="h-12 w-12 rounded-full flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">

@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense } from "react";
-import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import {
@@ -14,8 +13,6 @@ import {
   LayoutDashboard,
   MessageSquare,
 } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { MobileNav } from "@/components/mobile-nav"
 import { Header } from "@/components/Header";
 
 export default function SetupGuidePage() {
@@ -49,7 +46,7 @@ export default function SetupGuidePage() {
                   <h2 className="text-xl md:text-2xl font-bold">Create a Yaply Account</h2>
                 </div>
                 <div className="ml-0 md:ml-13 pl-0 md:pl-10 border-l-0 md:border-l border-border py-2 space-y-4">
-                  <p>Start by signing up for a Yaply account. It's free to get started and only takes a minute.</p>
+                  <p>Start by signing up for a Yaply account. It&apos;s free to get started and only takes a minute.</p>
                   <div className="bg-muted rounded-lg p-4 md:p-6 space-y-4">
                     <h3 className="font-medium">What happens when you sign up:</h3>
                     <ul className="space-y-2">
@@ -57,19 +54,19 @@ export default function SetupGuidePage() {
                         <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                           <Check className="h-3 w-3 text-primary" />
                         </div>
-                        <span>You'll create your account with email or social login</span>
+                        <span>You&apos;ll create your account with email or social login</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                           <Check className="h-3 w-3 text-primary" />
                         </div>
-                        <span>You'll be guided through a simple onboarding process</span>
+                        <span>You&apos;ll be guided through a simple onboarding process</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                           <Check className="h-3 w-3 text-primary" />
                         </div>
-                        <span>You'll get access to your dashboard where you can manage your sites</span>
+                        <span>You&apos;ll get access to your dashboard where you can manage your sites</span>
                       </li>
                     </ul>
                   </div>
@@ -90,7 +87,7 @@ export default function SetupGuidePage() {
                   <h2 className="text-xl md:text-2xl font-bold">Add Your Website</h2>
                 </div>
                 <div className="ml-0 md:ml-13 pl-0 md:pl-10 border-l-0 md:border-l border-border py-2 space-y-4">
-                  <p>After creating your account, you'll need to register your website in the Yaply dashboard.</p>
+                  <p>After creating your account, you&apos;ll need to register your website in the Yaply dashboard.</p>
                   <div className="bg-muted rounded-lg p-4 md:p-6 space-y-4">
                     <h3 className="font-medium">How to add your website:</h3>
                     <ul className="space-y-2">
@@ -104,7 +101,7 @@ export default function SetupGuidePage() {
                         <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                           <Settings className="h-3 w-3 text-primary" />
                         </div>
-                        <span>Click "Add New Site" button</span>
+                        <span>Click &quot;Add New Site&quot; button</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -134,7 +131,7 @@ export default function SetupGuidePage() {
                 </div>
                 <div className="ml-0 md:ml-13 pl-0 md:pl-10 border-l-0 md:border-l border-border py-2 space-y-4">
                   <p>
-                    Once your site is registered, you'll receive a unique embed code that's specifically generated for
+                    Once your site is registered, you&apos;ll receive a unique embed code that&apos;s specifically generated for
                     your website.
                   </p>
                   <div className="bg-background rounded-md p-4 shadow-sm border border-border">

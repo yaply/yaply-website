@@ -1,11 +1,12 @@
 "use client";
 
+import Image from 'next/image';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Filter, CalendarDays, ArrowUpDown, CheckCircle, XCircle as XCircleIcon, MoreHorizontal, Trash2, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ArrowUpDown, CheckCircle, XCircle as XCircleIcon, MoreHorizontal, Trash2, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Bot, Flag, MessageSquare, ArrowLeft, AlertTriangle, UserX } from 'lucide-react';
 import {
   Dialog,
@@ -16,7 +17,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Comment, ModerationHistoryEntry, ReportDetail, ModHistory } from '../types/dashboard';
+import { Comment, ReportDetail, ModHistory } from '../types/dashboard';
 import BanUserModal from './BanUserModal';
 import WarnUserModal from './WarnUserModal';
 import { MarkdownRenderer } from '../markdown-renderer';
@@ -31,10 +32,17 @@ const DATE_MAPPINGS_UNIX_TIMESTAMP = {
     "28 days": 2_419_200
 }
 
+interface UserData {
+  userId: string;
+  userName: string;
+  userDisplayName: string;
+  userPfp?: string;
+}
+
 interface ModerateCommentsDashboardProps {
   websiteName?: string;
   websiteId?: string;
-  userData?: any;
+  userData?: UserData;
 }
 
 const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: ModerateCommentsDashboardProps) => {
@@ -43,6 +51,14 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
   const [selectedCommentIds, setSelectedCommentIds] = useState<Set<string>>(new Set());
   const [selectedCommentForModeration, setSelectedCommentForModeration] = useState<Comment | null>(null);
   const [isModerationModalOpen, setIsModerationModalOpen] = useState(false);
+
+  // Helper function to transform bad_words for MarkdownRenderer
+  const transformBadWords = (badWords: { bad_word: string; start_position: string; end_position: string; }[] | undefined) => {
+    return badWords?.map(word => ({
+      ...word,
+      word: word.bad_word
+    }));
+  };
   const [activeModalView, setActiveModalView] = useState<'details' | 'otherComments' | 'moderationHistory' | 'reports'>('details');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -171,13 +187,13 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
           if (!res.ok) throw new Error("Failed to fetch moderation history");
           const result = await res.json();
           setModHistory(result.data || []);
-        } catch (err) {
+        } catch {
           setModHistory([]);
         }
       };
       fetchModHistory();
     }
-  }, [activeModalView]);
+  }, [activeModalView, selectedCommentForModeration, websiteId]);
 
 
   // FETCH DATA
@@ -491,7 +507,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
         ban_permanent: banType === "permanent" ? true : false,
         ban_for_time: duration && duration !== "Forever" ? DATE_MAPPINGS_UNIX_TIMESTAMP[duration.replace("-", " ") as keyof typeof DATE_MAPPINGS_UNIX_TIMESTAMP] : null,
         delete_comments: deleteComments,
-        user_id: userData.userId,
+        user_id: userData?.userId,
     };
 
     try {
@@ -811,7 +827,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                     </div>
                     
                     {comment.content ? (
-                      <MarkdownRenderer content={comment.content} mark_words={comment?.auto_flags[0]?.bad_words || undefined} />) :
+                      <MarkdownRenderer content={comment.content} mark_words={transformBadWords(comment?.auto_flags[0]?.bad_words)} />) :
                       null
                     }
 
@@ -840,9 +856,11 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                           </div>
                         </div>
                       )}
-                      <img
+                      <Image
                         src={comment.attachment}
                         alt="Attachment"
+                        width={256}
+                        height={256}
                         className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
                           comment.attachment_is_spoiler && !isSpoilerRevealed[Number(comment.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
                         } ${
@@ -968,7 +986,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                   <div className="p-3 sm:p-4 border rounded-md bg-muted/50">
                     <p className="text-xs text-muted-foreground mb-1">{new Date(selectedCommentForModeration.commented_time).toLocaleString()}</p>
                     {selectedCommentForModeration.content && (
-                      <MarkdownRenderer content={selectedCommentForModeration.content} mark_words={selectedCommentForModeration?.auto_flags[0]?.bad_words} />
+                      <MarkdownRenderer content={selectedCommentForModeration.content} mark_words={transformBadWords(selectedCommentForModeration?.auto_flags[0]?.bad_words)} />
                     )}
                     {selectedCommentForModeration.attachment && (
                       <div className="mt-4 pb-2 w-full">
@@ -996,9 +1014,11 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                               </div>
                             </div>
                           )}
-                          <img
+                          <Image
                             src={selectedCommentForModeration.attachment}
                             alt="Attachment"
+                            width={256}
+                            height={256}
                             className={`w-full h-auto max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
                               selectedCommentForModeration.attachment_is_spoiler && !isSpoilerRevealed[Number(selectedCommentForModeration.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
                             } ${
@@ -1058,7 +1078,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                       <div key={comment.id} className="p-2.5 border rounded-md text-xs bg-background shadow-sm">
                         <p className="text-muted-foreground text-[11px] mb-0.5">{new Date(comment.commented_time).toLocaleString()} - <span className={`font-medium ${comment.status === 'approved' ? 'text-green-600' : comment.status === 'pending' ? 'text-yellow-600' : comment.status === 'rejected' ? 'text-red-600' : 'text-muted-foreground'}`}>{comment.status || "Normal comment"} - {comment.replying_to?.user_id ? ('replying to @' + comment.replying_to?.user_display_name) : 'Top level comment'}</span></p>
                         {comment.content && (
-                          <MarkdownRenderer content={comment.content} mark_words={comment?.auto_flags[0]?.bad_words} />
+                          <MarkdownRenderer content={comment.content} mark_words={transformBadWords(comment?.auto_flags[0]?.bad_words)} />
                         )}
 
                         {comment.attachment && (
@@ -1087,9 +1107,11 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                                   </div>
                                 </div>
                               )}
-                              <img
+                              <Image
                                 src={comment.attachment}
                                 alt="Attachment"
+                                width={256}
+                                height={256}
                                 className={`w-full h-auto max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
                                   comment.attachment_is_spoiler && !isSpoilerRevealed[Number(comment.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
                                 } ${
@@ -1179,7 +1201,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                                 <div>
                                   <p className="text-xs font-medium text-muted-foreground mb-1">Additional Comments:</p>
                                   <p className="text-sm bg-muted/50 p-2 rounded border-l-2 border-primary/30">
-                                    "{report.details || 'No additional details.'}"
+                                    &quot;{report.details || 'No additional details.'}&quot;
                                   </p>
                                 </div>
                               )}

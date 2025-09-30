@@ -1,6 +1,7 @@
 "use client";
 
 import React, { use, useEffect, useState, useCallback, Suspense } from 'react';
+import Image from 'next/image';
 import { Header } from '@/components/Header';
 import { Copy, Check, Pencil, Settings, ExternalLink, ChevronDown, User, Calendar, MessageSquare } from "lucide-react";
 import { ImageModal } from '@/components/image-modal';
@@ -119,9 +120,11 @@ const UserProfileSidebar: React.FC<{
       <div className="bg-card p-5 rounded-xl shadow-md border border-border sticky top-24">
         {/* Avatar */}
         <div className="relative -mt-20">
-          <img
+          <Image
             src={getAvatarSrc(userInfo.user_pfp, userInfo.user_name)}
-            alt={`${userInfo.user_display_name}'s profile`}
+            alt={`${userInfo.user_display_name}&apos;s profile`}
+            width={128}
+            height={128}
             className="w-32 h-32 rounded-full object-cover border-4 border-card mx-auto shadow-lg"
           />
         </div>
@@ -248,7 +251,7 @@ const RecentActivity: React.FC<{
             ) : (
               <div className="text-center py-16">
                  <User className="h-12 w-12 mx-auto text-muted-foreground/50" />
-                 <p className="mt-4 text-muted-foreground">This user hasn't posted any comments yet.</p>
+                 <p className="mt-4 text-muted-foreground">This user hasn&apos;t posted any comments yet.</p>
               </div>
             )}
           </div>
@@ -310,9 +313,9 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
         setUserProfile(profileData);
         document.title = `${profileData.userInfo.user_display_name}'s Profile | Yaply`;
 
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching user profile:", err);
-        setError(err.message || "Failed to fetch profile.");
+        setError(err instanceof Error ? err.message : "Failed to fetch profile.");
         setUserProfile(null);
       } finally {
         setLoading(false);

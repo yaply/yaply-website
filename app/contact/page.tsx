@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mail, MessageSquare, Phone, MapPin, Clock, Send } from "lucide-react";
+import { Mail, Clock, Send } from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { AnimatedGradientText } from "@/components/animated-gradient-text";
 import { toast } from "react-toastify";
@@ -40,7 +40,7 @@ export default function Contact() {
       await new Promise(resolve => setTimeout(resolve, 2000));
       toast.success("Thank you for your message! We'll get back to you soon.");
       setFormData({ name: "", email: "", subject: "", message: "" });
-    } catch (error) {
+    } catch {
       toast.error("Failed to send message. Please try again.");
     } finally {
       setIsSubmitting(false);
@@ -70,7 +70,7 @@ export default function Contact() {
               <AnimatedGradientText text="Contact Us" className="text-4xl md:text-6xl font-bold mb-8" />
               <p className="text-xl text-muted-foreground mb-12">
                 Have questions about Yaply? Need help with your comments integration?
-                We're here to help you succeed.
+                We&apos;re here to help you succeed.
               </p>
             </div>
           </ScrollReveal>
@@ -87,7 +87,7 @@ export default function Contact() {
                 <CardHeader>
                   <CardTitle className="text-2xl">Send us a message</CardTitle>
                   <CardDescription>
-                    Fill out the form below and we'll get back to you as soon as possible.
+                    Fill out the form below and we&apos;ll get back to you as soon as possible.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

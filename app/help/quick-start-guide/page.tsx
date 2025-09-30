@@ -1,11 +1,8 @@
 "use client";
 
 import { Suspense } from "react";
-import { Yaply } from "@/components/yaply-logo"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, Copy, Clock } from "lucide-react"
-import { ArticleRating } from "@/components/article-rating"
+import { ArrowLeft, Clock } from "lucide-react"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 
