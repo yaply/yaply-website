@@ -1,7 +1,8 @@
 "use client";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
-export default function DeleteAccountPage() {
+function DeleteAccountContent() {
   const searchParams = useSearchParams();
   const message = searchParams.get("success");
 
@@ -36,5 +37,13 @@ export default function DeleteAccountPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function DeleteAccountPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <DeleteAccountContent />
+    </Suspense>
   );
 }

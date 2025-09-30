@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,7 +59,9 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-background">
-    <Header />
+    <Suspense fallback={<div>Loading...</div>}>
+      <Header />
+    </Suspense>
       {/* Header Section */}
       <section className="relative py-20 md:py-32 overflow-hidden">
         <div className="container px-4 md:px-6">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -150,7 +150,9 @@ export default function DashboardPage() {
   if (selectedWebsite) {
     return (
       <>
-        <Header /> {/* Add Header here */}
+        <Suspense fallback={<div>Loading...</div>}>
+          <Header /> {/* Add Header here */}
+        </Suspense>
         <div className="container mx-auto p-4 md:p-8 mt-14"> {/* Add mt-14 or similar for header height */}
           <Button onClick={() => setSelectedWebsite(null)} variant="outline" className="mb-4">
             &larr; Back to Website Selection
@@ -166,7 +168,9 @@ export default function DashboardPage() {
 
   return (
     <>
-      <Header /> {/* Add Header here */}
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header /> {/* Add Header here */}
+      </Suspense>
       <main className="container mx-auto p-4 md:p-8 mt-14"> {/* Add mt-14 or similar for header height */}
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Select a Website</h1>

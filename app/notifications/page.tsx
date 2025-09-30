@@ -1,7 +1,7 @@
 "use client";
 
 import { Header } from '@/components/Header';
-import { useState, ReactNode, useEffect } from 'react';
+import { useState, ReactNode, useEffect, Suspense } from 'react';
 import { Bell, AtSign, MessageSquare, Settings, User, LucideIcon } from 'lucide-react';
 import CommentCard from '@/components/comment-card';
 import { ImageModal } from '@/components/image-modal';
@@ -325,7 +325,9 @@ export default function NotificationsPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <Header setUserDataOutside={setUserData} setReceivedData={setReceivedData} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={setUserData} setReceivedData={setReceivedData} />
+      </Suspense>
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">

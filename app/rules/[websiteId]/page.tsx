@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useParams } from "next/navigation";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { Header } from "@/components/Header";
@@ -34,7 +34,9 @@ export default function RulesPage() {
 
     return (
         <>
-        <Header />
+        <Suspense fallback={<div>Loading...</div>}>
+            <Header />
+        </Suspense>
         <div className="max-w-2xl mx-auto p-4">
             <div className="mb-4 text-sm text-gray-600">
                 These rules are provided by <b>{websiteId}</b> and are not affiliated with Yaply itself.

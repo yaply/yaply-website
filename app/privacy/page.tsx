@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from 'react';
 import { Header } from '@/components/Header';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,9 @@ import Link from 'next/link';
 export default function PrivacyPage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header />
+      </Suspense>
       <main className="flex-1">
         <section className="py-8 sm:py-12 md:py-16">
           <div className="container px-4 md:px-6">

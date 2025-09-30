@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import {
   ArrowRight,
   CheckCircle,
@@ -245,7 +245,9 @@ export default function StatusPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header />
+      </Suspense>
 
       <main className="flex-1">
         <section className="py-10 md:py-16">

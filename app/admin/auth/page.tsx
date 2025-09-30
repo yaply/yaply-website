@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -35,7 +35,9 @@ export default function AdminAuthPage() {
 
     return (
         <>
-            <Header />
+            <Suspense fallback={<div>Loading...</div>}>
+                <Header />
+            </Suspense>
             <main className="flex flex-col items-center justify-center pt-20">
                 <form onSubmit={handleSubmit} className="space-y-4 w-80">
                     <label className="block">

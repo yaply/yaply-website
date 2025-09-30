@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use, useEffect, useState, useCallback } from 'react';
+import React, { use, useEffect, useState, useCallback, Suspense } from 'react';
 import { Header } from '@/components/Header';
 import { Copy, Check, Pencil, Settings, ExternalLink, ChevronDown, User, Calendar, MessageSquare } from "lucide-react";
 import { ImageModal } from '@/components/image-modal';
@@ -339,7 +339,9 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
 
   return (
     <>
-      <Header setUserDataOutside={setLoggedInUserProfile} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={setLoggedInUserProfile} />
+      </Suspense>
       <div className="bg-background text-foreground min-h-screen">
         {loading && !userProfile ? (
           <PageLoader />

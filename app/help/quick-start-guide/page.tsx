@@ -1,3 +1,6 @@
+"use client";
+
+import { Suspense } from "react";
 import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -9,7 +12,9 @@ import { Footer } from "@/components/Footer"
 export default function QuickStartGuidePage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header />
+      </Suspense>
 
       <main className="flex-1">
         <section className="py-10 md:py-16">

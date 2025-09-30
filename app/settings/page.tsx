@@ -1,7 +1,7 @@
 "use client";
 
 import { Header } from '@/components/Header';
-import { useState, ReactNode, useRef, useEffect } from 'react';
+import { useState, ReactNode, useRef, useEffect, Suspense } from 'react';
 import { User, Shield, LockKeyhole, LucideIcon, Palette, Sparkles, Eye, Crown, User2Icon } from 'lucide-react';
 import { toast } from 'react-toastify';
 import PurchaseButton from '@/components/purchase-button';
@@ -1139,10 +1139,12 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header setUserDataOutside={(value) => {
-        // Cast or convert value if necessary
-        setUserData(value ?? undefined);
-      }} setReceivedData={setReceivedData} activeSetting={activeSetting} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={(value) => {
+          // Cast or convert value if necessary
+          setUserData(value ?? undefined);
+        }} setReceivedData={setReceivedData} activeSetting={activeSetting} />
+      </Suspense>
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">

@@ -1,3 +1,6 @@
+"use client";
+
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle, Clock } from "lucide-react"
@@ -8,7 +11,9 @@ import { Footer } from "@/components/Footer"
 export default function CommentsNotLoadingPage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header />
+      </Suspense>
 
       <main className="flex-1">
         <section className="py-10 md:py-16">

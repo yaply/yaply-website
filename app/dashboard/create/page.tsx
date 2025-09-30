@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 
 declare global {
@@ -254,7 +254,9 @@ export default function CreateWebsitePage() {
 
   return (
     <>
-      <Header setUserDataOutside={setLoggedInUserProfile} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={setLoggedInUserProfile} />
+      </Suspense>
       <main className="container mx-auto p-4 md:p-8 mt-14 max-w-2xl">
         <Button 
           onClick={handleBack} 

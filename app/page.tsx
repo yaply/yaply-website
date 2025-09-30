@@ -12,7 +12,7 @@ import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import { FeatureCard } from "@/components/feature-card"
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, Suspense } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,7 +59,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-blue-900 dark:to-indigo-900">
-      <Header />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header />
+      </Suspense>
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative overflow-hidden py-12 md:py-24 lg:py-32">

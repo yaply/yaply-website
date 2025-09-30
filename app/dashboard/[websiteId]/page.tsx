@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, Suspense } from 'react';
 import { Header } from '@/components/Header';
 import { MessageSquare, BarChart3, Settings, Users, ArrowLeft, UserX, BookOpen } from 'lucide-react';
 import ModerateCommentsDashboard from '@/components/dashboard/ModerateCommentsDashboard';
@@ -197,7 +197,9 @@ export default function WebsiteDashboardPage() {
   if (isLoading) {
     return (
       <>
-        <Header setUserDataOutside={setUserData} />
+        <Suspense fallback={<div>Loading...</div>}>
+          <Header setUserDataOutside={setUserData} />
+        </Suspense>
         <main className="container mx-auto p-4 md:p-8 text-center mt-14">
           <p>Loading website dashboard...</p>
         </main>
@@ -208,7 +210,9 @@ export default function WebsiteDashboardPage() {
   if (!websiteDetails) {
     return (
       <>
-        <Header setUserDataOutside={setUserData} />
+        <Suspense fallback={<div>Loading...</div>}>
+          <Header setUserDataOutside={setUserData} />
+        </Suspense>
         <main className="container mx-auto p-4 md:p-8 mt-14">
           <Button onClick={handleGoBackToSelection} variant="outline" className="mb-4">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to Website Selection
@@ -222,7 +226,9 @@ export default function WebsiteDashboardPage() {
 
   return (
     <>
-      <Header setUserDataOutside={setUserData} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={setUserData} />
+      </Suspense>
       <main className="flex-1 py-10 md:py-12 mt-2">
         <div className="container px-4 md:px-6">
           {/* Header section */}

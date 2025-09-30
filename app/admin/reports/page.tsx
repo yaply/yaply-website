@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef, Suspense } from "react";
 import { Header } from "@/components/Header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -324,7 +324,9 @@ export default function AdminReportsPage() {
 
   return (
     <>
-      <Header setUserDataOutside={() => {}} />
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={() => {}} />
+      </Suspense>
 
       <main className="container mx-auto px-4 md:px-8 mt-14 max-w-6xl pb-6">
         <div className="border rounded-lg p-4 md:p-6 shadow-lg bg-card">
