@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { User, Shield, LockKeyhole, LucideIcon, Palette, Sparkles, Eye, Crown, User2Icon } from 'lucide-react';
 import { toast } from 'react-toastify';
 import PurchaseButton from '@/components/purchase-button';
+import { useSearchParams } from 'next/navigation';
 
 interface SettingsNavItem {
   name: string;
@@ -1116,6 +1117,7 @@ const CosmeticSettings = ({ userData }: { userData: { userId: string; userName?:
 }
 
 export default function SettingsPage() {
+  const searchParams = useSearchParams();
   const [userData, setUserData] = useState<{
     userId: string;
     userName?: string | null;
@@ -1143,17 +1145,18 @@ export default function SettingsPage() {
   // If "tab" exists in the URL, set the activeSetting accordingly
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    // Clear the params after accessing
-    window.history.replaceState({}, document.title, window.location.pathname);
-    const tab = params.get("tab");
+    const tab = searchParams.get("tab");
 
-    if (tab?.toLocaleLowerCase() === "edit") {
-      setActiveSetting('Profile');
-    } else if (tab?.toLocaleLowerCase() === "manage") {
-      setActiveSetting('Account');
+    if (tab) {
+      if (tab.toLocaleLowerCase() === "edit") {
+        setActiveSetting('Profile');
+      } else if (tab.toLocaleLowerCase() === "manage") {
+        setActiveSetting('Account');
+      }
+      // Clear the params after using them to avoid issues on re-renders
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, []); // Remove settingsNavItems dependency
+  }, [searchParams]); // Add searchParams to dependency array
 
   return (
     <div className="flex flex-col min-h-screen">
