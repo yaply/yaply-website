@@ -473,8 +473,14 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
     })
     .then(async (res) => {
       if (!res.ok) {
-        const error = await res.text();
-        throw new Error(error || "Failed to warn user");
+        try {
+          const data = await res.json();
+          throw new Error(data?.message || "Failed to warn user");
+        } catch {
+          // fallback if response is not JSON
+          const text = await res.text();
+          throw new Error(text || "Failed to warn user");
+        }
       }
     })
     .catch((err) => {
