@@ -61,6 +61,13 @@ export default function WebsiteDashboardPage() {
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);
     localStorage.setItem(`onboarding-completed-${websiteId}`, 'true');
+    
+    // After onboarding, redirect to integration guide/setup guide
+    const hasCompletedIntegration = localStorage.getItem(`integration-completed-${websiteId}`) === 'true';
+    if (!hasCompletedIntegration) {
+      setShowIntegrationDashboard(true);
+      router.push(`/dashboard/${websiteId}?section=integration`, { scroll: false });
+    }
   };
 
   const handleIntegrationComplete = useCallback(() => {
