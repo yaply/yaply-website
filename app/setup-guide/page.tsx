@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import {
@@ -15,11 +15,25 @@ import {
 } from "lucide-react"
 import { Header } from "@/components/Header";
 
+interface LoggedInUserProfile {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+  hasNotifications?: boolean;
+}
+
+
 export default function SetupGuidePage() {
+  const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
+
+  const href = userData ? "/dashboard" : "/login";
+  const text = userData ? "Go to Dashboard" : "Create Your Account";
+
   return (
     <div className="flex flex-col min-h-screen">
       <Suspense fallback={<div>Loading...</div>}>
-        <Header />
+        <Header setUserDataOutside={setUserData} />
       </Suspense>
       <main className="flex-1">
         <section className="py-10 md:py-16">
@@ -33,7 +47,7 @@ export default function SetupGuidePage() {
                 How to Set Up Yaply Comments
               </h1>
               <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Follow this simple guide to add Yaply comments to your website in just a few minutes.
+                This is just a simple how-to add Yaply comments to your website. For a way more detailed guide, add your first website and Onboarding will guide you.
               </p>
             </div>
 
@@ -71,10 +85,12 @@ export default function SetupGuidePage() {
                     </ul>
                   </div>
                   <div className="flex justify-center">
-                    <Button size="lg" className="w-full sm:w-auto">
-                      Create Your Account
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
+                    <Link href={href}>
+                      <Button size="lg" className="w-full sm:w-auto">
+                        {text}
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -111,14 +127,6 @@ export default function SetupGuidePage() {
                       </li>
                     </ul>
                   </div>
-                  <div className="bg-background rounded-md p-4 shadow-sm border border-border">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm font-medium">Dashboard Preview</div>
-                    </div>
-                    <div className="bg-muted rounded p-4 text-center">
-                      <p className="text-muted-foreground text-sm">Dashboard interface preview</p>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -132,15 +140,11 @@ export default function SetupGuidePage() {
                 <div className="ml-0 md:ml-13 pl-0 md:pl-10 border-l-0 md:border-l border-border py-2 space-y-4">
                   <p>
                     Once your site is registered, you&apos;ll receive a unique embed code that&apos;s specifically generated for
-                    your website.
+                    your website. BELOW IS AN EXAMPLE, NOT THE ACTUAL CODE.
                   </p>
                   <div className="bg-background rounded-md p-4 shadow-sm border border-border">
                     <div className="flex items-center justify-between mb-3">
                       <div className="text-sm font-medium">Your Embed Code</div>
-                      <Button variant="ghost" size="sm" className="h-8 gap-1">
-                        <Copy className="h-4 w-4" />
-                        Copy
-                      </Button>
                     </div>
                     <pre className="text-xs md:text-sm overflow-x-auto p-2 bg-muted rounded">
                       <code className="text-foreground">
@@ -198,19 +202,6 @@ export default function SetupGuidePage() {
                         <span>On any page where you want user discussions</span>
                       </li>
                     </ul>
-                  </div>
-                  <div className="bg-background rounded-md p-4 shadow-sm border border-border">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm font-medium">Implementation Example</div>
-                    </div>
-                    <div className="bg-muted rounded p-4">
-                      <p className="text-sm mb-4">Your article or content would go here...</p>
-                      <div className="border-t border-border pt-4">
-                        <div className="bg-background rounded p-3 text-center">
-                          <p className="text-muted-foreground text-sm">Yaply comments will appear here</p>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -282,10 +273,12 @@ export default function SetupGuidePage() {
                 Join thousands of websites already using Yaply to build active communities and boost engagement.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" className="px-8 w-full sm:w-auto">
-                  Create Your Account
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <Link href={href}>
+                  <Button size="lg" className="px-8 w-full sm:w-auto">
+                    {text}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
                 <Button size="lg" variant="outline" className="px-8 w-full sm:w-auto">
                   View Demo
                   <ExternalLink className="ml-2 h-4 w-4" />

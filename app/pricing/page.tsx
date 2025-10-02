@@ -1,17 +1,31 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Check, HelpCircle } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Header } from "@/components/Header";
 
+interface LoggedInUserProfile {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+  hasNotifications?: boolean;
+}
+
+
 export default function PricingPage() {
+  const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
+
+  const href = userData ? "/dashboard" : "/login";
+  const text = userData ? "Go to Dashboard" : "Create Your Account";
+
   return (
     <div className="flex flex-col min-h-screen">
       <Suspense fallback={<div>Loading...</div>}>
-        <Header />
+        <Header setUserDataOutside={setUserData} />
       </Suspense>
       <main className="flex-1">
         <section className="py-10 md:py-16">
@@ -43,10 +57,12 @@ export default function PricingPage() {
                   </div>
                 </div>
                 <div className="flex justify-center mb-8">
-                  <Button size="lg" className="px-8 w-full sm:w-auto">
-                    Get Started Now
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <Link href={href}>
+                    <Button size="lg" className="px-8 w-full sm:w-auto">
+                      {text}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
@@ -173,10 +189,12 @@ export default function PricingPage() {
                 <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
                   Join thousands of websites already using Yaply to build active communities and boost engagement.
                 </p>
-                <Button size="lg" className="px-8 w-full sm:w-auto">
-                  Create Your Free Account
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <Link href={href}>
+                  <Button size="lg" className="px-8 w-full sm:w-auto">
+                    {text}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>

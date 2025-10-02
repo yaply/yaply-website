@@ -36,13 +36,8 @@ export default function Home() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleClick = () => {
-    if (userData) {
-      router.push('/dashboard');
-    } else {
-      router.push('/login');
-    }
-  };
+  const href = userData ? "/dashboard" : "/login";
+  const text = userData ? "Go to Dashboard" : "Create Your Account";
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -79,14 +74,15 @@ export default function Home() {
                   />
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                  <Button
-                    size="lg"
-                    className="px-6 py-3 text-base group shadow-lg hover:shadow-xl transition-shadow"
-                    onClick={handleClick}
-                  >
-                    {userData ? 'Go to dashboard' : 'Start Now'}
-                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                  </Button>
+                  <Link href={href}>
+                    <Button
+                      size="lg"
+                      className="px-6 py-3 text-base group shadow-lg hover:shadow-xl transition-shadow"
+                    >
+                      {text}
+                      <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </Link>
                   <Button size="lg" variant="outline" className="px-6 py-3 text-base border-2 hover:bg-primary hover:text-primary-foreground transition-colors">
                     Watch Demo
                   </Button>

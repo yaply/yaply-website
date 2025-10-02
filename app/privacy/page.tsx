@@ -30,7 +30,7 @@ export default function PrivacyPage() {
                   Privacy Policy
                 </h1>
                 <p className="text-lg text-muted-foreground">
-                  Last updated: December 2024
+                  Last updated: October 2025
                 </p>
               </div>
 
@@ -205,13 +205,7 @@ export default function PrivacyPage() {
                     </p>
                     <div className="bg-muted/50 rounded-lg p-4 space-y-2">
                       <p className="text-sm text-muted-foreground">
-                        <strong>Email:</strong> privacy@yaply.com
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Address:</strong> [Your Business Address]
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Data Protection Officer:</strong> dpo@yaply.com
+                        <strong>Email:</strong> hey@yaply.com
                       </p>
                     </div>
                   </section>

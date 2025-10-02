@@ -30,7 +30,7 @@ export default function TermsPage() {
                   Terms of Service
                 </h1>
                 <p className="text-lg text-muted-foreground">
-                  Last updated: December 2024
+                  Last updated: October 2025
                 </p>
               </div>
 
@@ -154,9 +154,9 @@ export default function TermsPage() {
                   <section>
                     <h2 className="text-2xl font-semibold mb-4">11. Governing Law</h2>
                     <p className="text-muted-foreground leading-relaxed">
-                      These Terms shall be interpreted and governed by the laws of [Your Jurisdiction], without regard 
+                      These Terms shall be interpreted and governed by the laws of the European Union, without regard 
                       to its conflict of law provisions. Any legal action or proceeding arising under these Terms will 
-                      be brought exclusively in the courts of [Your Jurisdiction].
+                      be brought exclusively in the courts of the European Union.
                     </p>
                   </section>
 
@@ -167,10 +167,7 @@ export default function TermsPage() {
                     </p>
                     <div className="bg-muted/50 rounded-lg p-4 space-y-2">
                       <p className="text-sm text-muted-foreground">
-                        <strong>Email:</strong> legal@yaply.com
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Address:</strong> [Your Business Address]
+                        <strong>Email:</strong> hey@yaply.chat
                       </p>
                     </div>
                   </section>
