@@ -54,7 +54,7 @@ export function CheckoutSuccessContent() {
                         <div style={{ textAlign: "center", marginBottom: "1rem" }}>
                             <strong>Thank you for your purchase.</strong>
                             <br />
-                            Go back to the <b>Cosmetics</b> tab in your <b>Settings</b> menu to manage your new cosmetic.
+                            Go back to the <b>Profile</b> tab in your <b>Settings</b> menu to manage your new cosmetic.
                         </div>
                         <Link href="/settings">
                             <button

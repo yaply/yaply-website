@@ -36,6 +36,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
 
   // New state for paid user and customizations
   const [isPaid, setIsPaid] = useState(false);
+  const [enableNameEffect, setEnableNameEffect] = useState(false);
   const [nameColor, setNameColor] = useState('#000000');
   const [glowEnabled, setGlowEnabled] = useState(false);
   const [glowColor, setGlowColor] = useState('#ffffff');
@@ -65,8 +66,6 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         const data = await request.json();
         setBio(data.userInfo.user_bio);
         bio__before.current = data.userInfo.user_bio;
-        // Assume isPaid is fetched here or from another endpoint; for demo, set to false
-        setIsPaid(data.userInfo.isPaid || false);
         setNameColor(data.userInfo.nameColor || '#000000');
         setGlowEnabled(data.userInfo.glowEnabled || false);
         setGlowColor(data.userInfo.glowColor || '#ffffff');
@@ -122,8 +121,8 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     setErrors((prev) => ({ ...prev, avatar: '' }));
   };
 
-  const handlePaidToggle = (checked: boolean) => {
-    setIsPaid(checked);
+  const handleEnableToggle = (checked: boolean) => {
+    setEnableNameEffect(checked);
     setFormChanged(true);
   };
 
@@ -158,8 +157,8 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     if (avatar) formData.append('attachment', avatar);
 
     // Add paid status and customizations
-    formData.append('isPaid', isPaid.toString());
-    if (isPaid) {
+    formData.append('enableNameEffect', enableNameEffect.toString());
+    if (enableNameEffect) {
       formData.append('nameColor', nameColor);
       formData.append('glowEnabled', glowEnabled.toString());
       formData.append('glowColor', glowColor);
@@ -215,7 +214,51 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     }
   };
 
-  
+  // Fetch ownership info
+  useEffect(() => {
+    if (!userData) return;
+    const checkOwnership = async () => {
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/check_cosmetics`,
+          {
+            credentials: "include",
+          }
+        );
+        const data = await res.json();
+        setIsPaid(data.has_colored_name_effect);
+        console.log("Ownership data:", isPaid);;
+      } catch (err) {
+        console.error("Error checking cosmetics:", err);
+        setIsPaid(false);
+      }
+    };
+    checkOwnership();
+  }, [userData]);
+
+  useEffect(() => {
+    console.log("Is paid user:", isPaid);
+  }, [isPaid]);
+
+  const getExampleDisplayNameStyle = (): React.CSSProperties => {
+    // Example static values
+    const baseStyle: React.CSSProperties = { color: "#000000ff" }; // example name color
+    const _glowColor = "#1cffe1ff"; // example glow color
+    const _glowEnabled = true; // example toggle
+
+    if (_glowEnabled) {
+      const _glowIntensity = "0 0 10px";
+      const glowAnimation = "pulse-glow 2s ease-in-out infinite"; // example animation
+      return {
+        ...baseStyle,
+        textShadow: `${_glowIntensity} ${_glowColor}, ${_glowIntensity} ${_glowColor}`,
+        animation: glowAnimation,
+      };
+    }
+
+    return baseStyle;
+  };
+
   // Quick presets
   const colorPresets = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
   const animationPresets = ['none', 'pulse', 'bounce'];
@@ -224,13 +267,27 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   const previewStyle = {
     color: nameColor,
     textShadow: glowEnabled ? `0 0 10px ${glowColor}` : 'none',
+    animation: glowAnimation === 'pulse' ? 'pulse-glow 2s ease-in-out infinite' : glowAnimation === 'bounce' ? 'animate-bounce' : ''
   };
 
-  // Animation class
-  const animationClass = glowAnimation === 'pulse' ? 'animate-pulse' : glowAnimation === 'bounce' ? 'animate-bounce' : '';
+  useEffect(() => {
+    console.log("Glow animation changed to:", glowAnimation);
+  }, [glowAnimation]);
 
   return (
     <div className="space-y-8">
+      <style jsx>{`
+        @keyframes pulse-glow {
+          0%,
+          100% {
+            text-shadow: 0 0 5px ${glowColor}, 0 0 10px ${glowColor}, 0 0 15px ${glowColor};
+          }
+          50% {
+            text-shadow: 0 0 10px ${glowColor}, 0 0 20px ${glowColor}, 0 0 30px ${glowColor};
+          }
+        }
+      `}</style>
+      
       {/* Profile Overview */}
       <div className="border rounded-lg p-6 shadow-lg bg-card">
         <div className="flex items-center space-x-4 mb-6">
@@ -328,135 +385,189 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
           Unlock custom name styling with a paid subscription.
         </p>
 
-        <div className="flex items-center space-x-3 mb-6">
-          <input
-            type="checkbox"
-            id="isPaid"
-            checked={isPaid}
-            onChange={(e) => handlePaidToggle(e.target.checked)}
-            className="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded"
-          />
-          <label htmlFor="isPaid" className="text-sm font-medium text-foreground">
-            Enable Premium Styling
-          </label>
-        </div>
+        {isPaid === false && (
+          <div className="w-80 bg-background border rounded-lg p-4 space-y-4">
+            {/* Preview comment box */}
+            <div className="border rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                {/* User avatar */}
+                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                  {userData?.userPfp ? (
+                    <Image
+                      src={userData?.userPfp}
+                      alt="User Profile"
+                      width={40}
+                      height={40}
+                      className="w-full h-full rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-muted-foreground font-semibold text-sm">?</span>
+                  )}
+                </div>
+
+                {/* Display name + sample comment */}
+                <div className="flex-1 min-w-0">
+                  <span className="font-semibold text-base" style={getExampleDisplayNameStyle()}>
+                    {userData?.userDisplayName || userData?.userName || "Anonymous"}
+                  </span>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    This is a preview of your colored name cosmetic.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Cosmetic info + price + action button */}
+            <div className="flex flex-col items-start space-y-2">
+              <p className="text-lg font-semibold text-card-foreground">Colored Name Effect</p>
+              <p className="text-sm text-muted-foreground">$1.49 Lifetime Access</p>
+              <PurchaseButton userId={userData?.userId || ""} price={149}  />
+              </div>
+          </div>
+        )}
+
 
         {isPaid && (
           <div className="space-y-6">
-            {/* Preview */}
-            <div className="bg-muted/30 rounded-lg p-4">
-              <div className="flex items-center space-x-2 mb-3">
-                <Eye className="h-5 w-5 text-muted-foreground" />
-                <label className="text-sm font-medium text-foreground">Live Preview</label>
-              </div>
-              <div className="flex items-center space-x-4">
-                <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-full border border-border">
-                  <Image className="aspect-square h-full w-full object-cover" alt="Preview avatar" src={avatarPreview} width={48} height={48} />
-                </span>
-                <div>
-                  <span style={previewStyle} className={`text-xl font-semibold ${animationClass}`}>
-                    {name || 'Your Name'}
-                  </span>
-                  <p className="text-sm text-muted-foreground mt-1">{bio || 'Your bio here...'}</p>
-                </div>
-              </div>
+            {/* Enable Premium Styling */}
+            <div className="flex items-center space-x-3 mb-6">
+              <input
+                type="checkbox"
+                id="isPaid"
+                checked={enableNameEffect}
+                onChange={(e) => handleEnableToggle(e.target.checked)}
+                className="h-5 w-5 text-primary focus:ring-primary border-gray-300 rounded"
+              />
+              <label htmlFor="isPaid" className="text-sm font-medium text-foreground">
+                Enable Premium Styling
+              </label>
             </div>
 
-            {/* Name Color */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <div className="flex items-center space-x-2 mb-3">
-                  <Palette className="h-5 w-5 text-muted-foreground" />
-                  <label className="text-sm font-medium text-foreground">Name Color</label>
+            {/* Name Effect Section */}
+            {enableNameEffect && (
+              <div className="space-y-6">
+                {/* Live Preview */}
+                <div className="bg-muted/30 rounded-lg p-4">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <Eye className="h-5 w-5 text-muted-foreground" />
+                    <label className="text-sm font-medium text-foreground">Live Preview</label>
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-full border border-border">
+                      <Image
+                        className="aspect-square h-full w-full object-cover"
+                        alt="Preview avatar"
+                        src={avatarPreview}
+                        width={48}
+                        height={48}
+                      />
+                    </span>
+                    <div>
+                      <span style={previewStyle} className={`text-xl font-semibold`}>
+                        {name || 'Your Name'}
+                      </span>
+                      <p className="text-sm text-muted-foreground mt-1">{bio || 'Your bio here...'}</p>
+                    </div>
+                  </div>
                 </div>
-                <input
-                  type="color"
-                  id="nameColor"
-                  value={nameColor}
-                  onChange={(e) => handleNameColorChange(e.target.value)}
-                  className="w-12 h-10 border border-input rounded cursor-pointer"
-                />
-                <div className="flex gap-2 mt-3">
-                  {colorPresets.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => handleNameColorChange(preset)}
-                      className="w-8 h-8 rounded border-2 border-border hover:border-primary transition-colors"
-                      style={{ backgroundColor: preset }}
-                      title={`Select ${preset}`}
-                    />
-                  ))}
-                </div>
-              </div>
 
-              {/* Glow Settings */}
-              <div>
-                <div className="flex items-center space-x-2 mb-3">
-                  <Sparkles className="h-5 w-5 text-muted-foreground" />
-                  <label className="text-sm font-medium text-foreground">Glow Effect</label>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
+                {/* Name Color */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <div className="flex items-center space-x-2 mb-3">
+                      <Palette className="h-5 w-5 text-muted-foreground" />
+                      <label className="text-sm font-medium text-foreground">Name Color</label>
+                    </div>
                     <input
-                      type="checkbox"
-                      id="glowEnabled"
-                      checked={glowEnabled}
-                      onChange={(e) => handleGlowToggle(e.target.checked)}
-                      className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
+                      type="color"
+                      id="nameColor"
+                      value={nameColor}
+                      onChange={(e) => handleNameColorChange(e.target.value)}
+                      className="w-12 h-10 border border-input rounded cursor-pointer"
                     />
-                    <label htmlFor="glowEnabled" className="text-sm text-foreground">Enable Glow</label>
+                    <div className="flex gap-2 mt-3">
+                      {colorPresets.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => handleNameColorChange(preset)}
+                          className="w-8 h-8 rounded border-2 border-border hover:border-primary transition-colors"
+                          style={{ backgroundColor: preset }}
+                          title={`Select ${preset}`}
+                        />
+                      ))}
+                    </div>
                   </div>
 
-                  {glowEnabled && (
-                    <>
-                      <div>
-                        <label htmlFor="glowColor" className="block text-xs text-muted-foreground mb-1">Glow Color</label>
+                  {/* Glow Settings */}
+                  <div>
+                    <div className="flex items-center space-x-2 mb-3">
+                      <Sparkles className="h-5 w-5 text-muted-foreground" />
+                      <label className="text-sm font-medium text-foreground">Glow Effect</label>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-2">
                         <input
-                          type="color"
-                          id="glowColor"
-                          value={glowColor}
-                          onChange={(e) => handleGlowColorChange(e.target.value)}
-                          className="w-12 h-10 border border-input rounded cursor-pointer"
+                          type="checkbox"
+                          id="glowEnabled"
+                          checked={glowEnabled}
+                          onChange={(e) => handleGlowToggle(e.target.checked)}
+                          className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
                         />
-                        <div className="flex gap-2 mt-2">
-                          {colorPresets.slice(0, 4).map((preset) => (
-                            <button
-                              key={preset}
-                              type="button"
-                              onClick={() => handleGlowColorChange(preset)}
-                              className="w-8 h-8 rounded border border-border hover:border-primary transition-colors"
-                              style={{ backgroundColor: preset }}
-                              title={`Select ${preset}`}
-                            />
-                          ))}
-                        </div>
+                        <label htmlFor="glowEnabled" className="text-sm text-foreground">Enable Glow</label>
                       </div>
 
-                      <div>
-                        <label className="block text-xs text-muted-foreground mb-2">Animation</label>
-                        <div className="flex gap-2">
-                          {animationPresets.map((anim) => (
-                            <button
-                              key={anim}
-                              type="button"
-                              onClick={() => handleGlowAnimationChange(anim)}
-                              className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors ${
-                                glowAnimation === anim
-                                  ? 'bg-primary text-primary-foreground border-primary'
-                                  : 'bg-background text-foreground border-input hover:bg-accent'
-                              }`}
-                            >
-                              {anim.charAt(0).toUpperCase() + anim.slice(1)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )}
+                      {glowEnabled && (
+                        <>
+                          <div>
+                            <label htmlFor="glowColor" className="block text-xs text-muted-foreground mb-1">Glow Color</label>
+                            <input
+                              type="color"
+                              id="glowColor"
+                              value={glowColor}
+                              onChange={(e) => handleGlowColorChange(e.target.value)}
+                              className="w-12 h-10 border border-input rounded cursor-pointer"
+                            />
+                            <div className="flex gap-2 mt-2">
+                              {colorPresets.slice(0, 4).map((preset) => (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  onClick={() => handleGlowColorChange(preset)}
+                                  className="w-8 h-8 rounded border border-border hover:border-primary transition-colors"
+                                  style={{ backgroundColor: preset }}
+                                  title={`Select ${preset}`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs text-muted-foreground mb-2">Animation</label>
+                            <div className="flex gap-2">
+                              {animationPresets.map((anim) => (
+                                <button
+                                  key={anim}
+                                  type="button"
+                                  onClick={() => handleGlowAnimationChange(anim)}
+                                  className={`px-3 py-1 text-xs font-medium rounded-md border transition-colors ${
+                                    glowAnimation === anim
+                                      ? 'bg-primary text-primary-foreground border-primary'
+                                      : 'bg-background text-foreground border-input hover:bg-accent'
+                                  }`}
+                                >
+                                  {anim.charAt(0).toUpperCase() + anim.slice(1)}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         )}
       </div>
@@ -929,193 +1040,6 @@ const BlockingSettings = () => {
   );
 };
 
-const CosmeticSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
-  const [hasColoredName, setHasColoredName] = useState<boolean | null>(null);
-  const [showManageModal, setShowManageModal] = useState(false);
-
-  // Customization state
-  const [displayNameColor, setDisplayNameColor] = useState("#3b82f6");
-  const [glowColor, setGlowColor] = useState("#3b82f6");
-  const [glowEnabled, setGlowEnabled] = useState(true);
-  const [glowPulsating, setGlowPulsating] = useState(true);
-
-  // Fetch ownership info
-  useEffect(() => {
-    if (!userData) return;
-    const checkOwnership = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/check_cosmetics`,
-          {
-            credentials: "include",
-          }
-        );
-        const data = await res.json();
-        setHasColoredName(data.has_colored_name_effect);
-      } catch (err) {
-        console.error("Error checking cosmetics:", err);
-        setHasColoredName(false);
-      }
-    };
-    checkOwnership();
-  }, [userData]);
-
-  if (!userData) return null;
-
-  const getDisplayNameStyle = (): React.CSSProperties => {
-    const baseStyle: React.CSSProperties = { color: displayNameColor };
-    if (glowEnabled) {
-      const glowIntensity = "0 0 10px";
-      const glowAnimation = glowPulsating ? "pulse-glow 2s ease-in-out infinite" : "none";
-      return {
-        ...baseStyle,
-        textShadow: `${glowIntensity} ${glowColor}, ${glowIntensity} ${glowColor}`,
-        animation: glowAnimation,
-      };
-    }
-    return baseStyle;
-  };
-
-  return (
-    <div className="border rounded-lg p-6 shadow-lg bg-card flex justify-start">
-      <style jsx>{`
-        @keyframes pulse-glow {
-          0%,
-          100% {
-            text-shadow: 0 0 5px ${glowColor}, 0 0 10px ${glowColor}, 0 0 15px ${glowColor};
-          }
-          50% {
-            text-shadow: 0 0 10px ${glowColor}, 0 0 20px ${glowColor}, 0 0 30px ${glowColor};
-          }
-        }
-      `}</style>
-
-      {/* Left-aligned cosmetic card */}
-      <div className="w-80 bg-background border rounded-lg p-4 space-y-4">
-        {/* Preview comment box */}
-        <div className="border rounded-lg p-4">
-          <div className="flex items-start gap-3">
-            {/* User avatar */}
-            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-              {userData.userPfp ? (
-                <Image
-                  src={userData.userPfp}
-                  alt="User Profile"
-                  width={40}
-                  height={40}
-                  className="w-full h-full rounded-full object-cover"
-                />
-              ) : (
-                <span className="text-muted-foreground font-semibold text-sm">?</span>
-              )}
-            </div>
-
-            {/* Display name + sample comment */}
-            <div className="flex-1 min-w-0">
-              <span className="font-semibold text-base" style={getDisplayNameStyle()}>
-                {userData.userDisplayName || userData.userName || "Anonymous"}
-              </span>
-              <p className="text-sm text-muted-foreground mt-1">
-                This is a preview of your colored name cosmetic.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Cosmetic info + price + action button */}
-        <div className="flex flex-col items-start space-y-2">
-          <p className="text-lg font-semibold text-card-foreground">Colored Name Effect</p>
-          <p className="text-sm text-muted-foreground">$1.49 Lifetime Access</p>
-
-          {hasColoredName === null ? (
-            <p className="text-muted-foreground text-sm">Loading...</p>
-          ) : hasColoredName ? (
-            <button
-              className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors"
-              onClick={() => setShowManageModal(true)}
-            >
-              Manage
-            </button>
-          ) : (
-            <PurchaseButton userId={userData.userId} price={149}  />
-          )}
-        </div>
-      </div>
-
-      {/* Manage Modal */}
-      {showManageModal && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-card border rounded-lg p-6 w-96 shadow-lg space-y-4">
-            <h2 className="text-xl font-semibold">Manage Colored Name Effect</h2>
-
-            {/* Preview */}
-            <div className="border rounded-lg p-4">
-              <span className="font-semibold text-base" style={getDisplayNameStyle()}>
-                {userData.userDisplayName || userData.userName || "Anonymous"}
-              </span>
-            </div>
-
-            {/* Controls */}
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium">Name Color</label>
-                <input
-                  type="color"
-                  value={displayNameColor}
-                  onChange={(e) => setDisplayNameColor(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium">Glow Color</label>
-                <input
-                  type="color"
-                  value={glowColor}
-                  onChange={(e) => setGlowColor(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={glowEnabled}
-                  onChange={(e) => setGlowEnabled(e.target.checked)}
-                />
-                <span className="text-sm">Enable Glow</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={glowPulsating}
-                  onChange={(e) => setGlowPulsating(e.target.checked)}
-                  disabled={!glowEnabled}
-                />
-                <span className="text-sm">Pulsating Glow</span>
-              </div>
-            </div>
-
-            {/* Save & Close */}
-            <div className="flex justify-end">
-              <button
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/80 transition-colors"
-                onClick={() => {
-                  // TODO: send customization to backend
-                  setShowManageModal(false);
-                }}
-              >
-                Save & Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function SettingsPage() {
   const searchParams = useSearchParams();
   const [userData, setUserData] = useState<{
@@ -1135,7 +1059,6 @@ export default function SettingsPage() {
   const settingsNavItems: SettingsNavItem[] = useMemo(() => [
     { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData} /> },
     { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData} /> },
-    { name: 'Cosmetics', icon: User2Icon, content: <CosmeticSettings userData={userData} /> },
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
   ], [userData]);
 
