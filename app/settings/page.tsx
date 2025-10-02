@@ -267,10 +267,12 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   const previewStyle = {
     color: nameColor,
     textShadow: glowEnabled ? `0 0 10px ${glowColor}` : 'none',
+    animation: glowAnimation === 'pulse' ? 'pulse-glow 2s ease-in-out infinite' : glowAnimation === 'bounce' ? 'animate-bounce' : ''
   };
 
-  // Animation class
-  const animationClass = glowAnimation === 'pulse' ? 'animate-pulse' : glowAnimation === 'bounce' ? 'animate-bounce' : '';
+  useEffect(() => {
+    console.log("Glow animation changed to:", glowAnimation);
+  }, [glowAnimation]);
 
   return (
     <div className="space-y-8">
@@ -461,7 +463,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
                       />
                     </span>
                     <div>
-                      <span style={previewStyle} className={`text-xl font-semibold ${animationClass}`}>
+                      <span style={previewStyle} className={`text-xl font-semibold`}>
                         {name || 'Your Name'}
                       </span>
                       <p className="text-sm text-muted-foreground mt-1">{bio || 'Your bio here...'}</p>
