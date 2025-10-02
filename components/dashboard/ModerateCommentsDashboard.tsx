@@ -144,7 +144,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
 
             setOtherComments(result.result || []);
         } catch (err) {
-          alert(err);
+          console.log(err);
           setOtherComments([]);
         }
       };
@@ -182,7 +182,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
 
   // FETCH DATA
   useEffect(() => {
-    alert(activeStatusTab);
+    console.log(activeStatusTab);
     if (!websiteId) return;
 
     const fetchComments = async () => {
@@ -259,7 +259,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
 
 
       } catch (err) {
-        alert(err);
+        console.log(err);
         setData([]);
       }
     };
@@ -391,7 +391,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
         setCounterToRetriggerDataPull(prev => prev + 1);
       })
       .catch((err) => {
-        alert(err.message || "Failed to perform action");
+        console.log(err.message || "Failed to perform action");
       });
   }
 
@@ -462,7 +462,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
       }
     })
     .catch((err) => {
-      alert(err.message || "Failed to warn user");
+      console.log(err.message || "Failed to warn user");
     });
 
 

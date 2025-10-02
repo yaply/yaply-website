@@ -3,24 +3,12 @@
 import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { ArrowRight, MessageSquare, Shield, Zap, BarChart, Code, ThumbsUp, Star, Users, Globe, ChevronUp, ChevronDown } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { MobileNav } from "@/components/mobile-nav"
+import { ArrowRight,  Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown } from "lucide-react"
 import { AnimatedBackground } from "@/components/animated-background"
 import { FloatingComments } from "@/components/floating-comments"
 import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
-import { ScrollReveal } from "@/components/scroll-reveal"
-import { FeatureCard } from "@/components/feature-card"
 import { useEffect, useState, useCallback, useRef, Suspense } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Header } from "@/components/Header";
 
 // Helper function to truncate strings
@@ -32,17 +20,10 @@ const truncateString = (str: string | null | undefined, num: number): string => 
   return str.slice(0, num) + "...";
 };
 
-const HEADER_HEIGHT = 56; // Approx height of your header (h-14 is 56px)
-const MOUSE_TOP_THRESHOLD = 60; // Pixels from top to trigger header show on mouse hover
-
 export default function Home() {
-  const [showHeader, setShowHeader] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
-  const [isMouseNearTop, setIsMouseNearTop] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const prevScrollYRef = useRef(0);
   const [activeStep, setActiveStep] = useState(1);
+  const [userData, setUserData] = useState<any>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -60,7 +41,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-blue-900 dark:to-indigo-900">
       <Suspense fallback={<div>Loading...</div>}>
-        <Header />
+        <Header setUserDataOutside={setUserData} />
       </Suspense>
       <main className="flex-1">
         {/* Hero Section */}
@@ -180,7 +161,7 @@ export default function Home() {
     <div className="p-2 rounded-lg text-[hsl(var(--primary-foreground))] bg-[hsl(var(--primary))]"><Shield className="h-6 w-6" /></div>
     <div>
       <h3 className="text-lg font-semibold text-[hsl(var(--card-foreground))]">Advanced Moderation</h3>
-      <p className="text-sm text-[hsl(var(--muted-foreground))]">AI-powered tools to keep your community safe and spam-free.</p>
+      <p className="text-sm text-[hsl(var(--muted-foreground))]">Tools to keep your community safe and spam-free.</p>
     </div>
   </div>
 

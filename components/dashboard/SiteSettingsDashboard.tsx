@@ -64,7 +64,6 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
     { id: 'general', label: 'General', icon: Settings, shortLabel: 'General' },
     { id: 'automod', label: 'Auto-Moderation', icon: Shield, shortLabel: 'Auto-Mod' },
     { id: 'appearance', label: 'Appearance', icon: Eye, shortLabel: 'Theme' },
-    { id: 'reactions', label: 'Reactions', icon: Heart, shortLabel: 'Reactions' },
   ] as const;
 
   const actionLabels = {
@@ -348,12 +347,6 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
                   />
                   <span className="text-xs sm:text-sm text-muted-foreground">days</span>
                 </div>
-              </div>
-              
-              <div className="p-3 bg-muted/30 rounded-md">
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  More general settings like comment length limits, rate limiting, etc. will be added here.
-                </p>
               </div>
             </CardContent>
           </Card>

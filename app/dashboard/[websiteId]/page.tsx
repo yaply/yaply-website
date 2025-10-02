@@ -237,14 +237,6 @@ export default function WebsiteDashboardPage() {
               <Button onClick={handleGoBackToSelection} variant="outline" className="text-sm">
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back to All Websites
               </Button>
-              
-              <Button 
-                onClick={() => setShowOnboarding(true)} 
-                variant="secondary" 
-                className="text-sm"
-              >
-                🧪 Test Onboarding
-              </Button>
             </div>
             
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight">

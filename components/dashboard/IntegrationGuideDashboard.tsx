@@ -26,7 +26,7 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
 <script>
   (function () {
     var script = document.createElement("script");
-    script.src = "http://localhost:3001/embed/s.js";
+    script.src = "https://yaply.chat/embed/s.js";
     script.async = true;
 
     script.onload = function () {
