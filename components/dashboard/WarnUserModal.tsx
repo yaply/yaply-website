@@ -23,7 +23,7 @@ interface WarnUserModalProps {
   onWarnUser: (reason: string, commentAction: 'no-change' | 'delete') => void;
 }
 
-const WarnUserModal = ({ isOpen, onOpenChange, username, user_id, onWarnUser }: WarnUserModalProps) => {
+const WarnUserModal = ({ isOpen, onOpenChange, username, onWarnUser }: WarnUserModalProps) => {
   const [reason, setReason] = useState('');
   const [commentAction, setCommentAction] = useState<'no-change' | 'delete'>('no-change');
 

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 
@@ -109,9 +110,11 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 p-2 rounded-md hover:bg-muted group"
                   >
-                    <img
+                    <Image
                       src={userData.userPfp || "/default-avatar.png"} // Ensure you have a default avatar in /public
                       alt="User Profile"
+                      width={40}
+                      height={40}
                       className="h-10 w-10 rounded-full object-cover transition-transform group-hover:scale-105"
                     />
                     <div>

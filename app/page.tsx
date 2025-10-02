@@ -3,11 +3,17 @@
 import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+<<<<<<< HEAD
 import { ArrowRight,  Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown } from "lucide-react"
+=======
+import Image from "next/image"
+import { ArrowRight, Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown } from "lucide-react"
+>>>>>>> 7b9662450f25f7113c742c004f562d336eee3465
 import { AnimatedBackground } from "@/components/animated-background"
 import { FloatingComments } from "@/components/floating-comments"
 import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
+<<<<<<< HEAD
 import { useEffect, useState, useCallback, useRef, Suspense } from "react";
 import { Header } from "@/components/Header";
 
@@ -20,6 +26,11 @@ const truncateString = (str: string | null | undefined, num: number): string => 
   return str.slice(0, num) + "...";
 };
 
+=======
+import { useEffect, useState, Suspense } from "react";
+import { Header } from "@/components/Header";
+
+>>>>>>> 7b9662450f25f7113c742c004f562d336eee3465
 export default function Home() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeStep, setActiveStep] = useState(1);
@@ -148,7 +159,7 @@ export default function Home() {
     <div className="p-2 rounded-lg text-[hsl(var(--primary-foreground))] bg-[hsl(var(--primary))]"><Zap className="h-6 w-6" /></div>
     <div>
       <h3 className="text-lg font-semibold text-[hsl(var(--card-foreground))]">Blazing Fast Performance</h3>
-      <p className="text-sm text-[hsl(var(--muted-foreground))]">Optimized for speed to ensure zero impact on your site's performance.</p>
+      <p className="text-sm text-[hsl(var(--muted-foreground))]">Optimized for speed to ensure zero impact on your site&apos;s performance.</p>
     </div>
   </div>
 
@@ -174,7 +185,7 @@ export default function Home() {
     <div className="p-2 rounded-lg text-[hsl(var(--primary-foreground))] bg-[hsl(var(--primary))]"><BarChart className="h-6 w-6" /></div>
     <div>
       <h3 className="text-lg font-semibold text-[hsl(var(--card-foreground))]">In-Depth Analytics</h3>
-      <p className="text-sm text-[hsl(var(--muted-foreground))]">Gain valuable insights into your community's engagement and growth.</p>
+      <p className="text-sm text-[hsl(var(--muted-foreground))]">Gain valuable insights into your community&apos;s engagement and growth.</p>
     </div>
   </div>
 </div>
@@ -202,9 +213,11 @@ export default function Home() {
 
           {activeStep === 3 && (
             <div className="w-full h-full flex items-center justify-center">
-              <img
+              <Image
                 src="https://i.ibb.co/Kc2PB9hs/image.png"
                 alt="Analytics preview"
+                width={400}
+                height={300}
                 className="max-w-full max-h-full object-contain rounded-md shadow-inner"
               />
             </div>
@@ -226,7 +239,7 @@ export default function Home() {
           </div>
         </summary>
         <div className="mt-4 text-[hsl(var(--muted-foreground))]">
-          <p className="mb-4">Optimized for speed to ensure zero impact on your site's performance, keeping your user experience seamless and responsive.</p>
+          <p className="mb-4">Optimized for speed to ensure zero impact on your site&apos;s performance, keeping your user experience seamless and responsive.</p>
           <div className="bg-[hsl(var(--secondary))] dark:bg-[hsl(var(--card)/0.06)] rounded-lg h-40 w-full flex items-center justify-center">
             <span className="text-sm text-[hsl(var(--muted-foreground))]">[Visual for Performance]</span>
           </div>
@@ -264,9 +277,11 @@ export default function Home() {
         <div className="mt-4 text-[hsl(var(--muted-foreground))] space-y-4">
           <p className="mb-0">Comprehensive insights into user engagement and community growth to help you optimize your content strategy.</p>
           <div className="w-full rounded-lg overflow-hidden">
-            <img
+            <Image
               src="https://i.ibb.co/Kc2PB9hs/image.png"
               alt="Analytics preview mobile"
+              width={400}
+              height={192}
               className="w-full h-48 object-cover rounded-md"
             />
           </div>
@@ -314,7 +329,7 @@ export default function Home() {
           <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-sm leading-none">3</div>
           <div>
             <h3 className="text-lg font-semibold">Embed the Script</h3>
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">Paste the async script — it loads fast and won't slow your site.</p>
+            <p className="text-sm text-[hsl(var(--muted-foreground))]">Paste the async script — it loads fast and won&apos;t slow your site.</p>
           </div>
         </div>
       </div>

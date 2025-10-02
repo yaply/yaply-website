@@ -24,7 +24,6 @@ const BulkActionModal: React.FC<BulkActionModalProps> = ({
   onOpenChange,
   action,
   selectedCount,
-  pendingCount = 0,
   onConfirm,
 }) => {
   if (!action) return null;

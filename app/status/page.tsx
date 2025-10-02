@@ -1,20 +1,16 @@
 "use client"
 
-import { useState, Suspense } from "react"
+import { useState, Suspense, useEffect } from "react"
 import {
-  ArrowRight,
   CheckCircle,
   AlertTriangle,
   XCircle,
   Clock,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
 } from "lucide-react"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import { Header } from "@/components/Header"
-import { Footer } from "@/components/Footer"
-import { useEffect } from "react"
 
 // Types for status data
 interface StatusUpdate {
@@ -84,10 +80,6 @@ const services: Service[] = [
     id: "misc",
   },
 ]
-
-let activeIncidents: Incident[] = []
-
-let pastIncidents: Incident[] = []
 
 const getStatusColor = (status: string) => {
   switch (status) {
@@ -223,10 +215,11 @@ export default function StatusPage() {
         if (!res.ok) return
         const data = await res.json()
         // data.resolved: Incident[], data.unresolved: Incident[]
-        setActiveIncidentsState(data.unresolved || []);
+        const unresolvedIncidents = data.unresolved || [];
+        setActiveIncidentsState(unresolvedIncidents);
         setPastIncidentsState(data.resolved || []);
 
-        for (const incident of activeIncidentsState) {
+        for (const incident of unresolvedIncidents) {
           if (incident.id in services) {
             const service = services.find(s => s.id === incident.affects);
             if (service) {
@@ -236,7 +229,7 @@ export default function StatusPage() {
             }
           }
         }
-      } catch (err) {
+      } catch {
         // handle error (optional)
       }
     }

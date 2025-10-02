@@ -1,15 +1,28 @@
 import React, { JSX } from "react";
+import Image from "next/image";
 import { Search, UserPlus, Crown, Shield, X } from "lucide-react";
 
-export function UserManagementDashboard({ websiteId, userData }: { websiteId?: string, userData?: any }): JSX.Element {
-    type Moderator = {
-        user_id?: string;
-        user_name: string;
-        user_display_name?: string;
-        user_pfp?: string;
-        role?: string;
-        is_pending: boolean;
-    };
+// Define interfaces for type safety
+interface UserData {
+  userId: string;
+  userName: string;
+  userDisplayName: string;
+  userPfp?: string;
+}
+
+interface User {
+  user_id?: string;
+  user_name: string;
+  user_display_name?: string;
+  user_pfp?: string;
+  role?: string;
+}
+
+interface Moderator extends User {
+  is_pending: boolean;
+}
+
+export function UserManagementDashboard({ websiteId, userData }: { websiteId?: string, userData?: UserData }): JSX.Element {
     const [websiteModerators, setWebsiteModerators] = React.useState<Moderator[]>([]);
 
     React.useEffect(() => {
@@ -18,8 +31,8 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
 
     const [showAddModerator, setShowAddModerator] = React.useState(false);
     const [searchValue, setSearchValue] = React.useState("");
-    const [searchResults, setSearchResults] = React.useState<any[]>([]);
-    const [selectedUser, setSelectedUser] = React.useState<any>(null);
+    const [searchResults, setSearchResults] = React.useState<User[]>([]);
+    const [selectedUser, setSelectedUser] = React.useState<User | null>(null);
 
     React.useEffect(() => {
         const fetchModerators = async () => {
@@ -65,7 +78,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
         setWebsiteModerators(prev => prev.filter(mod => mod.user_name !== userName));
     }
 
-    const handleAddModerator = async (user: any) => {
+    const handleAddModerator = async (user: User) => {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_request/invite`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -101,7 +114,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
             }
         }, 500);
         return () => clearTimeout(handler);
-    }, [searchValue]);
+    }, [searchValue, websiteId, websiteModerators]);
 
     const isUserOwner = websiteModerators.some(
         (mod) => mod.user_id === userData?.userId && mod.role === "owner"
@@ -150,12 +163,12 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                         ) : (
                             websiteModerators
                                 .slice()
-                                .sort((a: any, b: any) => {
+                                .sort((a: Moderator, b: Moderator) => {
                                     if (a.role === "owner") return -1;
                                     if (b.role === "owner") return 1;
                                     return 0;
                                 })
-                                .map((mod: any) => {
+                                .map((mod: Moderator) => {
                                     const isCurrentUser = userData?.userId && mod.user_id === userData.userId;
                                     const isOwner = mod.role === "owner";
 
@@ -169,9 +182,11 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                             <div className="flex items-center gap-4">
                                                 <div className="relative">
                                                     {mod.user_pfp ? (
-                                                        <img
+                                                        <Image
                                                             src={mod.user_pfp}
                                                             alt={mod.user_display_name || mod.user_name}
+                                                            width={48}
+                                                            height={48}
                                                             className="w-12 h-12 rounded-full object-cover"
                                                         />
                                                     ) : (
@@ -275,7 +290,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                         </div>
                                     ) : (
                                         <div className="space-y-1 p-1">
-                                            {searchResults.map((user: any) => (
+                                            {searchResults.map((user: User) => (
                                                 <div
                                                     key={user.user_id}
                                                     className={`flex items-center gap-3 p-3 rounded-md cursor-pointer transition-colors ${
@@ -286,9 +301,11 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                                     onClick={() => setSelectedUser(user)}
                                                 >
                                                     {user.user_pfp ? (
-                                                        <img
+                                                        <Image
                                                             src={user.user_pfp}
                                                             alt={user.user_display_name || user.user_name}
+                                                            width={32}
+                                                            height={32}
                                                             className="w-8 h-8 rounded-full object-cover"
                                                         />
                                                     ) : (

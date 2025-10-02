@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
@@ -26,7 +26,18 @@ import {
   Loader2,
   Globe,
 } from "lucide-react"
-import { MapPin, List, ZoomIn, ZoomOut } from "lucide-react" 
+import Image from "next/image"
+interface ModeratorData {
+  user_display_name: string;
+  user_pfp?: string;
+  amount_of_actions: number;
+}
+
+interface CommenterData {
+  user_display_name: string;
+  user_pfp?: string;
+  comment_count: number;
+}
 
 const countryCodeToName: { [key: string]: string } = {
   AF: "Afghanistan",
@@ -299,16 +310,16 @@ interface AnalyticsData {
   total_views__percentage_change: string
   flagged_content: string
   flagged_content__percentage_change: string
-  top_moderators: Record<string, any>
-  top_commenters: Record<string, any>
+  top_moderators: Record<string, ModeratorData>
+  top_commenters: Record<string, CommenterData>
   total_reported: string
   pending_review: string
   total_banned: string
   total_auto_flagged: string
   active_timeouts: string
-  top_moderators_by_bans: Record<string, any>
-  top_moderators_by_mutes: Record<string, any>
-  top_moderators_by_warns: Record<string, any>
+  top_moderators_by_bans: Record<string, ModeratorData>
+  top_moderators_by_mutes: Record<string, ModeratorData>
+  top_moderators_by_warns: Record<string, ModeratorData>
   top_countries: Record<string, string>
   comments_chart: Array<{ day: string; date: string; comments: number }>
   users_chart: Array<{ day: string; date: string; users: number }>
@@ -332,96 +343,9 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
   const [error, setError] = useState<string | null>(null)
   const [activeMetric, setActiveMetric] = useState<"comments" | "users">("comments")
   const [isMobileView, setIsMobileView] = useState(false)
-  const [mapZoom, setMapZoom] = useState(1) 
-  // const [data, setData] = useState<AnalyticsData | null>(null)
-  // const [loading, setLoading] = useState(true)
-  // const [error, setError] = useState<string | null>(null)
-
-  const exampleCountryData = {
-    // Using multiple possible codes for better matching
-    USA: 35.2, // United States
-    US: 35.2,
-    "840": 35.2,
-
-    GBR: 18.7, // United Kingdom
-    GB: 18.7,
-    "826": 18.7,
-
-    CAN: 12.4, // Canada
-    CA: 12.4,
-    "124": 12.4,
-
-    DEU: 8.9, // Germany
-    DE: 8.9,
-    "276": 8.9,
-
-    AUS: 6.3, // Australia
-    AU: 6.3,
-    "036": 6.3,
-
-    FRA: 4.8, // France
-    FR: 4.8,
-    "250": 4.8,
-
-    JPN: 3.2, // Japan
-    JP: 3.2,
-    "392": 3.2,
-
-    BRA: 2.8, // Brazil
-    BR: 2.8,
-    "076": 2.8,
-
-    IND: 2.1, // India
-    IN: 2.1,
-    "356": 2.1,
-
-    MEX: 1.9, // Mexico
-    MX: 1.9,
-    "484": 1.9,
-
-    ZAF: 1.2, // South Africa
-    ZA: 1.2,
-    "710": 1.2,
-
-    EGY: 0.8, // Egypt
-    EG: 0.8,
-    "818": 0.8,
-
-    CHN: 0.6, // China
-    CN: 0.6,
-    "156": 0.6,
-
-    RUS: 0.4, // Russia
-    RU: 0.4,
-    "643": 0.4,
-
-    ESP: 2.5, // Spain
-    ES: 2.5,
-    "724": 2.5,
-
-    ITA: 2.2, // Italy
-    IT: 2.2,
-    "380": 2.2,
-
-    NLD: 1.8, // Netherlands
-    NL: 1.8,
-    "528": 1.8,
-
-    SWE: 1.5, // Sweden
-    SE: 1.5,
-    "752": 1.5,
-
-    NOR: 1.3, // Norway
-    NO: 1.3,
-    "578": 1.3,
-
-    ARG: 1.1, // Argentina
-    AR: 1.1,
-    "032": 1.1,
-  }
-
-  // Add the API fetch function before the existing dummy data generators
-  const fetchAnalytics = async (selectedPeriod: Period) => {
+  
+  // API fetch function
+  const fetchAnalytics = useCallback(async (selectedPeriod: Period) => {
     if (!websiteId) return // Don't fetch if no websiteId provided
 
     setLoading(true)
@@ -452,14 +376,14 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
     } finally {
       setLoading(false)
     }
-  }
+  }, [websiteId])
 
   // Add useEffect for API calls
   useEffect(() => {
     if (websiteId) {
       fetchAnalytics(timeRange)
     }
-  }, [websiteId, timeRange])
+  }, [websiteId, timeRange, fetchAnalytics])
 
   useEffect(() => {
     const checkMobile = () => {
@@ -470,29 +394,6 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
     window.addEventListener("resize", checkMobile)
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
-
-  const handlePeriodChange = (newPeriod: Period) => {
-    setTimeRange(newPeriod)
-  }
-
-  const parsePercentageChange = (changeStr: string): number => {
-    return Number.parseFloat(changeStr.replace("%", "")) || 0
-  }
-
-  const formatPeriodLabel = (period: Period): string => {
-    switch (period) {
-      case "SEVEN_DAYS":
-        return "7 days"
-      case "THIRTY_DAYS":
-        return "30 days"
-      case "NINETY_DAYS":
-        return "90 days"
-      case "ONE_YEAR":
-        return "1 year"
-      default:
-        return "30 days"
-    }
-  }
 
   // Update the period conversion function
   const convertPeriodToTimeRange = (period: Period): TimeRange => {
@@ -610,23 +511,6 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
       : apiData.users_chart
     : generateDailyData(getDaysFromRange(convertPeriodToTimeRange(timeRange)))
 
-  // Declare moderatorStats and topCommenters variables
-  const moderatorStats = [
-    { name: "Moderator A", actions: 100 },
-    { name: "Moderator B", actions: 80 },
-    { name: "Moderator C", actions: 60 },
-    { name: "Moderator D", actions: 40 },
-    { name: "Moderator E", actions: 20 },
-  ]
-
-  const topCommenters = [
-    { username: "Commenter A", comments: 200 },
-    { username: "Commenter B", comments: 150 },
-    { username: "Commenter C", comments: 100 },
-    { username: "Commenter D", comments: 50 },
-    { username: "Commenter E", comments: 25 },
-  ]
-
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
@@ -724,7 +608,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
                     key={metric}
                     size="sm"
                     variant={activeMetric === metric ? "default" : "outline"}
-                    onClick={() => setActiveMetric(metric as any)}
+                    onClick={() => setActiveMetric(metric as "comments" | "users")}
                     className="h-7 text-xs capitalize"
                   >
                     {metric}
@@ -783,7 +667,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
             <div className="space-y-3">
               {(() => {
                 if (apiData && Object.keys(apiData.top_moderators).length > 0) {
-                  return Object.entries(apiData.top_moderators).map(([rank, mod]: [string, any]) => (
+                  return Object.entries(apiData.top_moderators).map(([rank, mod]: [string, ModeratorData]) => (
                     <div key={rank} className="flex items-center justify-between p-3 rounded-md bg-muted/30">
                       <div className="flex items-center gap-3">
                         <div className="relative">
@@ -835,14 +719,16 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
             <div className="space-y-3">
               {(() => {
                 if (apiData && Object.keys(apiData.top_commenters).length > 0) {
-                  return Object.entries(apiData.top_commenters).map(([rank, commenter]: [string, any]) => (
+                  return Object.entries(apiData.top_commenters).map(([rank, commenter]: [string, CommenterData]) => (
                     <div key={rank} className="flex items-center justify-between p-3 rounded-md bg-muted/30">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full flex items-center justify-center overflow-hidden">
                           {commenter.user_pfp ? (
-                            <img
+                            <Image
                               src={commenter.user_pfp || "/placeholder.svg"}
                               alt=""
+                              width={32}
+                              height={32}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -946,7 +832,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
               <div className="text-2xl font-bold text-red-600">
                 {apiData && Object.keys(apiData.top_moderators_by_bans).length > 0
                   ? Object.values(apiData.top_moderators_by_bans).reduce(
-                      (sum: number, mod: any) => sum + (mod.amount_of_actions || 0),
+                      (sum: number, mod: ModeratorData) => sum + (mod.amount_of_actions || 0),
                       0,
                     )
                   : "No data"}
@@ -957,15 +843,15 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
               {(() => {
                 if (apiData && Object.keys(apiData.top_moderators_by_bans).length > 0) {
                   const moderators = Object.entries(apiData.top_moderators_by_bans).map(
-                    ([rank, mod]: [string, any]) => ({
+                    ([, mod]: [string, ModeratorData]) => ({
                       name: mod.user_display_name || "Unknown",
                       count: mod.amount_of_actions || 0,
                     }),
                   )
                   const maxCount = Math.max(...moderators.map((m) => m.count))
 
-                  return moderators.map((mod, index) => (
-                    <div key={index} className="space-y-2">
+                  return moderators.map((mod) => (
+                    <div key={mod.name} className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium">{mod.name}</span>
                         <span className="text-muted-foreground">{mod.count}</span>
@@ -1006,7 +892,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
               <div className="text-2xl font-bold text-yellow-600">
                 {apiData && Object.keys(apiData.top_moderators_by_mutes).length > 0
                   ? Object.values(apiData.top_moderators_by_mutes).reduce(
-                      (sum: number, mod: any) => sum + (mod.amount_of_actions || 0),
+                      (sum: number, mod: ModeratorData) => sum + (mod.amount_of_actions || 0),
                       0,
                     )
                   : "No data"}
@@ -1017,15 +903,15 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
               {(() => {
                 if (apiData && Object.keys(apiData.top_moderators_by_mutes).length > 0) {
                   const moderators = Object.entries(apiData.top_moderators_by_mutes).map(
-                    ([rank, mod]: [string, any]) => ({
+                    ([, mod]: [string, ModeratorData]) => ({
                       name: mod.user_display_name || "Unknown",
                       count: mod.amount_of_actions || 0,
                     }),
                   )
                   const maxCount = Math.max(...moderators.map((m) => m.count))
 
-                  return moderators.map((mod, index) => (
-                    <div key={index} className="space-y-2">
+                  return moderators.map((mod) => (
+                    <div key={mod.name} className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium">{mod.name}</span>
                         <span className="text-muted-foreground">{mod.count}</span>
@@ -1066,7 +952,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
               <div className="text-2xl font-bold text-orange-600">
                 {apiData && Object.keys(apiData.top_moderators_by_warns).length > 0
                   ? Object.values(apiData.top_moderators_by_warns).reduce(
-                      (sum: number, mod: any) => sum + (mod.amount_of_actions || 0),
+                      (sum: number, mod: ModeratorData) => sum + (mod.amount_of_actions || 0),
                       0,
                     )
                   : "No data"}
@@ -1077,15 +963,15 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
               {(() => {
                 if (apiData && Object.keys(apiData.top_moderators_by_warns).length > 0) {
                   const moderators = Object.entries(apiData.top_moderators_by_warns).map(
-                    ([rank, mod]: [string, any]) => ({
+                    ([, mod]: [string, ModeratorData]) => ({
                       name: mod.user_display_name || "Unknown",
                       count: mod.amount_of_actions || 0,
                     }),
                   )
                   const maxCount = Math.max(...moderators.map((m) => m.count))
 
-                  return moderators.map((mod, index) => (
-                    <div key={index} className="space-y-2">
+                  return moderators.map((mod) => (
+                    <div key={mod.name} className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="font-medium">{mod.name}</span>
                         <span className="text-muted-foreground">{mod.count}</span>
@@ -1156,7 +1042,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
                   <div className={`lg:col-span-1 ${isMobileView ? "col-span-1" : ""}`}>
                     <h4 className="font-medium mb-3">Top Countries</h4>
                     <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {countryList.map(({ country, percentage }, index) => (
+                      {countryList.map(({ country, percentage }) => (
                         <div key={country} className="flex items-center justify-between p-2 rounded-md bg-muted/30 hover:bg-muted/50 transition-colors">
                           <div className="flex items-center gap-2">
                             <div className="w-6 h-4 rounded-sm overflow-hidden flex items-center justify-center">
@@ -1178,46 +1064,17 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
                   {!isMobileView && (
                     <div className="lg:col-span-2">
                       <div className="relative w-full h-64 sm:h-80 overflow-hidden rounded-lg border">
-                        {/* Custom Zoom Controls */}
-                        <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setMapZoom(Math.min(mapZoom + 0.2, 2))}
-                            className="h-8 w-8 p-0 bg-white/80 hover:bg-white"
-                          >
-                            <ZoomIn className="h-4 w-4 text-black" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setMapZoom(Math.max(mapZoom - 0.2, 0.5))}
-                            className="h-8 w-8 p-0 bg-white/80 hover:bg-white"
-                          >
-                            <ZoomOut className="h-4 w-4 text-black" />
-                          </Button>
-                        </div>
-                        {/* Fixed container for zoom */}
-                        <div className="w-full h-full overflow-hidden">
-                          <div
-                            className="w-full h-full"
-                            style={{
-                              transform: `scale(${mapZoom})`,
-                              transformOrigin: "center",
-                              transition: "transform 0.3s ease",
-                            }}
-                          >
-                            <WorldMap
-                              data={Object.fromEntries(
-                                Object.entries(countryData).map(([country, percentage]) => [
-                                  country,
-                                  typeof percentage === "string"
-                                    ? Number.parseFloat(percentage.replace("%", ""))
-                                    : percentage,
-                                ])
-                              )}
-                            />
-                          </div>
+                        <div className="w-full h-full">
+                          <WorldMap
+                            data={Object.fromEntries(
+                              Object.entries(countryData).map(([country, percentage]) => [
+                                country,
+                                typeof percentage === "string"
+                                  ? Number.parseFloat(percentage.replace("%", ""))
+                                  : percentage,
+                              ])
+                            )}
+                          />
                         </div>
                       </div>
                     </div>

@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Shield, Ban, Clock, AlertTriangle, Info, Plus, X, Eye, Heart, ThumbsUp } from 'lucide-react';
+import { Settings, Shield, Ban, AlertTriangle, Info, Plus, X, Eye, Heart } from 'lucide-react';
 import ThemePreview from './ThemePreview';
 
 interface SiteSettingsDashboardProps {
@@ -19,6 +19,12 @@ interface AutoActionRule {
   id: string;
   words: string;
   action: 'delete' | 'ban-1d' | 'ban-7d' | 'ban-14d' | 'ban-28d' | 'ban-permanent';
+}
+
+interface RuleData {
+  id?: string;
+  words: string;
+  action: string;
 }
 
 type SettingsTab = 'general' | 'automod' | 'appearance' | 'reactions';
@@ -35,11 +41,6 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
   const [badWordFilterEnabled, setBadWordFilterEnabled] = useState(true);
   const [spamFilterEnabled, setSpamFilterEnabled] = useState(true);
   
-  // Reactions Settings
-  const [reactionsEnabled, setReactionsEnabled] = useState(true);
-  const [allowedReactions, setAllowedReactions] = useState(['like', 'love', 'laugh']);
-  const [reactionCooldown, setReactionCooldown] = useState(5);
-
   // Selected theme
   const [selectedTheme, setSelectedTheme] = useState<'light' | 'dark'>('light');
 
@@ -85,15 +86,6 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
     'ban-permanent': 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
   };
 
-  const reactionOptions = [
-    { id: 'like', label: '👍 Like', emoji: '👍' },
-    { id: 'love', label: '❤️ Love', emoji: '❤️' },
-    { id: 'laugh', label: '😂 Laugh', emoji: '😂' },
-    { id: 'wow', label: '😮 Wow', emoji: '😮' },
-    { id: 'sad', label: '😢 Sad', emoji: '😢' },
-    { id: 'angry', label: '😠 Angry', emoji: '😠' },
-  ];
-
   // load settings
   useEffect(() => {
     const fetch_and_load_data = async () => {
@@ -134,13 +126,13 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
         }
 
         if (Array.isArray(data.auto_action_rules) && data.auto_action_rules.every(
-          (rule: any) =>
+          (rule: RuleData) =>
             typeof rule === "object" &&
             typeof rule.words === "string" &&
             typeof rule.action === "string"
         )) {
           setAutoActionRules(
-            data.auto_action_rules.map((rule: any, idx: number) => ({
+            data.auto_action_rules.map((rule: RuleData, idx: number) => ({
               id: rule.id || String(idx + 1),
               words: rule.words,
               action: rule.action,
@@ -170,14 +162,6 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
 
   const removeRule = (id: string) => {
     setAutoActionRules(autoActionRules.filter(rule => rule.id !== id));
-  };
-
-  const toggleReaction = (reactionId: string) => {
-    if (allowedReactions.includes(reactionId)) {
-      setAllowedReactions(allowedReactions.filter(id => id !== reactionId));
-    } else {
-      setAllowedReactions([...allowedReactions, reactionId]);
-    }
   };
 
   const saveSettings = () => {
@@ -410,7 +394,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
                     <div className="flex items-start gap-2">
                       <Info className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
                       <p className="text-xs text-yellow-800 dark:text-yellow-200">
-                        Auto-flagging is disabled. Individual filters won't work until you enable auto-flagging.
+                        Auto-flagging is disabled. Individual filters won&apos;t work until you enable auto-flagging.
                       </p>
                     </div>
                   </div>
@@ -627,7 +611,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
                   <div className="flex items-start gap-2">
                     <Info className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                     <p className="text-xs text-blue-800 dark:text-blue-200">
-                      Reactions are disabled. Users won't be able to react to comments with emojis.
+                      Reactions are disabled. Users won&apos;t be able to react to comments with emojis.
                     </p>
                   </div>
                 </div>

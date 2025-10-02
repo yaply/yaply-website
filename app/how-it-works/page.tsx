@@ -1,12 +1,9 @@
 "use client";
 
 import { Suspense } from "react";
-import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, ExternalLink, Server, Globe, Database, Shield } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { MobileNav } from "@/components/mobile-nav"
 import { Header } from "@/components/Header";
 
 export default function HowItWorksPage() {
@@ -48,7 +45,7 @@ export default function HowItWorksPage() {
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <Globe className="h-3 w-3 text-primary" />
                       </div>
-                      <span>It loads asynchronously, so it doesn't block your page</span>
+                      <span>It loads asynchronously, so it doesn&apos;t block your page</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -90,7 +87,7 @@ export default function HowItWorksPage() {
                     <div className="text-center space-y-2">
                       <Server className="h-10 md:h-12 w-10 md:w-12 text-primary/50 mx-auto" />
                       <p className="text-sm text-muted-foreground">
-                        Yaply's cloud infrastructure processes and serves comments
+                        Yaply&apos;s cloud infrastructure processes and serves comments
                       </p>
                     </div>
                   </div>
@@ -136,7 +133,7 @@ export default function HowItWorksPage() {
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <Database className="h-3 w-3 text-primary" />
                       </div>
-                      <span>Comments appear in real-time as they're posted</span>
+                      <span>Comments appear in real-time as they&apos;re posted</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -225,7 +222,7 @@ export default function HowItWorksPage() {
                       <div>
                         <h3 className="font-medium">Script identifies your site</h3>
                         <p className="text-muted-foreground text-sm">
-                          Using your unique site ID, it connects to Yaply's servers
+                          Using your unique site ID, it connects to Yaply&apos;s servers
                         </p>
                       </div>
                     </li>
@@ -258,7 +255,7 @@ export default function HowItWorksPage() {
                       <div>
                         <h3 className="font-medium">Users interact with comments</h3>
                         <p className="text-muted-foreground text-sm">
-                          All interactions are processed by Yaply's servers, not your website
+                          All interactions are processed by Yaply&apos;s servers, not your website
                         </p>
                       </div>
                     </li>
@@ -270,7 +267,7 @@ export default function HowItWorksPage() {
             <div className="mt-12 md:mt-16 text-center">
               <h2 className="text-xl md:text-2xl font-bold mb-4">Ready to add Yaply to your website?</h2>
               <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-                It only takes a few minutes to set up, and it's completely free.
+                It only takes a few minutes to set up, and it&apos;s completely free.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" className="px-8 w-full sm:w-auto">

@@ -3,7 +3,39 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from "rehype-raw";
 import { sanitizeComment } from '@/hooks/use-sanitize-comment';
 import { useState } from 'react';
-import { Element } from 'hast';
+
+// Separate component for inline spoiler to properly use hooks
+const InlineSpoiler = ({ children, ...htmlProps }: { children?: React.ReactNode; [key: string]: unknown }) => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  let spanClassName = 'cursor-pointer';
+  let spanStyle: React.CSSProperties = {};
+
+  if (isVisible) {
+    // Revealed state: no extra padding, no special background, allow text selection
+    spanClassName += ' bg-transparent text-inherit';
+  } else {
+    // Hidden state: add padding, background, rounding, and prevent text selection
+    spanClassName += ' bg-gray-500 text-gray-500 dark:bg-gray-700 dark:text-gray-700 select-none px-1 rounded';
+    // Apply box-decoration-break for multi-line hidden spoilers to have rounded fragments
+    spanStyle = {
+      WebkitBoxDecorationBreak: 'clone', // For Safari and older Chrome/Edge
+      boxDecorationBreak: 'clone',     // Standard property
+    };
+  }
+
+  return (
+    <span
+      onClick={() => setIsVisible(!isVisible)}
+      title={isVisible ? "Click to hide spoiler" : "Click to reveal spoiler"}
+      className={spanClassName}
+      style={spanStyle}
+      {...htmlProps} // Spread remaining HTML attributes
+    >
+      {children}
+    </span>
+  );
+};
 
 interface MarkdownRendererProps {
   content: string;
@@ -18,8 +50,8 @@ interface MarkdownRendererProps {
 const preprocessInlineSpoilers = (markdown: string): string => {
   // This regex looks for ||text|| and replaces it.
   // It captures the text between the double pipes.
-  // Using a non-greedy match (.+?) and the 's' (dotall) flag to handle multiple spoilers on one line and across multiple lines.
-  return markdown.replace(/\|\|(.+?)\|\|/gs, '<inline-spoiler>$1</inline-spoiler>');
+  // Using a non-greedy match (.+?) to handle multiple spoilers on one line
+  return markdown.replace(/\|\|(.+?)\|\|/g, '<inline-spoiler>$1</inline-spoiler>');
 };
 
 const injectMarkHighlights = (
@@ -81,57 +113,29 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, mar
         rehypePlugins={[rehypeRaw]}
         components={{
           // ... (other components like p, a, code, etc.) ...
-          p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
-          a: ({node, ...props}) => <a className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
-          code: ({node, inline, ...props}) =>
-            inline
+          p: ({ ...props }) => <p className="mb-2 last:mb-0" {...props} />,
+          a: ({ ...props }) => <a className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
+          code: ({ ...props }) => {
+            const inline = 'inline' in props ? props.inline as boolean : false;
+            return inline
               ? <code className="bg-foreground-hover px-1 py-0.5 rounded text-sm font-mono" {...props} />
-              : <code className="block bg-foreground-hover p-2 rounded text-sm font-mono my-2 overflow-x-auto" {...props} />,
-          blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-border pl-4 italic text-text-secondary my-2" {...props} />,
-          ul: ({node, ...props}) => <ul className="list-disc pl-6 mb-2" {...props} />,
-          ol: ({node, ...props}) => <ol className="list-decimal pl-6 mb-2" {...props} />,
-          li: ({node, ...props}) => <li className="mb-1" {...props} />,
-          strong: ({node, ...props}) => <strong className="font-bold" {...props} />,
-          em: ({node, ...props}) => <em className="italic" {...props} />,
-          hr: ({node, ...props}) => <hr className="my-4 border-border" {...props} />,
-          // Add component for the custom 'inline-spoiler' tag
-          'inline-spoiler': ({ node, children, ...htmlProps }: { node: Element; children?: React.ReactNode; [key: string]: any }) => {
-            const [isVisible, setIsVisible] = useState(false);
-
-            let spanClassName = 'cursor-pointer';
-            let spanStyle: React.CSSProperties = {};
-
-            if (isVisible) {
-              // Revealed state: no extra padding, no special background, allow text selection
-              spanClassName += ' bg-transparent text-inherit';
-            } else {
-              // Hidden state: add padding, background, rounding, and prevent text selection
-              spanClassName += ' bg-gray-500 text-gray-500 dark:bg-gray-700 dark:text-gray-700 select-none px-1 rounded';
-              // Apply box-decoration-break for multi-line hidden spoilers to have rounded fragments
-              spanStyle = {
-                WebkitBoxDecorationBreak: 'clone', // For Safari and older Chrome/Edge
-                boxDecorationBreak: 'clone',     // Standard property
-              };
-            }
-
-            return (
-              <span
-                onClick={() => setIsVisible(!isVisible)}
-                title={isVisible ? "Click to hide spoiler" : "Click to reveal spoiler"}
-                className={spanClassName}
-                style={spanStyle}
-                {...htmlProps} // Spread remaining HTML attributes
-              >
-                {children}
-              </span>
-            );
+              : <code className="block bg-foreground-hover p-2 rounded text-sm font-mono my-2 overflow-x-auto" {...props} />;
           },
-          mark: ({ node, children, ...htmlProps }) => (
+          blockquote: ({ ...props }) => <blockquote className="border-l-4 border-border pl-4 italic text-text-secondary my-2" {...props} />,
+          ul: ({ ...props }) => <ul className="list-disc pl-6 mb-2" {...props} />,
+          ol: ({ ...props }) => <ol className="list-decimal pl-6 mb-2" {...props} />,
+          li: ({ ...props }) => <li className="mb-1" {...props} />,
+          strong: ({ ...props }) => <strong className="font-bold" {...props} />,
+          em: ({ ...props }) => <em className="italic" {...props} />,
+          hr: ({ ...props }) => <hr className="my-4 border-border" {...props} />,
+          // Add component for the custom 'inline-spoiler' tag
+          'inline-spoiler': InlineSpoiler,
+          mark: ({ children, ...htmlProps }: { children?: React.ReactNode; [key: string]: unknown }) => (
             <mark className="bg-yellow-300 dark:bg-yellow-600 text-black dark:text-white px-1 rounded" {...htmlProps}>
               {children}
             </mark>
           ),
-        }}
+        } as Record<string, React.ComponentType<Record<string, unknown>>>}
       >
         {sanitized}
       </ReactMarkdown>

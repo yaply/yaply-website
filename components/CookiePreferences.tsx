@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { X, Cookie, Shield, BarChart, Target } from 'lucide-react';
+import { Cookie, Shield, BarChart, Target } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -15,7 +15,6 @@ import {
 interface CookiePreferencesProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  triggerSource?: 'banner' | 'footer' | 'settings';
 }
 
 interface CookieSettings {
@@ -25,7 +24,7 @@ interface CookieSettings {
   functional: boolean;
 }
 
-export function CookiePreferences({ isOpen, onOpenChange, triggerSource = 'footer' }: CookiePreferencesProps) {
+export function CookiePreferences({ isOpen, onOpenChange }: CookiePreferencesProps) {
   const [settings, setSettings] = useState<CookieSettings>({
     necessary: true, // Always true, can't be disabled
     analytics: false,
@@ -97,7 +96,7 @@ export function CookiePreferences({ isOpen, onOpenChange, triggerSource = 'foote
             Cookie Preferences
           </DialogTitle>
           <DialogDescription>
-            We use cookies to enhance your experience. Choose which cookies you'd like to allow.
+            We use cookies to enhance your experience. Choose which cookies you&apos;d like to allow.
           </DialogDescription>
         </DialogHeader>
 

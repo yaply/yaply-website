@@ -1,14 +1,12 @@
 "use client"
 
 import { useState, useMemo, Suspense } from "react"
-import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { ArrowRight, Search, Book, Settings, Shield, Code, MessageSquare, HelpCircle, ExternalLink } from "lucide-react"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import { Header } from "@/components/Header"
-import { Footer } from "@/components/Footer"
 
 const helpCategories = [
   {
@@ -184,17 +182,6 @@ const helpCategories = [
 export default function HelpPage() {
   const [searchQuery, setSearchQuery] = useState("")
 
-  // Flatten all articles for searching
-  const allArticles = useMemo(() => {
-    return helpCategories.flatMap((category) =>
-      category.articles.map((article) => ({
-        ...article,
-        category: category.title,
-        categoryIcon: category.icon,
-      })),
-    )
-  }, [])
-
   // Filter articles based on search query
   const filteredCategories = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -253,7 +240,7 @@ export default function HelpPage() {
                 {/* Search Results Count */}
                 {showSearchResults && (
                   <p className="text-sm text-muted-foreground">
-                    {filteredCategories.reduce((acc, cat) => acc + cat.articles.length, 0)} results for "{searchQuery}"
+                    {filteredCategories.reduce((acc, cat) => acc + cat.articles.length, 0)} results for &quot;{searchQuery}&quot;
                   </p>
                 )}
               </div>
@@ -370,7 +357,7 @@ export default function HelpPage() {
               <div className="mt-20 text-center bg-muted/30 rounded-xl p-12">
                 <h2 className="text-2xl md:text-3xl font-bold mb-6">Still need help?</h2>
                 <p className="text-muted-foreground mb-8 max-w-xl mx-auto text-lg">
-                  Can't find what you're looking for? Our support team is here to help.
+                  Can&apos;t find what you&apos;re looking for? Our support team is here to help.
                 </p>
                 <Button size="lg" className="px-8" asChild>
                   <Link href="/contact">

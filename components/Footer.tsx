@@ -79,7 +79,6 @@ export function Footer() {
       <CookiePreferences 
         isOpen={isCookieModalOpen} 
         onOpenChange={setIsCookieModalOpen}
-        triggerSource="footer"
       />
     </>
   );

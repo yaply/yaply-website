@@ -170,7 +170,7 @@ export default function CreateWebsitePage() {
             }));
             setDisableSubmitButton(true);
           }
-          } catch (err) {
+          } catch {
           // Optionally handle error
           }
         }
@@ -190,7 +190,7 @@ export default function CreateWebsitePage() {
             }));
             setDisableSubmitButton(true);
           }
-          } catch (err) {
+          } catch {
           // Optionally handle error
           }
         }
@@ -237,7 +237,7 @@ export default function CreateWebsitePage() {
         }
 
         router.push(`/dashboard/${formData.websiteId.trim()}?onboarding=true`);
-      } catch (err) {
+      } catch {
         setSubmitError("Something went wrong, try again later.");
       }
     }
@@ -271,7 +271,7 @@ export default function CreateWebsitePage() {
           <div>
             <h1 className="text-3xl font-bold mb-2">Create New Website</h1>
             <p className="text-muted-foreground">
-              Set up a new website to start managing with Yaply. We're so excited to have you!
+              Set up a new website to start managing with Yaply. We&apos;re so excited to have you!
             </p>
           </div>
 

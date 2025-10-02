@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
-import { Copy, Check, ExternalLink, X, Code, Globe, Palette } from 'lucide-react';
+import { Copy, Check, X, Code, Globe, Palette } from 'lucide-react';
 
 interface IntegrationGuideProps {
   isActive: boolean;
@@ -13,7 +13,7 @@ interface IntegrationGuideProps {
   websiteId: string;
 }
 
-export function IntegrationGuide({ isActive, onClose, websiteName, websiteId }: IntegrationGuideProps) {
+export function IntegrationGuide({ isActive, onClose, websiteId }: IntegrationGuideProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 

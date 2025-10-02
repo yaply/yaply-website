@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import Image from 'next/image';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Download, Share2, ExternalLink, X } from 'lucide-react';
@@ -122,12 +123,16 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
           </button>
 
           {/* Image */}
-          <img
-            src={imageUrl}
-            alt="Enlarged attachment"
-            className="block max-w-[95vw] max-h-[85vh] rounded-lg shadow-2xl"
-            style={{ objectFit: 'contain' }}
-          />
+          <div className="relative block max-w-[95vw] max-h-[85vh]">
+            <Image
+              src={imageUrl}
+              alt="Enlarged attachment"
+              width={800}
+              height={600}
+              className="rounded-lg shadow-2xl"
+              style={{ objectFit: 'contain', maxWidth: '95vw', maxHeight: '85vh' }}
+            />
+          </div>
 
           {/* Control Bar */}
           <motion.div

@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { MarkdownRenderer } from "./markdown-renderer";
 import { RiEyeCloseLine } from "react-icons/ri";
-import { Donegal_One } from "next/font/google";
+import Image from "next/image";
 
 interface CommentType {
     id: string,
@@ -112,9 +112,11 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                 >
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-foreground-hover flex items-center justify-center">
                     {userData.user_pfp ? (
-                        <img
+                        <Image
                             src={userData.user_pfp}
                             alt="User Profile"
+                            width={40}
+                            height={40}
                             className="w-full h-full rounded-full object-cover"
                         />
                     ) : (
@@ -228,9 +230,11 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                         </div>
                       </motion.div>
                     )}
-                    <img
+                    <Image
                       src={comment.attachment}
                       alt="Attachment"
+                      width={400}
+                      height={256}
                       className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
                         comment.attachment_is_spoiler && !isSpoilerRevealed ? 'blur-sm scale-105' : 'blur-0 scale-100'
                       } ${

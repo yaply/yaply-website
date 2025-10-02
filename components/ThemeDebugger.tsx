@@ -5,7 +5,7 @@ import React, { useEffect } from 'react';
 import { useTheme } from 'next-themes';
 
 const ThemeDebugger = () => {
-  const { theme, systemTheme, resolvedTheme, setTheme } = useTheme();
+  const { theme, systemTheme, resolvedTheme } = useTheme();
 
   useEffect(() => {
     console.log('--- ThemeDebugger ---');

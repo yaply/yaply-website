@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, useRef, Suspense } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import { Header } from "@/components/Header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -15,10 +14,11 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
-import { Flag, Trash2, AlertTriangle, UserX, ChevronLeft, ChevronRight, CheckCircle, Search, Clock } from "lucide-react";
+import { Flag, Trash2, AlertTriangle, UserX, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import { RiEyeCloseLine } from 'react-icons/ri';
 import { ImageModal } from "@/components/image-modal";
+import Image from "next/image";
 
 type Report = {
   report_id: string;
@@ -56,6 +56,13 @@ type Report = {
       user_pfp?: string;
     }
   }
+};
+
+type Warning = {
+  text?: string;
+  comment_content?: string;
+  comment_attachment?: string;
+  created_at?: string;
 };
 
 export default function AdminReportsPage() {
@@ -101,9 +108,7 @@ export default function AdminReportsPage() {
 
   const [isWarningHistoryDialogOpen, setIsWarningHistoryDialogOpen] = useState(false);
   const [processingWarningHistory, setProcessingWarningHistory] = useState(false);
-  const [warningHistory, setWarningHistory] = useState<any[]>([]);
-
-  const searchRef = useRef<HTMLInputElement | null>(null);
+  const [warningHistory, setWarningHistory] = useState<Warning[]>([]);
 
   const [modalImage, setModalImage] = useState<string | null>(null);
 
@@ -362,7 +367,7 @@ export default function AdminReportsPage() {
             </div>
               TO BE IMPLEMENTED */}
             <div className="w-full sm:w-[180px]">
-              <Select value={typeFilter} onValueChange={(v: any) => { setTypeFilter(v); setPage(1); }}>
+              <Select value={typeFilter} onValueChange={(v: "all" | "tos" | "underage" | "donotagree") => { setTypeFilter(v); setPage(1); }}>
                 <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>
@@ -456,11 +461,11 @@ export default function AdminReportsPage() {
                             className={`
                               inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full 
                               whitespace-nowrap flex-shrink-0 self-start
-                              'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100'
+                              bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100
                             `}
                           >
                             <Clock className="mr-1 h-3.5 w-3.5" />
-                            Pending | Comment won't be visible to users
+                            Pending | Comment won&apos;t be visible to users
                           </span>
                         )}
                       </div>
@@ -495,9 +500,11 @@ export default function AdminReportsPage() {
                             </div>
                           </div>
                         )}
-                        <img
+                        <Image
                           src={r.comment.attachment}
                           alt="Attachment"
+                          width={256}
+                          height={256}
                           className={`block max-w-full max-h-64 rounded-lg shadow-md transition-filter duration-300 ${
                             r.comment.attachment_is_spoiler && !isSpoilerRevealed[Number(r.comment.id)] ? 'blur-sm scale-105' : 'blur-0 scale-100'
                           } ${
@@ -738,9 +745,11 @@ export default function AdminReportsPage() {
                     )}
                     {warning.comment_attachment && (
                       <div className="mt-2 pb-2 relative max-w-full max-h-64 inline-block overflow-hidden rounded-lg">
-                      <img
+                      <Image
                         src={warning.comment_attachment}
                         alt="Attachment"
+                        width={256}
+                        height={256}
                         className="block max-w-full max-h-64 rounded-lg shadow-md cursor-pointer"
                         style={{ objectFit: "contain" }}
                         onClick={() => {

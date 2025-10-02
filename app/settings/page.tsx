@@ -1,10 +1,12 @@
 "use client";
 
 import { Header } from '@/components/Header';
-import { useState, ReactNode, useRef, useEffect, Suspense } from 'react';
+import React, { useState, ReactNode, useRef, useEffect, Suspense, useMemo, useCallback, memo } from 'react';
+import Image from 'next/image';
 import { User, Shield, LockKeyhole, LucideIcon, Palette, Sparkles, Eye, Crown, User2Icon } from 'lucide-react';
 import { toast } from 'react-toastify';
 import PurchaseButton from '@/components/purchase-button';
+import { useSearchParams } from 'next/navigation';
 
 interface SettingsNavItem {
   name: string;
@@ -26,10 +28,10 @@ const handleOAuthLogin = (provider: string, email: string | null) => {
 };
 
 const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
-  const [name, setName] = useState(userData?.userDisplayName || '');
+  const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [avatar, setAvatar] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState(userData?.userPfp || 'https://avatar.vercel.sh/leerob');
+  const [avatarPreview, setAvatarPreview] = useState('https://avatar.vercel.sh/leerob');
   const bio__before = useRef<string | undefined>("");
 
   // New state for paid user and customizations
@@ -39,14 +41,23 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   const [glowColor, setGlowColor] = useState('#ffffff');
   const [glowAnimation, setGlowAnimation] = useState('none');
 
+  const initialDataLoaded = useRef(false);
+
   useEffect(() => {
+    if (!userData || initialDataLoaded.current) return;
+    
+    // Set initial values only once
+    setName(userData.userDisplayName || '');
+    setAvatarPreview(userData.userPfp || 'https://avatar.vercel.sh/leerob');
+    
+    // Fetch additional bio data
     const fetchUserBio = async () => {
       const request = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/bio`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ username: userData?.userName }),
+        body: JSON.stringify({ username: userData.userName }),
         credentials: "include",
       });
   
@@ -64,6 +75,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     };
   
     fetchUserBio();
+    initialDataLoaded.current = true;
   }, [userData]);
 
   const [formChanged, setFormChanged] = useState(false);
@@ -73,20 +85,18 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setName(userData?.userDisplayName || '');
-    setAvatarPreview(userData?.userPfp || 'https://avatar.vercel.sh/leerob');
-  }, [userData]);
-
-  useEffect(() => {
     console.log("New bio: ", bio);
   }, [bio])
 
-  const handleInputChange = (field: 'name' | 'bio', value: string) => {
+  const handleInputChange = useCallback((field: 'name' | 'bio', value: string) => {
     setFormChanged(true);
-    if (field === 'name') setName(value);
-    if (field === 'bio') setBio(value);
+    if (field === 'name') {
+      setName(value);
+    } else if (field === 'bio') {
+      setBio(value);
+    }
     setErrors((prev) => ({ ...prev, [field]: '' }));
-  };
+  }, [setName, setBio]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -196,7 +206,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
           toast.warn(refreshError);
         }
       }
-    } catch (err) {
+    } catch {
       const catchMessage = 'Something went wrong. Please try again later.';
       setSaveError(catchMessage);
       toast.error(catchMessage);
@@ -235,7 +245,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
           {/* Avatar Section */}
           <div className="flex flex-col items-center space-y-4">
             <span className="relative flex h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-border">
-              <img className="aspect-square h-full w-full object-cover" alt="User avatar" src={avatarPreview} />
+              <Image className="aspect-square h-full w-full object-cover" alt="User avatar" src={avatarPreview} width={64} height={64} />
             </span>
             <button
               type="button"
@@ -341,7 +351,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
               </div>
               <div className="flex items-center space-x-4">
                 <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-full border border-border">
-                  <img className="aspect-square h-full w-full object-cover" alt="Preview avatar" src={avatarPreview} />
+                  <Image className="aspect-square h-full w-full object-cover" alt="Preview avatar" src={avatarPreview} width={48} height={48} />
                 </span>
                 <div>
                   <span style={previewStyle} className={`text-xl font-semibold ${animationClass}`}>
@@ -476,9 +486,12 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
   );
 };
 
+// Memoize ProfileSettings to prevent unnecessary re-renders
+const MemoizedProfileSettings = memo(ProfileSettings);
+
 
 const AccountSettings = ({ userData }: { userData?: { userName?: string | null } }) => { // Assuming userData might be passed for username
-  const [username, setUsername] = useState<string | null>(userData?.userName || null);
+  const [username] = useState<string | null>(userData?.userName || null);
   const [email, setEmail] = useState<string | null>(null);
 
   const [oauthProvider, setOauthProvider] = useState<string | null>(null);
@@ -573,7 +586,7 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
           toast.warn(refreshError);
         }
       }
-    } catch (err) {
+    } catch {
       const catchMessage = 'Something went wrong. Please try again later.';
       setErrors(catchMessage);
       toast.error(catchMessage);
@@ -587,7 +600,6 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
   const [showDeleteConfirm2, setShowDeleteConfirm2] = useState(false);
   const [passwordForDeletion, setPasswordForDeletion] = useState('');
   const [deleteError, setDeleteError] = useState('');
-  const currentUsername = userData?.userName || "failed to fetch username";
 
   const handleDeleteInitiate = () => {
     setDeleteError('');
@@ -618,8 +630,8 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
         setDeleteError(errorMessage);
       }
 
-    } catch (error: any) {
-      const deleteErrorMessage = error.message || 'Could not delete account.';
+    } catch (error: unknown) {
+      const deleteErrorMessage = error instanceof Error ? error.message : 'Could not delete account.';
       setDeleteError(deleteErrorMessage); // For inline error in the modal
     }
   };
@@ -723,7 +735,12 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
             <div className="pt-2">
               <button
                 type="button"
-                className="w-full sm:w-auto px-3 py-1.5 bg-primary text-primary-foreground font-medium rounded-md hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                disabled={disableSave || !passwordFormChanged}
+                className={`w-full sm:w-auto px-3 py-1.5 font-medium rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                  disableSave || !passwordFormChanged 
+                    ? 'bg-muted text-muted-foreground cursor-not-allowed' 
+                    : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                }`}
                 onClick={handlePasswordSubmit}
               >
                 Save New Password
@@ -898,12 +915,12 @@ const BlockingSettings = () => {
         <div>
           <h3 className="text-lg font-medium">Blocking</h3>
           <p className="text-sm text-muted-foreground">
-            When you block someone, that person can no longer follow or message you, and you won't see their notifications.
+            When you block someone, that person can no longer follow or message you, and you won&apos;t see their notifications.
           </p>
         </div>
         <div>
           <p className="text-sm text-foreground">
-            You aren't blocking anyone right now.
+            You aren&apos;t blocking anyone right now.
           </p>
           {/* Future: Add a way to search for users to block or see a list of blocked users */}
         </div>
@@ -981,9 +998,11 @@ const CosmeticSettings = ({ userData }: { userData: { userId: string; userName?:
             {/* User avatar */}
             <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
               {userData.userPfp ? (
-                <img
+                <Image
                   src={userData.userPfp}
                   alt="User Profile"
+                  width={40}
+                  height={40}
                   className="w-full h-full rounded-full object-cover"
                 />
               ) : (
@@ -1098,6 +1117,7 @@ const CosmeticSettings = ({ userData }: { userData: { userId: string; userName?:
 }
 
 export default function SettingsPage() {
+  const searchParams = useSearchParams();
   const [userData, setUserData] = useState<{
     userId: string;
     userName?: string | null;
@@ -1112,12 +1132,12 @@ export default function SettingsPage() {
     }
   }, [receivedData]);
 
-  const settingsNavItems: SettingsNavItem[] = [
-    { name: 'Profile', icon: User, content: <ProfileSettings userData={userData} /> },
+  const settingsNavItems: SettingsNavItem[] = useMemo(() => [
+    { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData} /> },
     { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData} /> },
     { name: 'Cosmetics', icon: User2Icon, content: <CosmeticSettings userData={userData} /> },
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
-  ];
+  ], [userData]);
 
   const [activeSetting, setActiveSetting] = useState<string>(settingsNavItems[0].name);
 
@@ -1125,17 +1145,18 @@ export default function SettingsPage() {
   // If "tab" exists in the URL, set the activeSetting accordingly
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    // Clear the params after accessing
-    window.history.replaceState({}, document.title, window.location.pathname);
-    const tab = params.get("tab");
+    const tab = searchParams.get("tab");
 
-    if (tab?.toLocaleLowerCase() === "edit") {
-      setActiveSetting('Profile');
-    } else if (tab?.toLocaleLowerCase() === "manage") {
-      setActiveSetting('Account');
+    if (tab) {
+      if (tab.toLocaleLowerCase() === "edit") {
+        setActiveSetting('Profile');
+      } else if (tab.toLocaleLowerCase() === "manage") {
+        setActiveSetting('Account');
+      }
+      // Clear the params after using them to avoid issues on re-renders
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [settingsNavItems]);
+  }, [searchParams]); // Add searchParams to dependency array
 
   return (
     <div className="flex flex-col min-h-screen">

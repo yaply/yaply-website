@@ -2,6 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle } from 'lucide-react';
@@ -67,7 +68,7 @@ export default function DashboardPage() {
         } else {
           setManagedWebsites([]);
         }
-      } catch (err) {
+      } catch {
         setManagedWebsites([]);
       }
     };
@@ -89,7 +90,7 @@ export default function DashboardPage() {
         if (res.ok) {
           setModInvites(data.result);
         }
-      } catch (err) {
+      } catch {
         // if error, ignore
       }
     };
@@ -122,7 +123,7 @@ export default function DashboardPage() {
       if (res.ok) {
         window.location.reload();
       }
-    } catch (err) {
+    } catch {
       // Ignore errors
     }
   }
@@ -267,9 +268,11 @@ export default function DashboardPage() {
                         )}
                       </div>
                       <div className="ml-4 flex-shrink-0">
-                        <img
+                        <Image
                           src={invite.owner.user_pfp || `https://ui-avatars.com/api/?name=${invite.owner.user_name?.charAt(0).toUpperCase() || 'U'}&background=6366f1&color=fff&size=48`}
-                          alt={`${invite.owner.user_display_name || invite.owner.user_name}'s avatar`}
+                          alt={`${invite.owner.user_display_name || invite.owner.user_name}&apos;s avatar`}
+                          width={40}
+                          height={40}
                           className="h-10 w-10 rounded-full object-cover border-2 border-background shadow-sm"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
