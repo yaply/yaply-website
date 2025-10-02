@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toaster"
 import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -64,6 +65,7 @@ export default function RootLayout({
             pauseOnHover
             theme="colored"
           />
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

@@ -4,7 +4,7 @@ import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowRight, Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown } from "lucide-react"
+import { ArrowRight, Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown, Clock, HardDrive, Rocket } from "lucide-react"
 import { AnimatedBackground } from "@/components/animated-background"
 import { FloatingComments } from "@/components/floating-comments"
 import { TypingAnimation } from "@/components/typing-animation"
@@ -193,18 +193,29 @@ export default function Home() {
       <div className="lg:sticky top-20">
         <div className="bg-gradient-to-br from-[hsl(var(--secondary)/0.8)] to-[hsl(var(--card)/0.95)] dark:from-[hsl(var(--secondary)/0.06)] dark:to-[hsl(var(--card)/0.02)] p-8 rounded-xl shadow-lg h-[400px] flex items-center justify-center">
           {activeStep === 1 && (
-            <div className="text-center text-[hsl(var(--muted-foreground))]">
-              <p className="mb-3">
-                Yaply loads in under 2 seconds.
-              </p>
+            <div className="text-center space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-center gap-3 text-green-600 dark:text-green-400">
+                  <Rocket className="h-6 w-6" />
+                  <span className="text-lg font-semibold">Lightning Fast</span>
+                </div>
 
-              <div className="rounded-lg h-40 w-full flex flex-col items-center justify-center space-y-2">
-                <span className="text-sm">
-                  The embed script is just under 10KB.
-                </span>
-                <span className="text-sm">
-                  Yaply will not slow down your website at all.
-                </span>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
+                    <Clock className="h-5 w-5 text-blue-500" />
+                    <span className="font-medium">Loads in under 2 seconds</span>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
+                    <HardDrive className="h-5 w-5 text-purple-500" />
+                    <span className="font-medium">Just 10KB embed script</span>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
+                    <Zap className="h-5 w-5 text-yellow-500" />
+                    <span className="font-medium">Zero performance impact</span>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -250,18 +261,22 @@ export default function Home() {
         </summary>
         <div className="mt-4 text-[hsl(var(--muted-foreground))]">
           <p className="mb-4">Optimized for speed to ensure zero impact on your site&apos;s performance, keeping your user experience seamless and responsive.</p>
-          <div className="text-center text-[hsl(var(--muted-foreground))]">
-            <p className="mb-3">
-              Yaply loads in under 2 seconds.
-            </p>
+          <div className="text-center space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
+                <Clock className="h-5 w-5 text-blue-500" />
+                <span className="font-medium">Loads in under 2 seconds</span>
+              </div>
 
-            <div className="rounded-lg h-40 w-full flex flex-col items-center justify-center space-y-2">
-              <span className="text-sm">
-                The embed script is just under 10KB.
-              </span>
-              <span className="text-sm">
-                Yaply will not slow down your website at all.
-              </span>
+              <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
+                <HardDrive className="h-5 w-5 text-purple-500" />
+                <span className="font-medium">Just 10KB embed script</span>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
+                <Zap className="h-5 w-5 text-yellow-500" />
+                <span className="font-medium">Zero performance impact</span>
+              </div>
             </div>
           </div>
         </div>

@@ -24,6 +24,7 @@ import { MarkdownRenderer } from '../markdown-renderer';
 import { RiEyeCloseLine } from 'react-icons/ri';
 import { ImageModal } from '@/components/image-modal';
 import BulkActionModal from './BulkActionModal';
+import { useToast } from '@/hooks/use-toast';
 
 const DATE_MAPPINGS_UNIX_TIMESTAMP = {
     "1 day": 86_400,
@@ -46,6 +47,7 @@ interface ModerateCommentsDashboardProps {
 }
 
 const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: ModerateCommentsDashboardProps) => {
+  const { toast } = useToast();
   const [activeStatusTab, setActiveStatusTab] = useState('all');
   const [commentSourceFilter, setCommentSourceFilter] = useState<'all' | 'regular' | 'flagged' | 'reported'>('all');
   const [selectedCommentIds, setSelectedCommentIds] = useState<Set<string>>(new Set());
@@ -475,12 +477,28 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
       if (!res.ok) {
         try {
           const data = await res.json();
+          toast({
+            variant: "destructive",
+            title: "Failed to warn user",
+            description: data?.message || "An error occurred while warning the user.",
+          });
           throw new Error(data?.message || "Failed to warn user");
-        } catch {
+        } catch (parseError) {
           // fallback if response is not JSON
           const text = await res.text();
+          toast({
+            variant: "destructive",
+            title: "Failed to warn user",
+            description: text || "An error occurred while warning the user.",
+          });
           throw new Error(text || "Failed to warn user");
         }
+      } else {
+        // Success - show success toast
+        toast({
+          title: "User warned successfully",
+          description: `${userToWarn.user_name} has been warned.`,
+        });
       }
     })
     .catch((err) => {
