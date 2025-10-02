@@ -3,38 +3,29 @@
 import { Yaply } from "@/components/yaply-logo"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-<<<<<<< HEAD
-import { ArrowRight,  Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown } from "lucide-react"
-=======
 import Image from "next/image"
 import { ArrowRight, Shield, Zap, BarChart, ThumbsUp, ChevronUp, ChevronDown } from "lucide-react"
->>>>>>> 7b9662450f25f7113c742c004f562d336eee3465
 import { AnimatedBackground } from "@/components/animated-background"
 import { FloatingComments } from "@/components/floating-comments"
 import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
-<<<<<<< HEAD
-import { useEffect, useState, useCallback, useRef, Suspense } from "react";
-import { Header } from "@/components/Header";
-
-// Helper function to truncate strings
-const truncateString = (str: string | null | undefined, num: number): string => {
-  if (!str) return "";
-  if (str.length <= num) {
-    return str;
-  }
-  return str.slice(0, num) + "...";
-};
-
-=======
 import { useEffect, useState, Suspense } from "react";
 import { Header } from "@/components/Header";
+import router from "next/router";
 
->>>>>>> 7b9662450f25f7113c742c004f562d336eee3465
+interface LoggedInUserProfile {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+  hasNotifications?: boolean;
+}
+
+
 export default function Home() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeStep, setActiveStep] = useState(1);
-  const [userData, setUserData] = useState<any>(null);
+  const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,6 +35,14 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleClick = () => {
+    if (userData) {
+      router.push('/dashboard');
+    } else {
+      router.push('/login');
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -80,8 +79,12 @@ export default function Home() {
                   />
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                  <Button size="lg" className="px-6 py-3 text-base group shadow-lg hover:shadow-xl transition-shadow">
-                    Start Now
+                  <Button
+                    size="lg"
+                    className="px-6 py-3 text-base group shadow-lg hover:shadow-xl transition-shadow"
+                    onClick={handleClick}
+                  >
+                    {userData ? 'Go to dashboard' : 'Start Now'}
                     <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
                   <Button size="lg" variant="outline" className="px-6 py-3 text-base border-2 hover:bg-primary hover:text-primary-foreground transition-colors">
@@ -195,19 +198,30 @@ export default function Home() {
         <div className="bg-gradient-to-br from-[hsl(var(--secondary)/0.8)] to-[hsl(var(--card)/0.95)] dark:from-[hsl(var(--secondary)/0.06)] dark:to-[hsl(var(--card)/0.02)] p-8 rounded-xl shadow-lg h-[400px] flex items-center justify-center">
           {activeStep === 1 && (
             <div className="text-center text-[hsl(var(--muted-foreground))]">
-              <p className="mb-3">Performance visual preview</p>
-              <div className="bg-[hsl(var(--secondary))] dark:bg-[hsl(var(--card)/0.06)] rounded-lg h-40 w-full flex items-center justify-center">
-                <span className="text-sm text-[hsl(var(--muted-foreground))]">[Performance visual]</span>
+              <p className="mb-3">
+                Yaply loads in under 2 seconds.
+              </p>
+
+              <div className="rounded-lg h-40 w-full flex flex-col items-center justify-center space-y-2">
+                <span className="text-sm">
+                  The embed script is just under 10KB.
+                </span>
+                <span className="text-sm">
+                  Yaply will not slow down your website at all.
+                </span>
               </div>
             </div>
           )}
 
           {activeStep === 2 && (
-            <div className="text-center text-[hsl(var(--muted-foreground))]">
-              <p className="mb-3">Moderation visual preview</p>
-              <div className="bg-[hsl(var(--secondary))] dark:bg-[hsl(var(--card)/0.06)] rounded-lg h-40 w-full flex items-center justify-center">
-                <span className="text-sm text-[hsl(var(--muted-foreground))]">[Moderation visual]</span>
-              </div>
+            <div className="w-full h-full flex items-center justify-center">
+              <Image
+                src="https://i.ibb.co/7dj7KNJV/yaply-mod-comments.png"
+                alt="Analytics preview"
+                width={500}
+                height={400}
+                className="max-w-full max-h-full object-contain rounded-md shadow-inner"
+              />
             </div>
           )}
 
@@ -216,8 +230,8 @@ export default function Home() {
               <Image
                 src="https://i.ibb.co/Kc2PB9hs/image.png"
                 alt="Analytics preview"
-                width={400}
-                height={300}
+                width={500}
+                height={400}
                 className="max-w-full max-h-full object-contain rounded-md shadow-inner"
               />
             </div>
@@ -240,8 +254,19 @@ export default function Home() {
         </summary>
         <div className="mt-4 text-[hsl(var(--muted-foreground))]">
           <p className="mb-4">Optimized for speed to ensure zero impact on your site&apos;s performance, keeping your user experience seamless and responsive.</p>
-          <div className="bg-[hsl(var(--secondary))] dark:bg-[hsl(var(--card)/0.06)] rounded-lg h-40 w-full flex items-center justify-center">
-            <span className="text-sm text-[hsl(var(--muted-foreground))]">[Visual for Performance]</span>
+          <div className="text-center text-[hsl(var(--muted-foreground))]">
+            <p className="mb-3">
+              Yaply loads in under 2 seconds.
+            </p>
+
+            <div className="rounded-lg h-40 w-full flex flex-col items-center justify-center space-y-2">
+              <span className="text-sm">
+                The embed script is just under 10KB.
+              </span>
+              <span className="text-sm">
+                Yaply will not slow down your website at all.
+              </span>
+            </div>
           </div>
         </div>
       </details>
@@ -257,9 +282,15 @@ export default function Home() {
           </div>
         </summary>
         <div className="mt-4 text-[hsl(var(--muted-foreground))]">
-          <p className="mb-4">AI-powered tools to maintain healthy discussions, prevent spam, and keep your community safe around the clock.</p>
-          <div className="bg-[hsl(var(--secondary))] dark:bg-[hsl(var(--card)/0.06)] rounded-lg h-40 w-full flex items-center justify-center">
-            <span className="text-sm text-[hsl(var(--muted-foreground))]">[Visual for Moderation]</span>
+          <p className="mb-4">Tools to maintain healthy discussions, prevent spam, and keep your community safe around the clock.</p>
+          <div className="w-full rounded-lg overflow-hidden">
+            <Image
+              src="https://i.ibb.co/7dj7KNJV/yaply-mod-comments.png"
+              alt="Analytics preview mobile"
+              width={400}
+              height={192}
+              className="w-full h-48 object-cover rounded-md"
+            />
           </div>
         </div>
       </details>
@@ -336,8 +367,11 @@ export default function Home() {
     </div>
 
     <div className="text-center">
-      <Link href="/setup-guide" className="inline-flex items-center gap-3 px-6 py-3 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg hover:brightness-105 transition">
-        Open the Setup Guide
+      <Link
+        href={userData ? '/dashboard' : '/login'}
+        className="inline-flex items-center gap-3 px-6 py-3 rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg hover:brightness-105 transition"
+      >
+        {userData ? 'Go to Dashboard' : 'Start Now'}
         <ArrowRight className="h-4 w-4" />
       </Link>
       <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">Full step-by-step instructions, copyable code snippets, and screenshots live in the guide.</p>
