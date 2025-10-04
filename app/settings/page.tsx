@@ -66,10 +66,6 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         const data = await request.json();
         setBio(data.userInfo.user_bio);
         bio__before.current = data.userInfo.user_bio;
-        setNameColor(data.userInfo.nameColor || '#000000');
-        setGlowEnabled(data.userInfo.glowEnabled || false);
-        setGlowColor(data.userInfo.glowColor || '#ffffff');
-        setGlowAnimation(data.userInfo.glowAnimation || 'none');
       }
     };
   
@@ -228,6 +224,11 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         const data = await res.json();
         setIsPaid(data.has_colored_name_effect);
         console.log("Ownership data:", isPaid);;
+        setEnableNameEffect(data.enable_name_effect || false);
+        setNameColor(data.name_color || '#000000');
+        setGlowEnabled(data.glow_enabled || false);
+        setGlowColor(data.glow_color || '#ffffff');
+        setGlowAnimation(data.glow_animation || 'none');
       } catch (err) {
         console.error("Error checking cosmetics:", err);
         setIsPaid(false);
