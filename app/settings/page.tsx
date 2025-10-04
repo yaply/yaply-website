@@ -860,14 +860,21 @@ const AccountSettings = ({ userData }: { userData?: { userName?: string | null }
             </div>
           </div>
           {/* Reset Password Option */}
-          <div className="pt-4">
+            {/* 
+            <div className="pt-4">
             <button
               type="button"
               className="text-sm font-medium text-primary hover:underline"
             >
               Forgot your password? Reset it here.
             </button>
-          </div>
+            </div>
+            */}
+            <div className="pt-4">
+            <span className="text-xs text-muted-foreground">
+              Password reset is currently not available.
+            </span>
+            </div>
         </div>
       </div>
 

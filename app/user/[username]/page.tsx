@@ -145,7 +145,11 @@ const UserProfileSidebar: React.FC<{
         {/* Edit/Settings Buttons */}
         {isOwnProfile && (
           <div className="mt-4 flex justify-center items-center gap-2">
-            <button className="flex items-center gap-2 px-3 py-1.5 text-sm bg-muted text-muted-foreground hover:bg-muted/80 rounded-md transition-colors" aria-label="Edit profile">
+            <button
+              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-muted text-muted-foreground hover:bg-muted/80 rounded-md transition-colors"
+              aria-label="Edit profile"
+              onClick={() => window.location.href = '/settings'}
+            >
               <Pencil className="h-3.5 w-3.5" /> Edit
             </button>
             <button className="p-2 text-muted-foreground hover:bg-muted rounded-md transition-colors" aria-label="Profile settings">

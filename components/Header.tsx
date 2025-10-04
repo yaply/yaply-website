@@ -185,9 +185,19 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
     return `https://ui-avatars.com/api/?name=${initials}&background=6366f1&color=fff&size=32`;
   };
 
+  const scrollYRef = useRef(0);
+  const lastUpdateRef = useRef(0);
+
   const handleScroll = useCallback(() => {
     if (typeof window !== 'undefined') {
-      setLastScrollY(window.scrollY);
+      const now = Date.now();
+      // Throttle updates to max once per 16ms (roughly 60fps)
+      if (now - lastUpdateRef.current > 16) {
+        const currentScrollY = window.scrollY;
+        scrollYRef.current = currentScrollY;
+        setLastScrollY(currentScrollY);
+        lastUpdateRef.current = now;
+      }
     }
   }, []);
 
@@ -228,6 +238,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
     if (isMounted && typeof window !== 'undefined') {
       const initialScrollY = window.scrollY;
       setLastScrollY(initialScrollY);
+      scrollYRef.current = initialScrollY;
       prevScrollYRef.current = initialScrollY;
 
       window.addEventListener('scroll', handleScroll);

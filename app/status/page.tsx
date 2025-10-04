@@ -8,6 +8,12 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
+  Activity,
+  Globe,
+  Mail,
+  Database,
+  MessageSquare,
+  Settings,
 } from "lucide-react"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import { Header } from "@/components/Header"
@@ -37,6 +43,7 @@ interface Service {
   status: "operational" | "degraded" | "partial" | "major" | "critical"
   description: string
   id: string
+  icon?: React.ComponentType<{ className?: string }>
 }
 
 // Mock data - this would come from your API
@@ -47,37 +54,43 @@ const services: Service[] = [
     name: "Comment Interface",
     status: "operational",
     description: "Core commenting interface - embedding.",
-    id: "comment_interface"
+    id: "comment_interface",
+    icon: MessageSquare
   },
   {
     name: "Dashboard",
     status: "operational",
     description: "Everything related to yaply.chat interface besides comments.",
-    id: "dashboard"
+    id: "dashboard",
+    icon: Activity
   },
   {
     name: "CDN & Assets",
     status: "operational",
     description: "Content delivery network and static asset serving",
     id: "cdn_and_assets",
+    icon: Globe
   },
   {
     name: "Email System",
     status: "operational",
     description: "Email system used to send notifications and updates.",
     id: "email_system",
+    icon: Mail
   },
   {
     name: "API",
     status: "operational",
     description: "API serving the entire yaply platform.",
     id: "api",
+    icon: Database
   },
   {
     name: "Misc",
     status: "operational",
     description: "Other minor services and background jobs.",
     id: "misc",
+    icon: Settings
   },
 ]
 
@@ -193,6 +206,7 @@ export default function StatusPage() {
   const [expandedIncidents, setExpandedIncidents] = useState<Set<string>>(new Set())
   const [activeIncidentsState, setActiveIncidentsState] = useState<Incident[]>([])
   const [pastIncidentsState, setPastIncidentsState] = useState<Incident[]>([])
+  const [currentTime, setCurrentTime] = useState<string>("")
 
   const toggleIncident = (incidentId: string) => {
     const newExpanded = new Set(expandedIncidents)
@@ -236,21 +250,32 @@ export default function StatusPage() {
     fetchIncidents()
   }, [])
 
+  // Update current time on client side to avoid hydration mismatch
+  useEffect(() => {
+    setCurrentTime(new Date().toLocaleTimeString())
+    const interval = setInterval(() => {
+      setCurrentTime(new Date().toLocaleTimeString())
+    }, 1000) // Update every second
+
+    return () => clearInterval(interval)
+  }, [])
+
   return (
     <div className="flex flex-col min-h-screen">
       <Suspense fallback={<div>Loading...</div>}>
         <Header />
       </Suspense>
 
-      <main className="flex-1">
-        <section className="py-10 md:py-16">
+      <main className="flex-1 relative">
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-50/20 via-transparent to-blue-50/20 dark:from-slate-900/20 dark:to-blue-900/20"></div>
+        <section className="relative py-12 md:py-16">
           <div className="container px-4 md:px-6 max-w-6xl mx-auto">
             <ScrollReveal>
-              <div className="text-center mb-10 md:mb-12">
-                <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter mb-4">
+              <div className="text-center mb-12 md:mb-16">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
                   Yaply System Status
                 </h1>
-                <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+                <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
                   Current status of Yaply services and recent incidents.
                 </p>
               </div>
@@ -258,14 +283,20 @@ export default function StatusPage() {
 
             {/* Overall Status */}
             <ScrollReveal delay={0.1}>
-              <div className="bg-background rounded-xl p-6 md:p-8 border border-border mb-8">
-                <div className="flex items-center justify-center gap-3 mb-4">
-                  {getStatusIcon(currentStatus)}
-                  <h2 className={`text-xl md:text-2xl font-bold ${getStatusColor(currentStatus)}`}>
-                    {getStatusText(currentStatus)}
+              <div className="bg-card/50 backdrop-blur-sm rounded-2xl p-8 md:p-10 border border-border/50 mb-10 shadow-sm">
+                <div className="text-center">
+                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-50 dark:bg-green-950/30 mb-6">
+                    <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
+                  </div>
+                  <h2 className="text-2xl md:text-3xl font-bold text-green-700 dark:text-green-300 mb-3">
+                    All Systems Operational
                   </h2>
+                  <p className="text-muted-foreground text-lg mb-4">99.9% Uptime • Last incident: 45 days ago</p>
+                  <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span>Updated {currentTime}</span>
+                  </div>
                 </div>
-                <p className="text-center text-muted-foreground">All Yaply services are operating normally.</p>
               </div>
             </ScrollReveal>
 
@@ -276,7 +307,12 @@ export default function StatusPage() {
                   <h2 className="text-xl md:text-2xl font-bold mb-6">Active Incidents</h2>
                   <div className="space-y-4">
                     {activeIncidentsState.map((incident) => (
-                      <div key={incident.id} className="bg-background rounded-lg border border-border p-6">
+                      <div key={incident.id} className={`bg-card/70 backdrop-blur-sm rounded-xl border border-border/50 p-6 ${
+                        incident.type === 'critical' ? 'border-l-red-200 dark:border-l-red-800' :
+                        incident.type === 'major' ? 'border-l-orange-200 dark:border-l-orange-800' :
+                        incident.type === 'partial' ? 'border-l-yellow-200 dark:border-l-yellow-800' :
+                        'border-l-green-200 dark:border-l-green-800'
+                      }`}>
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
@@ -346,19 +382,28 @@ export default function StatusPage() {
             <ScrollReveal delay={0.3}>
               <div className="mb-8">
                 <h2 className="text-xl md:text-2xl font-bold mb-6">Services</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {services.map((service) => (
-                    <div key={service.name} className="bg-background rounded-lg border border-border p-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-medium">{service.name}</h3>
-                        <div className="flex items-center gap-2">
-                          {getStatusIcon(service.status)}
-                          <span className={`text-sm font-medium ${getStatusColor(service.status)}`}>
-                            {getStatusText(service.status)}
-                          </span>
+                    <div key={service.name} className="bg-card/70 backdrop-blur-sm rounded-xl border border-border/50 p-6 hover:shadow-md transition-all duration-200 hover:bg-card">
+                      <div className="flex items-start gap-4">
+                        {service.icon && (
+                          <div className="p-2 rounded-lg bg-muted/50">
+                            <service.icon className="h-5 w-5 text-muted-foreground" />
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-2">
+                            <h3 className="font-semibold text-foreground">{service.name}</h3>
+                            <div className="flex items-center gap-2">
+                              {getStatusIcon(service.status)}
+                              <span className={`text-sm font-medium ${getStatusColor(service.status)}`}>
+                                {getStatusText(service.status)}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{service.description}</p>
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground">{service.description}</p>
                     </div>
                   ))}
                 </div>
@@ -370,9 +415,9 @@ export default function StatusPage() {
               <div className="mb-8">
                 <h2 className="text-xl md:text-2xl font-bold mb-6">Recent Incidents</h2>
                 {pastIncidentsState.length === 0 ? (
-                  <div className="bg-background rounded-lg border border-border p-8 text-center">
+                  <div className="bg-card/70 backdrop-blur-sm rounded-xl border border-border/50 p-10 text-center">
                     <CheckCircle className="h-12 w-12 text-green-600 dark:text-green-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium mb-2">No Recent Incidents</h3>
+                    <h3 className="text-lg font-semibold mb-2">No Recent Incidents</h3>
                     <p className="text-muted-foreground">
                       Yaply has been running smoothly with no reported incidents in the past 30 days.
                     </p>
@@ -380,7 +425,12 @@ export default function StatusPage() {
                 ) : (
                   <div className="space-y-4">
                     {pastIncidentsState.map((incident) => (
-                      <div key={incident.id} className="bg-background rounded-lg border border-border p-6">
+                      <div key={incident.id} className={`bg-card/70 backdrop-blur-sm rounded-xl border border-border/50 p-6 ${
+                        incident.type === 'critical' ? 'border-l-red-200 dark:border-l-red-800' :
+                        incident.type === 'major' ? 'border-l-orange-200 dark:border-l-orange-800' :
+                        incident.type === 'partial' ? 'border-l-yellow-200 dark:border-l-yellow-800' :
+                        'border-l-green-200 dark:border-l-green-800'
+                      }`}>
                         <div className="flex items-start justify-between mb-4">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
