@@ -319,7 +319,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     fetchCurrentTabNotifications();
-  }, [activeTab])
+  }, [activeTab, fetchCurrentTabNotifications])
 
   useEffect(() => {
     if (typeof window === "undefined") return;

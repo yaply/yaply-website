@@ -483,7 +483,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
             description: data?.message || "An error occurred while warning the user.",
           });
           throw new Error(data?.message || "Failed to warn user");
-        } catch (parseError) {
+        } catch {
           // fallback if response is not JSON
           const text = await res.text();
           toast({
