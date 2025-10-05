@@ -1,50 +1,17 @@
-import { Yaply } from "@/components/yaply-logo"
+"use client";
+
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, ExternalLink, Server, Globe, Database, Shield } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { MobileNav } from "@/components/mobile-nav"
+import { Header } from "@/components/Header";
 
 export default function HowItWorksPage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="container z-40 py-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Link href="/">
-              <Yaply className="h-8 w-auto" />
-            </Link>
-          </div>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href="/#features" className="text-sm font-medium hover:text-primary transition-colors">
-              Features
-            </Link>
-            <Link href="/how-it-works" className="text-sm font-medium text-primary">
-              How It Works
-            </Link>
-            <Link href="/setup-guide" className="text-sm font-medium hover:text-primary transition-colors">
-              Setup Guide
-            </Link>
-            <Link href="/pricing" className="text-sm font-medium hover:text-primary transition-colors">
-              Pricing
-            </Link>
-          </nav>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/login"
-              className="hidden md:inline-block text-sm font-medium hover:underline underline-offset-4"
-            >
-              Log in
-            </Link>
-            <ThemeToggle />
-            <Button className="hidden md:flex">
-              Sign up
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <MobileNav />
-          </div>
-        </div>
-      </header>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header />
+      </Suspense>
       <main className="flex-1">
         <section className="py-10 md:py-16">
           <div className="container px-4 md:px-6">
@@ -78,7 +45,7 @@ export default function HowItWorksPage() {
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <Globe className="h-3 w-3 text-primary" />
                       </div>
-                      <span>It loads asynchronously, so it doesn't block your page</span>
+                      <span>It loads asynchronously, so it doesn&apos;t block your page</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -120,7 +87,7 @@ export default function HowItWorksPage() {
                     <div className="text-center space-y-2">
                       <Server className="h-10 md:h-12 w-10 md:w-12 text-primary/50 mx-auto" />
                       <p className="text-sm text-muted-foreground">
-                        Yaply's cloud infrastructure processes and serves comments
+                        Yaply&apos;s cloud infrastructure processes and serves comments
                       </p>
                     </div>
                   </div>
@@ -166,7 +133,7 @@ export default function HowItWorksPage() {
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <Database className="h-3 w-3 text-primary" />
                       </div>
-                      <span>Comments appear in real-time as they're posted</span>
+                      <span>Comments appear in real-time as they&apos;re posted</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -255,7 +222,7 @@ export default function HowItWorksPage() {
                       <div>
                         <h3 className="font-medium">Script identifies your site</h3>
                         <p className="text-muted-foreground text-sm">
-                          Using your unique site ID, it connects to Yaply's servers
+                          Using your unique site ID, it connects to Yaply&apos;s servers
                         </p>
                       </div>
                     </li>
@@ -288,7 +255,7 @@ export default function HowItWorksPage() {
                       <div>
                         <h3 className="font-medium">Users interact with comments</h3>
                         <p className="text-muted-foreground text-sm">
-                          All interactions are processed by Yaply's servers, not your website
+                          All interactions are processed by Yaply&apos;s servers, not your website
                         </p>
                       </div>
                     </li>
@@ -300,7 +267,7 @@ export default function HowItWorksPage() {
             <div className="mt-12 md:mt-16 text-center">
               <h2 className="text-xl md:text-2xl font-bold mb-4">Ready to add Yaply to your website?</h2>
               <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-                It only takes a few minutes to set up, and it's completely free.
+                It only takes a few minutes to set up, and it&apos;s completely free.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" className="px-8 w-full sm:w-auto">
@@ -318,107 +285,7 @@ export default function HowItWorksPage() {
           </div>
         </section>
       </main>
-      <footer className="border-t py-12 bg-muted/30">
-        <div className="container px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Yaply className="h-6 w-auto" />
-              </div>
-              <p className="text-sm text-muted-foreground">The easiest way to add comments to your website.</p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Product</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/#features" className="hover:text-foreground transition-colors">
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="hover:text-foreground transition-colors">
-                    Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Integrations
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Changelog
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Resources</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/setup-guide" className="hover:text-foreground transition-colors">
-                    Setup Guide
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    API Reference
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Support
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Status
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Company</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Blog
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Careers
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Contact
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-12 pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Yaply. All rights reserved.</p>
-            <div className="flex gap-4">
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Terms
-              </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Privacy
-              </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Cookies
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      
     </div>
   )
 }

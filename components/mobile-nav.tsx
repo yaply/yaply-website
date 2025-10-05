@@ -2,13 +2,34 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet"
+import { Yaply } from "./yaply-logo" // Assuming you have this component
 
-export function MobileNav() {
+// Define the interface for the props
+interface MobileNavProps {
+  isLoggedIn: boolean;
+  userData?: {
+    userId: string;
+    userName: string | null; 
+    userDisplayName: string | null; 
+    userPfp: string | null;
+  } | null;
+  handleLogout: () => Promise<void>;
+}
+
+export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps) {
   const [open, setOpen] = React.useState(false)
   const pathname = usePathname()
 
@@ -16,73 +37,119 @@ export function MobileNav() {
     {
       href: "/#features",
       label: "Features",
-      active: pathname === "/#features",
     },
     {
       href: "/how-it-works",
       label: "How It Works",
-      active: pathname === "/how-it-works",
     },
     {
       href: "/setup-guide",
       label: "Setup Guide",
-      active: pathname === "/setup-guide",
     },
     {
       href: "/pricing",
       label: "Pricing",
-      active: pathname === "/pricing",
     },
   ]
+
+  // Helper to close sheet and then execute an action (like logout)
+  const handleActionAndClose = async (action?: () => Promise<void> | void) => {
+    if (action) {
+      await action();
+    }
+    setOpen(false);
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" className="md:hidden px-2">
+        <Button variant="ghost" className="md:hidden px-2 text-foreground hover:bg-accent hover:text-accent-foreground">
           <Menu className="h-5 w-5" />
           <span className="sr-only">Toggle menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="pr-0">
-        <div className="flex flex-col space-y-4 py-4">
-          <div className="flex items-center justify-between px-4">
-            <Link href="/" onClick={() => setOpen(false)}>
-              <span className="sr-only">Yaply</span>
+      <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm p-0 mobile-nav-custom-sheet">
+        <div className="flex flex-col h-full">
+          <SheetHeader className="p-4 border-b border-border/50 flex flex-row items-center justify-between">
+            <Link href="/" onClick={() => setOpen(false)} className="flex items-center">
+              <Yaply className="h-6 w-auto" />
             </Link>
+            {/* SheetTitle is important for accessibility, even if visually simple */}
+            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <SheetClose asChild>
-              <Button variant="ghost" className="px-2">
+              <Button variant="ghost" size="icon" className="h-8 w-8">
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close</span>
               </Button>
             </SheetClose>
-          </div>
-          <div className="px-4 py-2">
-            <nav className="flex flex-col space-y-4">
-              {routes.map((route) => (
-                <Link
-                  key={route.href}
-                  href={route.href}
-                  className={`text-base font-medium transition-colors hover:text-primary ${
-                    route.active ? "text-primary" : "text-foreground"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {route.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="border-t border-border px-4 pt-6 pb-2">
-            <div className="flex flex-col space-y-3">
+          </SheetHeader>
+
+          <nav className="flex-grow p-4 space-y-1 overflow-y-auto">
+            {routes.map((route) => (
               <Link
-                href="/login"
-                className="text-base font-medium transition-colors hover:text-primary"
+                key={route.href}
+                href={route.href}
+                className={`block px-3 py-2.5 rounded-md text-base font-medium transition-colors ${
+                  pathname === route.href
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground hover:bg-muted hover:text-foreground"
+                }`}
                 onClick={() => setOpen(false)}
               >
-                Log in
+                {route.label}
               </Link>
-              <Button onClick={() => setOpen(false)}>Sign up</Button>
-            </div>
+            ))}
+          </nav>
+
+          <div className="border-t border-border/50 p-4 space-y-3">
+            {isLoggedIn ? (
+              <>
+                {userData && (
+                  <Link
+                    href="/user/edit"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-3 p-2 rounded-md hover:bg-muted group"
+                  >
+                    <Image
+                      src={userData.userPfp || "/default-avatar.png"} // Ensure you have a default avatar in /public
+                      alt="User Profile"
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 rounded-full object-cover transition-transform group-hover:scale-105"
+                    />
+                    <div>
+                      <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
+                        {userData.userDisplayName || userData.userName || "My Account"}
+                      </span>
+                      <p className="text-xs text-muted-foreground">View profile & settings</p>
+                    </div>
+                  </Link>
+                )}
+                <Link
+                  href="/dashboard"
+                  className="block px-3 py-2.5 rounded-md text-base font-medium text-foreground hover:bg-muted hover:text-foreground"
+                  onClick={() => setOpen(false)}
+                >
+                  Dashboard
+                </Link>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleActionAndClose(handleLogout)}
+                  className="w-full justify-start px-3 py-2.5 text-base font-medium text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-500 dark:hover:text-red-500"
+                >
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" asChild className="w-full text-base py-2.5 h-auto">
+                  <Link href="/login" onClick={() => setOpen(false)}>Log in</Link>
+                </Button>
+                <Button asChild className="w-full text-base py-2.5 h-auto">
+                  <Link href="/register" onClick={() => setOpen(false)}>Sign up</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </SheetContent>

@@ -9,7 +9,7 @@ interface AnimatedGradientTextProps {
 export function AnimatedGradientText({ text, className }: AnimatedGradientTextProps) {
   return (
     <motion.span
-      className={`bg-clip-text text-transparent bg-gradient-to-r from-purple-600 via-pink-500 to-purple-600 font-bold px-0.5 mx-[-0.125rem] ${className}`}
+      className={`bg-clip-text text-transparent bg-gradient-to-r from-[#6EC1E4] via-[#FAD6A5] to-[#6EC1E4] font-bold px-0.5 mx-[-0.125rem] ${className}`}
       style={{
         backgroundSize: "200% 100%",
       }}

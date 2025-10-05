@@ -1,51 +1,32 @@
-import { Yaply } from "@/components/yaply-logo"
+"use client";
+
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Check, HelpCircle } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { MobileNav } from "@/components/mobile-nav"
+import { Header } from "@/components/Header";
+
+interface LoggedInUserProfile {
+  userId: string;
+  userName: string | null; 
+  userDisplayName: string | null; 
+  userPfp: string | null;
+  hasNotifications?: boolean;
+}
+
 
 export default function PricingPage() {
+  const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
+
+  const href = userData ? "/dashboard" : "/login";
+  const text = userData ? "Go to Dashboard" : "Create Your Account";
+
   return (
     <div className="flex flex-col min-h-screen">
-      <header className="container z-40 py-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Link href="/">
-              <Yaply className="h-8 w-auto" />
-            </Link>
-          </div>
-          <nav className="hidden md:flex items-center gap-6">
-            <Link href="/#features" className="text-sm font-medium hover:text-primary transition-colors">
-              Features
-            </Link>
-            <Link href="/how-it-works" className="text-sm font-medium hover:text-primary transition-colors">
-              How It Works
-            </Link>
-            <Link href="/setup-guide" className="text-sm font-medium hover:text-primary transition-colors">
-              Setup Guide
-            </Link>
-            <Link href="/pricing" className="text-sm font-medium text-primary">
-              Pricing
-            </Link>
-          </nav>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/login"
-              className="hidden md:inline-block text-sm font-medium hover:underline underline-offset-4"
-            >
-              Log in
-            </Link>
-            <ThemeToggle />
-            <Button className="hidden md:flex">
-              Sign up
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <MobileNav />
-          </div>
-        </div>
-      </header>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Header setUserDataOutside={setUserData} />
+      </Suspense>
       <main className="flex-1">
         <section className="py-10 md:py-16">
           <div className="container px-4 md:px-6">
@@ -76,10 +57,12 @@ export default function PricingPage() {
                   </div>
                 </div>
                 <div className="flex justify-center mb-8">
-                  <Button size="lg" className="px-8 w-full sm:w-auto">
-                    Get Started Now
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                  <Link href={href}>
+                    <Button size="lg" className="px-8 w-full sm:w-auto">
+                      {text}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
@@ -150,7 +133,7 @@ export default function PricingPage() {
                       <h3 className="font-medium">How is Yaply free?</h3>
                       <p className="text-muted-foreground text-sm mt-1">
                         Yaply is supported by small, unobtrusive ads that appear in the comment section. These ads are
-                        designed to be non-disruptive to your users' experience while allowing us to provide all
+                        designed to be non-disruptive to your users&apos; experience while allowing us to provide all
                         features for free.
                       </p>
                     </div>
@@ -172,7 +155,7 @@ export default function PricingPage() {
                     <AccordionTrigger>What kind of ads will appear in my comments?</AccordionTrigger>
                     <AccordionContent>
                       Yaply displays small, tasteful ads that are designed to be non-intrusive. We carefully review all
-                      ads to ensure they're appropriate and relevant. The ads are clearly marked and don't interfere
+                      ads to ensure they&apos;re appropriate and relevant. The ads are clearly marked and don&apos;t interfere
                       with the commenting experience.
                     </AccordionContent>
                   </AccordionItem>
@@ -180,21 +163,21 @@ export default function PricingPage() {
                     <AccordionTrigger>Can I remove the ads?</AccordionTrigger>
                     <AccordionContent>
                       Currently, all Yaply implementations include our unobtrusive ads, which allow us to provide the
-                      service for free. We've designed them to be as non-disruptive as possible while still supporting
+                      service for free. We&apos;ve designed them to be as non-disruptive as possible while still supporting
                       our operations.
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="item-4">
                     <AccordionTrigger>Is there a limit to how many comments I can have?</AccordionTrigger>
                     <AccordionContent>
-                      No, there's no limit to the number of comments your site can receive. Our infrastructure is built
+                      No, there&apos;s no limit to the number of comments your site can receive. Our infrastructure is built
                       to scale with your needs, whether you have a small blog or a large, active community.
                     </AccordionContent>
                   </AccordionItem>
                   <AccordionItem value="item-5">
                     <AccordionTrigger>Do you offer customer support?</AccordionTrigger>
                     <AccordionContent>
-                      Yes, all Yaply users have access to our customer support team. We're here to help you with any
+                      Yes, all Yaply users have access to our customer support team. We&apos;re here to help you with any
                       questions or issues you might have with your implementation.
                     </AccordionContent>
                   </AccordionItem>
@@ -206,116 +189,18 @@ export default function PricingPage() {
                 <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
                   Join thousands of websites already using Yaply to build active communities and boost engagement.
                 </p>
-                <Button size="lg" className="px-8 w-full sm:w-auto">
-                  Create Your Free Account
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <Link href={href}>
+                  <Button size="lg" className="px-8 w-full sm:w-auto">
+                    {text}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>
         </section>
       </main>
-      <footer className="border-t py-12 bg-muted/30">
-        <div className="container px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Yaply className="h-6 w-auto" />
-              </div>
-              <p className="text-sm text-muted-foreground">The easiest way to add comments to your website.</p>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Product</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/#features" className="hover:text-foreground transition-colors">
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="hover:text-foreground transition-colors">
-                    Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Integrations
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Changelog
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Resources</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="/setup-guide" className="hover:text-foreground transition-colors">
-                    Setup Guide
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    API Reference
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Support
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Status
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="space-y-4">
-              <h4 className="font-medium">Company</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Blog
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Careers
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#" className="hover:text-foreground transition-colors">
-                    Contact
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-12 pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} Yaply. All rights reserved.</p>
-            <div className="flex gap-4">
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Terms
-              </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Privacy
-              </Link>
-              <Link href="#" className="text-muted-foreground hover:text-foreground transition-colors">
-                Cookies
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      
     </div>
   )
 }
