@@ -30,8 +30,10 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
     script.async = true;
 
     script.onload = function () {
-      if (window.Yaply) {
-        window.Yaply.init({
+      const obj = window.Yaply.create("yaply");
+
+      if (obj) {
+        obj.init({
           website_id: "${websiteId}",
           theme: "light"
         });
