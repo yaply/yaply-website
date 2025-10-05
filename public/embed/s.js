@@ -161,7 +161,6 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             `;
             container.innerHTML = loaderHTML;
 
-            container.style.aspectRatio = "16 / 9";
             container.style.position = "relative";
             container.style.borderRadius = "16px";
             container.style.overflow = "hidden";
