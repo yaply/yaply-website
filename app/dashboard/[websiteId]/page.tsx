@@ -89,14 +89,50 @@ export default function WebsiteDashboardPage() {
     } : undefined;
 
     const baseItems = [
-      { name: 'Moderate Comments', icon: MessageSquare, content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} userData={convertedUserData} />, pathSuffix: 'comments' },
-      { name: 'Moderated Users', icon: UserX, content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} userData={convertedUserData} />, pathSuffix: 'moderated-users' },
-      { name: 'Analytics', icon: BarChart3, content: <AnalyticsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'analytics' },
-      { name: 'Site Settings', icon: Settings, content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, pathSuffix: 'settings' },
-      { name: 'User Management', icon: Users, content: <UserManagementDashboard websiteId={websiteId} userData={convertedUserData} />, pathSuffix: 'users' },
-      { name: 'Website Rules', icon: BookOpen, content: <WebsiteRules websiteName={websiteDetails?.name} websiteId={websiteId} />, pathSuffix: 'rules' },
-    ];
+      { 
+        name: 'Moderate Comments', 
+        icon: MessageSquare, 
+        content: <ModerateCommentsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} userData={convertedUserData} />, 
+        pathSuffix: 'comments' 
+      },
+      { 
+        name: 'Moderated Users', 
+        icon: UserX, 
+        content: <ModeratedUsersDashboard websiteName={websiteDetails?.name} userData={convertedUserData} />, 
+        pathSuffix: 'moderated-users' 
+      },
+      { 
+        name: 'Analytics', 
+        icon: BarChart3, 
+        content: <AnalyticsDashboard websiteName={websiteDetails?.name} websiteId={websiteId} />, 
+        pathSuffix: 'analytics' 
+      },
+      { 
+        name: 'User Management', 
+        icon: Users, 
+        content: <UserManagementDashboard websiteId={websiteId} userData={convertedUserData} />, 
+        pathSuffix: 'users' 
+      },
 
+      // ✅ Conditionally add these only if the user owns the website
+      ...(isWebsiteOwner
+        ? [
+            { 
+              name: 'Site Settings', 
+              icon: Settings, 
+              content: <SiteSettingsDashboard websiteName={websiteDetails?.name} />, 
+              pathSuffix: 'settings' 
+            },
+            { 
+              name: 'Website Rules', 
+              icon: BookOpen, 
+              content: <WebsiteRules websiteName={websiteDetails?.name} websiteId={websiteId} />, 
+              pathSuffix: 'rules' 
+            }
+          ]
+        : [])
+    ];
+    
     // Add Integration Guide as a dashboard section when needed
     if (showIntegrationDashboard) {
       baseItems.unshift({
