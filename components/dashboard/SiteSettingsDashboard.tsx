@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Shield, Ban, AlertTriangle, Info, Plus, X, Eye, Heart } from 'lucide-react';
+import { Settings, Shield, Ban, AlertTriangle, Info, Plus, X, Eye } from 'lucide-react';
 import ThemePreview from './ThemePreview';
 
 interface SiteSettingsDashboardProps {

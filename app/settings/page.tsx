@@ -3,7 +3,7 @@
 import { Header } from '@/components/Header';
 import React, { useState, ReactNode, useRef, useEffect, Suspense, useMemo, useCallback, memo } from 'react';
 import Image from 'next/image';
-import { User, Shield, LockKeyhole, LucideIcon, Palette, Sparkles, Eye, Crown, User2Icon } from 'lucide-react';
+import { User, Shield, LockKeyhole, LucideIcon, Palette, Sparkles, Eye, Crown } from 'lucide-react';
 import { toast } from 'react-toastify';
 import PurchaseButton from '@/components/purchase-button';
 import { useSearchParams } from 'next/navigation';
@@ -237,6 +237,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
     checkOwnership();
   }, [userData]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     console.log("Is paid user:", isPaid);
   }, [isPaid]);
@@ -1048,7 +1049,7 @@ const BlockingSettings = () => {
   );
 };
 
-export default function SettingsPage() {
+function SettingsPageContent() {
   const searchParams = useSearchParams();
   const [userData, setUserData] = useState<{
     userId: string;
@@ -1142,5 +1143,13 @@ export default function SettingsPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SettingsPageContent />
+    </Suspense>
   );
 }

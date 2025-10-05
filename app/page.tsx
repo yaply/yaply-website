@@ -11,7 +11,6 @@ import { TypingAnimation } from "@/components/typing-animation"
 import { AnimatedGradientText } from "@/components/animated-gradient-text"
 import { useEffect, useState, Suspense } from "react";
 import { Header } from "@/components/Header";
-import router from "next/router";
 
 interface LoggedInUserProfile {
   userId: string;

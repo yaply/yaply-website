@@ -6,7 +6,6 @@ import Link from "next/link"
 import {
   ArrowLeft,
   ArrowRight,
-  Copy,
   Check,
   ExternalLink,
   Settings,

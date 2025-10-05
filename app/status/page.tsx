@@ -47,7 +47,6 @@ interface Service {
 }
 
 // Mock data - this would come from your API
-const currentStatus: "operational" | "degraded" | "partial" | "major" | "critical" | "unknown" = "operational"
 
 const services: Service[] = [
   {

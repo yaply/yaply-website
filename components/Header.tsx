@@ -164,7 +164,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
       }
     };
     checkUserStatus();
-  }, []);
+  }, [setUserDataCallback, setReceivedDataCallback]);
 
   const handleLogout = async () => {
     try {
