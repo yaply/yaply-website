@@ -168,8 +168,6 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
 
             const iframe = document.createElement("iframe");
             iframe.src = embedUrl;
-            iframe.style.width = "100%";
-            iframe.style.height = "100%";
             iframe.style.border = "0";
             iframe.style.display = "block";
             iframe.style.borderRadius = "inherit";
