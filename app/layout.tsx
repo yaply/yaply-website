@@ -13,6 +13,9 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Yaply",
   description: "Engage your audience with Yaply comments.",
+  icons: {
+    icon: '/YaplyIcon_White_PNG.ico',
+  },
 };
 
 export default function RootLayout({
