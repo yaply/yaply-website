@@ -1056,7 +1056,7 @@ function SettingsPageContent() {
     userName?: string | null;
     userDisplayName?: string | null;
     userPfp?: string | null;
-  }>();
+  } | null>(null);
   const [receivedData, setReceivedData] = useState<string>('not_received');
 
   useEffect(() => {
@@ -1066,8 +1066,8 @@ function SettingsPageContent() {
   }, [receivedData]);
 
   const settingsNavItems: SettingsNavItem[] = useMemo(() => [
-    { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData} /> },
-    { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData} /> },
+    { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData ?? undefined} /> },
+    { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData ?? undefined} /> },
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
   ], [userData]);
 
@@ -1093,10 +1093,7 @@ function SettingsPageContent() {
   return (
     <div className="flex flex-col min-h-screen">
       <Suspense fallback={<div>Loading...</div>}>
-        <Header setUserDataOutside={(value) => {
-          // Cast or convert value if necessary
-          setUserData(value ?? undefined);
-        }} setReceivedData={setReceivedData} activeSetting={activeSetting} />
+        <Header setUserDataOutside={setUserData} />
       </Suspense>
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
