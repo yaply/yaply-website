@@ -352,7 +352,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
     setError(null)
 
     try {
-      const response = await fetch("http://localhost:4000/api/website/analytics/fetch", {
+      const response = await fetch("https://api.yaply.chat/api/website/analytics/fetch", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
