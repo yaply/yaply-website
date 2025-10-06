@@ -173,6 +173,9 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             iframe.style.display = "block";
             iframe.style.borderRadius = "inherit";
 
+            // Add sandbox attributes to allow popups, scripts, and same-origin access
+            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+
             this.iframe = iframe;
 
             // do test javascript code here that will append to local storage "test" "test"
