@@ -37,6 +37,10 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             this.currentTheme = "white";
             this.lastInitOptions = null;
             this.containerId = containerId;
+            this._messageListener = this._handleMessage.bind(this);
+
+            // Attach message listener specific to this instance
+            window.addEventListener("message", this._messageListener);
         }
 
         /// IMPORTANT !!!!!!
@@ -233,6 +237,30 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
                     },
                     "*"
                 );
+            }
+        }
+
+        _handleMessage(event) {
+            // Accept messages only from your known origin(s)
+            if (event.origin !== window.location.origin && !event.origin.includes("embed.yaply.chat")) return;
+
+            console.log("Yaply instance received message:", event.data);
+
+            if (!this.iframe || !this.iframe.contentWindow) return;
+
+            // Forward message to this instance's iframe
+            this.iframe.contentWindow.postMessage(event.data, "*");
+
+            // Optional: save tokens if message contains them
+            const { accessToken, refreshToken } = event.data || {};
+            if (accessToken && refreshToken) {
+                try {
+                    localStorage.setItem("access_token", accessToken);
+                    localStorage.setItem("refresh_token", refreshToken);
+                    console.log("✅ Tokens stored in parent localStorage and forwarded to iframe");
+                } catch (e) {
+                    console.warn("⚠️ Failed to save tokens in localStorage:", e);
+                }
             }
         }
     }
