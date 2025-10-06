@@ -8,7 +8,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                comment_section_id: comment_section_id,
+                comment_section_id: decodeURIComponent(comment_section_id),
                 website_id: website_id,
                 url: currentUrl,
                 title: title
