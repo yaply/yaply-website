@@ -241,9 +241,6 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
         }
 
         _handleMessage(event) {
-            // Accept messages only from your known origin(s)
-            if (event.origin !== window.location.origin && !event.origin.includes("embed.yaply.chat")) return;
-
             console.log("Yaply instance received message:", event.data);
 
             if (!this.iframe || !this.iframe.contentWindow) return;
