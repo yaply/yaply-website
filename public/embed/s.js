@@ -175,6 +175,9 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
 
             this.iframe = iframe;
 
+            // do test javascript code here that will append to local storage "test" "test"
+            localStorage.setItem("test", "test");
+
             setTimeout(() => {
                 container.appendChild(iframe);
 
