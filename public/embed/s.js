@@ -241,15 +241,20 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
         }
 
         _handleMessage(event) {
-            // Ignore messages from React DevTools or other unexpected sources
+            if (!this.iframe || !this.iframe.contentWindow) return;
+
+            // Ignore React DevTools or other unexpected sources
             if (event.data?.source === "react-devtools-content-script") return;
 
             console.log("Yaply instance received message:", event.data);
 
-            if (!this.iframe || !this.iframe.contentWindow) return;
-
-            // Forward message to this instance's iframe
+            // Forward generic messages to the iframe
             this.iframe.contentWindow.postMessage(event.data, "*");
+
+            // Handle special "OPEN_POPUP" event from embed
+            if (event.data?.type === "OPEN_POPUP" && event.data?.url) {
+                this._openPopup(event.data.url);
+            }
 
             // Optional: save tokens if message contains them
             const { accessToken, refreshToken } = event.data || {};
@@ -262,6 +267,47 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
                     console.warn("⚠️ Failed to save tokens in localStorage:", e);
                 }
             }
+        }
+
+        // Popup helper
+        _openPopup(url) {
+            const width = 400;
+            const height = 500;
+            const left = window.screenX + (window.innerWidth - width) / 2;
+            const top = window.screenY + (window.innerHeight - height) / 2;
+
+            const popup = window.open(
+                url,
+                "YaplyLoginPopup",
+                `width=${width},height=${height},left=${left},top=${top},noopener=no`
+            );
+
+            if (!popup) {
+                console.error("❌ Failed to open popup");
+                return;
+            }
+
+            // Listen for messages from popup
+            const handleMessage = (event) => {
+                if (event.origin !== new URL(url).origin) return;
+
+                const { accessToken, refreshToken } = event.data || {};
+                if (accessToken && refreshToken) {
+                    localStorage.setItem("access_token", accessToken);
+                    localStorage.setItem("refresh_token", refreshToken);
+                    console.log("✅ Tokens received from popup");
+
+                    // Forward tokens to iframe
+                    if (this.iframe && this.iframe.contentWindow) {
+                        this.iframe.contentWindow.postMessage({ accessToken, refreshToken }, "*");
+                    }
+
+                    if (!popup.closed) popup.close();
+                    window.removeEventListener("message", handleMessage);
+                }
+            };
+
+            window.addEventListener("message", handleMessage);
         }
     }
 
