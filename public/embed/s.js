@@ -174,7 +174,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             iframe.style.borderRadius = "inherit";
 
             // Add sandbox attributes to allow popups, scripts, and same-origin access
-            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups");
+            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms");
 
             this.iframe = iframe;
 
