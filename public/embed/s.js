@@ -241,6 +241,9 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
         }
 
         _handleMessage(event) {
+            // Ignore messages from React DevTools or other unexpected sources
+            if (event.data?.source === "react-devtools-content-script") return;
+
             console.log("Yaply instance received message:", event.data);
 
             if (!this.iframe || !this.iframe.contentWindow) return;
