@@ -468,7 +468,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
             </div>
             <div className="flex items-center gap-2">
               <ThemeToggle />
-              <MobileNav isLoggedIn={isLoggedIn} userData={userData} handleLogout={handleLogout} />
+              <MobileNav isLoggedIn={isLoggedIn} userData={userData} handleLogout={handleLogout} hasNewNotifications={hasNewNotifications} />
             </div>
           </div>
         </div>

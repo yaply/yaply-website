@@ -31,6 +31,8 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
 
 
 (function () {
+    const yaplyInstances = [];
+
     class Yaply {
         constructor(containerId) {
             this.iframe = null;
@@ -38,16 +40,16 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             this.lastInitOptions = null;
             this.containerId = containerId;
             this._messageListener = this._handleMessage.bind(this);
-
-            // Attach message listener specific to this instance
             window.addEventListener("message", this._messageListener);
+
+            yaplyInstances.push(this);
         }
 
         /// IMPORTANT !!!!!!
 
         // BEFORE EMBEDDING THE URL WE NEED TO CREATE OR FETCH THE COMMENT SECTION VIA THE API ENDPOINT
 
-        init({ website_id, url, unique_identicator, theme = "white", title = null }) {
+        async init({ website_id, url, unique_identicator, theme = "white", title = null }) {
             if (!website_id) {
                 console.error("Yaply: website_id is required.");
                 return;
@@ -241,73 +243,50 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
         }
 
         _handleMessage(event) {
-            if (!this.iframe || !this.iframe.contentWindow) return;
-
-            // Ignore React DevTools or other unexpected sources
+            // Ignore messages not from Yaply
+            if (!event.data || typeof event.data !== "object") return;
             if (event.data?.source === "react-devtools-content-script") return;
 
-            console.log("Yaply instance received message:", event.data);
+            console.log("Yaply received message:", event.data);
 
-            // Forward generic messages to the iframe
-            this.iframe.contentWindow.postMessage(event.data, "*");
-
-            // Handle special "OPEN_POPUP" event from embed
-            if (event.data?.type === "OPEN_POPUP" && event.data?.url) {
-                this._openPopup(event.data.url);
-            }
-
-            // Optional: save tokens if message contains them
-            const { accessToken, refreshToken } = event.data || {};
-            if (accessToken && refreshToken) {
-                try {
-                    localStorage.setItem("access_token", accessToken);
-                    localStorage.setItem("refresh_token", refreshToken);
-                    console.log("✅ Tokens stored in parent localStorage and forwarded to iframe");
-                } catch (e) {
-                    console.warn("⚠️ Failed to save tokens in localStorage:", e);
-                }
-            }
-        }
-
-        // Popup helper
-        _openPopup(url) {
-            const width = 400;
-            const height = 500;
-            const left = window.screenX + (window.innerWidth - width) / 2;
-            const top = window.screenY + (window.innerHeight - height) / 2;
-
-            const popup = window.open(
-                url,
-                "YaplyLoginPopup",
-                `width=${width},height=${height},left=${left},top=${top},noopener=no`
-            );
-
-            if (!popup) {
-                console.error("❌ Failed to open popup");
+            // Handle OPEN_LOGIN — iframe asks us to redirect to login page
+            if (event.data.type === "OPEN_LOGIN" && event.data.url) {
+                if (this.iframe) this.iframe.src = event.data.url;
                 return;
             }
 
-            // Listen for messages from popup
-            const handleMessage = (event) => {
-                if (event.origin !== new URL(url).origin) return;
+            if (event.data.type === "CANCEL_LOGIN") {
+                // Reload this iframe back to comments
+                if (this.lastInitOptions) this.reload();
 
-                const { accessToken, refreshToken } = event.data || {};
-                if (accessToken && refreshToken) {
+                // Reload other Yaply instances on the page
+                for (const instance of yaplyInstances) {
+                    if (instance !== this) instance.reload();
+                }
+                return;
+            }
+
+            // Handle LOGIN_SUCCESS — login page completed authentication
+            if (event.data.type === "LOGIN_SUCCESS" && event.data.tokens) {
+                try {
+                    const { accessToken, refreshToken } = event.data.tokens;
                     localStorage.setItem("access_token", accessToken);
                     localStorage.setItem("refresh_token", refreshToken);
-                    console.log("✅ Tokens received from popup");
-
-                    // Forward tokens to iframe
-                    if (this.iframe && this.iframe.contentWindow) {
-                        this.iframe.contentWindow.postMessage({ accessToken, refreshToken }, "*");
-                    }
-
-                    if (!popup.closed) popup.close();
-                    window.removeEventListener("message", handleMessage);
+                    console.log("✅ Yaply tokens saved in localStorage");
+                } catch (err) {
+                    console.warn("⚠️ Could not store Yaply tokens:", err);
                 }
-            };
 
-            window.addEventListener("message", handleMessage);
+                // Reload this iframe back to comments
+                if (this.lastInitOptions) this.reload();
+
+                // Reload other Yaply instances on the page
+                for (const instance of yaplyInstances) {
+                    if (instance !== this) instance.reload();
+                }
+
+                return;
+            }
         }
     }
 

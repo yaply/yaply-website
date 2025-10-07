@@ -27,9 +27,10 @@ interface MobileNavProps {
     userPfp: string | null;
   } | null;
   handleLogout: () => Promise<void>;
+  hasNewNotifications: boolean;
 }
 
-export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps) {
+export function MobileNav({ isLoggedIn, userData, handleLogout, hasNewNotifications }: MobileNavProps) {
   const [open, setOpen] = React.useState(false)
   const pathname = usePathname()
 
@@ -52,6 +53,10 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
     },
   ]
 
+  React.useEffect(() => {
+    console.log("Has new notification", hasNewNotifications);
+  }, [hasNewNotifications])
+
   // Helper to close sheet and then execute an action (like logout)
   const handleActionAndClose = async (action?: () => Promise<void> | void) => {
     if (action) {
@@ -59,6 +64,18 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
     }
     setOpen(false);
   };
+
+  async function logOut()  {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      window.location.reload(); 
+    } catch (error) {
+      console.error("Logout failed", error);
+    }
+  }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -106,7 +123,7 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
               <>
                 {userData && (
                   <Link
-                    href="/user/edit"
+                    href={`/user/${userData.userName}`}
                     onClick={() => setOpen(false)}
                     className="flex items-center gap-3 p-2 rounded-md hover:bg-muted group"
                   >
@@ -121,10 +138,31 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
                       <span className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
                         {userData.userDisplayName || userData.userName || "My Account"}
                       </span>
-                      <p className="text-xs text-muted-foreground">View profile & settings</p>
+                      <p className="text-xs text-muted-foreground">View profile</p>
                     </div>
                   </Link>
                 )}
+
+                <Link
+                  href="/settings"
+                  className="block px-3 py-2.5 rounded-md text-base font-medium text-foreground hover:bg-muted hover:text-foreground"
+                  onClick={() => setOpen(false)}
+                >
+                  Settings & Account
+                </Link>
+                <Link
+                  href="/notifications"
+                  className="relative flex items-center gap-2 px-3 py-2.5 rounded-md text-base font-medium text-foreground hover:bg-muted hover:text-foreground"
+                  onClick={() => setOpen(false)}
+                >
+                  Notifications
+                  {hasNewNotifications && (
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75"></span>
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500"></span>
+                    </span>
+                  )}
+                </Link>
                 <Link
                   href="/dashboard"
                   className="block px-3 py-2.5 rounded-md text-base font-medium text-foreground hover:bg-muted hover:text-foreground"
@@ -134,7 +172,7 @@ export function MobileNav({ isLoggedIn, userData, handleLogout }: MobileNavProps
                 </Link>
                 <Button
                   variant="ghost"
-                  onClick={() => handleActionAndClose(handleLogout)}
+                  onClick={() => handleActionAndClose(logOut)}
                   className="w-full justify-start px-3 py-2.5 text-base font-medium text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-500 dark:hover:text-red-500"
                 >
                   Log out
