@@ -28,11 +28,6 @@ const handleOAuthLogin = (provider: string, email: string | null) => {
 };
 
 const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
-  if (!userData) {
-    window.location.href = '/login';
-  }
-
-
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [avatar, setAvatar] = useState<File | null>(null);
@@ -1061,14 +1056,30 @@ function SettingsPageContent() {
     userName?: string | null;
     userDisplayName?: string | null;
     userPfp?: string | null;
-  } | null>(null);
-  const [receivedData, setReceivedData] = useState<string>('not_received');
+  } | null | undefined>(undefined); // ✅ undefined = not yet fetched, null = no user
+  const [loadingUser, setLoadingUser] = useState(true);
+  const [activeSetting, setActiveSetting] = useState<string>('Profile');
 
+  // ✅ Handle ?tab=edit / ?tab=manage
   useEffect(() => {
-    if (receivedData === 'failed') {
-      window.location.href = '/login';
+    const tab = searchParams.get("tab");
+    if (tab) {
+      if (tab.toLowerCase() === "edit") setActiveSetting("Profile");
+      else if (tab.toLowerCase() === "manage") setActiveSetting("Account");
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [receivedData]);
+  }, [searchParams]);
+
+  // ✅ Only redirect if Header explicitly says "no user"
+  useEffect(() => {
+    if (!loadingUser && userData === null) {
+      console.log("No user found → redirecting to login...");
+      const timeout = setTimeout(() => {
+        window.location.href = '/login';
+      }, 500); // tiny buffer for React state sync
+      return () => clearTimeout(timeout);
+    }
+  }, [loadingUser, userData]);
 
   const settingsNavItems: SettingsNavItem[] = useMemo(() => [
     { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData ?? undefined} /> },
@@ -1076,77 +1087,78 @@ function SettingsPageContent() {
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
   ], [userData]);
 
-  const [activeSetting, setActiveSetting] = useState<string>(settingsNavItems[0].name);
-
-  // take from url query "tab"
-  // If "tab" exists in the URL, set the activeSetting accordingly
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const tab = searchParams.get("tab");
-
-    if (tab) {
-      if (tab.toLocaleLowerCase() === "edit") {
-        setActiveSetting('Profile');
-      } else if (tab.toLocaleLowerCase() === "manage") {
-        setActiveSetting('Account');
-      }
-      // Clear the params after using them to avoid issues on re-renders
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  }, [searchParams]); // Add searchParams to dependency array
-
   return (
     <div className="flex flex-col min-h-screen">
+      {/* ✅ Always render Header so it can fetch user data */}
       <Suspense fallback={<div>Loading...</div>}>
-        <Header setUserDataOutside={setUserData} />
+        <Header
+          setUserDataOutside={(data) => {
+            console.log("Header provided user data:", data);
+            setUserData(data);
+            setLoadingUser(false);
+          }}
+        />
       </Suspense>
-      <main className="flex-1 py-10 md:py-16">
-        <div className="container px-4 md:px-6">
-          <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter">
-              Settings
-            </h1>
-            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Manage your account settings and preferences.
-            </p>
-          </div>
 
-          <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
-            <aside className="md:w-1/4 lg:w-1/5">
-              <nav className="bg-card p-4 rounded-lg shadow-lg border border-border flex flex-col space-y-2">
-                {settingsNavItems.map((item) => {
-                  const isActive = activeSetting === item.name;
-                  return (
-                    <button
-                      key={item.name}
-                      type="button"
-                      className={`
-                        w-full flex items-center justify-start px-3 py-2 rounded-md text-sm font-medium
-                        transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
-                        ${
-                          isActive
-                            ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                            : 'hover:bg-accent hover:text-accent-foreground'
-                        }
-                      `}
-                      onClick={() => setActiveSetting(item.name)}
-                    >
-                      <item.icon className="mr-2 h-4 w-4" />
-                      <span>{item.name}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </aside>
-            <div className="flex-1 md:w-3/4 lg:w-4/5">
-              {settingsNavItems.find(item => item.name === activeSetting)?.content}
+      {/* ✅ Show loading while Header resolves */}
+      {loadingUser || userData === undefined ? (
+        <div className="flex items-center justify-center flex-1">
+          <p>Loading your settings...</p>
+        </div>
+      ) : userData === null ? (
+        <div className="flex items-center justify-center flex-1">
+          <p>Redirecting to login...</p>
+        </div>
+      ) : (
+        <main className="flex-1 py-10 md:py-16">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
+              <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter">
+                Settings
+              </h1>
+              <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
+                Manage your account settings and preferences.
+              </p>
+            </div>
+
+            <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
+              <aside className="md:w-1/4 lg:w-1/5">
+                <nav className="bg-card p-4 rounded-lg shadow-lg border border-border flex flex-col space-y-2">
+                  {settingsNavItems.map((item) => {
+                    const isActive = activeSetting === item.name;
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        className={`w-full flex items-center justify-start px-3 py-2 rounded-md text-sm font-medium
+                          transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+                          ${
+                            isActive
+                              ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                              : 'hover:bg-accent hover:text-accent-foreground'
+                          }`}
+                        onClick={() => setActiveSetting(item.name)}
+                      >
+                        <item.icon className="mr-2 h-4 w-4" />
+                        <span>{item.name}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </aside>
+
+              <div className="flex-1 md:w-3/4 lg:w-4/5">
+                {settingsNavItems.find(item => item.name === activeSetting)?.content}
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      )}
     </div>
   );
 }
+
+
 
 export default function SettingsPage() {
   return (
