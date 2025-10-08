@@ -1078,21 +1078,9 @@ function SettingsPageContent() {
     }
   }, [searchParams]);
 
-  if (loadingUser) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p>Loading your settings...</p>
-      </div>
-    );
-  }
-
-  if (!userData) {
-    window.location.href = '/login';
-    return null;
-  }
-
   return (
     <div className="flex flex-col min-h-screen">
+      {/* ✅ Always render Header so it can fetch user data */}
       <Suspense fallback={<div>Loading...</div>}>
         <Header
           setUserDataOutside={(data) => {
@@ -1101,51 +1089,62 @@ function SettingsPageContent() {
           }}
         />
       </Suspense>
-      <main className="flex-1 py-10 md:py-16">
-        <div className="container px-4 md:px-6">
-          <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter">
-              Settings
-            </h1>
-            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Manage your account settings and preferences.
-            </p>
-          </div>
 
-          <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
-            <aside className="md:w-1/4 lg:w-1/5">
-              <nav className="bg-card p-4 rounded-lg shadow-lg border border-border flex flex-col space-y-2">
-                {settingsNavItems.map((item) => {
-                  const isActive = activeSetting === item.name;
-                  return (
-                    <button
-                      key={item.name}
-                      type="button"
-                      className={`w-full flex items-center justify-start px-3 py-2 rounded-md text-sm font-medium
-                        transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
-                        ${
-                          isActive
-                            ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                            : 'hover:bg-accent hover:text-accent-foreground'
-                        }`}
-                      onClick={() => setActiveSetting(item.name)}
-                    >
-                      <item.icon className="mr-2 h-4 w-4" />
-                      <span>{item.name}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </aside>
-            <div className="flex-1 md:w-3/4 lg:w-4/5">
-              {settingsNavItems.find(item => item.name === activeSetting)?.content}
+      {/* ✅ Wait for user data before rendering settings */}
+      {loadingUser ? (
+        <div className="flex items-center justify-center flex-1">
+          <p>Loading your settings...</p>
+        </div>
+      ) : !userData ? (
+        (window.location.href = '/login', null)
+      ) : (
+        <main className="flex-1 py-10 md:py-16">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
+              <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter">
+                Settings
+              </h1>
+              <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
+                Manage your account settings and preferences.
+              </p>
+            </div>
+
+            <div className="flex flex-col md:flex-row gap-8 lg:gap-12">
+              <aside className="md:w-1/4 lg:w-1/5">
+                <nav className="bg-card p-4 rounded-lg shadow-lg border border-border flex flex-col space-y-2">
+                  {settingsNavItems.map((item) => {
+                    const isActive = activeSetting === item.name;
+                    return (
+                      <button
+                        key={item.name}
+                        type="button"
+                        className={`w-full flex items-center justify-start px-3 py-2 rounded-md text-sm font-medium
+                          transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+                          ${
+                            isActive
+                              ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                              : 'hover:bg-accent hover:text-accent-foreground'
+                          }`}
+                        onClick={() => setActiveSetting(item.name)}
+                      >
+                        <item.icon className="mr-2 h-4 w-4" />
+                        <span>{item.name}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              </aside>
+              <div className="flex-1 md:w-3/4 lg:w-4/5">
+                {settingsNavItems.find(item => item.name === activeSetting)?.content}
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      )}
     </div>
   );
 }
+
 
 
 export default function SettingsPage() {
