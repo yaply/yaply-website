@@ -72,17 +72,17 @@ export default function Home() {
                     className="text-primary font-medium"
                   />
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                  <Link href={href}>
+                <div className="flex flex-col sm:flex-row gap-4 pt-4 justify-center lg:justify-start">
+                  <Link href={href} className="w-full sm:w-auto">
                     <Button
                       size="lg"
-                      className="px-6 py-3 text-base group shadow-lg hover:shadow-xl transition-shadow"
+                      className="w-full px-6 py-3 text-base group shadow-lg hover:shadow-xl transition-shadow"
                     >
                       {text}
                       <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
                   </Link>
-                  <Button size="lg" variant="outline" className="px-6 py-3 text-base border-2 hover:bg-primary hover:text-primary-foreground transition-colors">
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto px-6 py-3 text-base border-2 hover:bg-primary hover:text-primary-foreground transition-colors">
                     Watch Demo
                   </Button>
                 </div>

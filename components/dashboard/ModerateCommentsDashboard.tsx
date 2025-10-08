@@ -54,6 +54,12 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
   const [selectedCommentForModeration, setSelectedCommentForModeration] = useState<Comment | null>(null);
   const [isModerationModalOpen, setIsModerationModalOpen] = useState(false);
 
+  // Helper function to truncate usernames longer than 20 characters
+  const truncateUsername = (username: string, maxLength: number = 20) => {
+    if (username.length <= maxLength) return username;
+    return username.substring(0, maxLength) + '...';
+  };
+
   // Helper function to transform bad_words for MarkdownRenderer
   const transformBadWords = (badWords: { bad_word: string; start_position: string; end_position: string; }[] | undefined) => {
     return badWords?.map(word => ({
@@ -799,9 +805,9 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-2 min-w-0 flex-1">
                             <p className="font-semibold text-sm truncate" title={comment.commenter.user_display_name}>
-                              {comment.commenter.user_display_name}
+                              {truncateUsername(comment.commenter.user_display_name)}
                               <span className="text-xs text-muted-foreground ml-1 truncate" title={comment.commenter.user_name}>
-                                @{comment.commenter.user_name}
+                                @{truncateUsername(comment.commenter.user_name)}
                               </span>
                             </p>
                             
@@ -946,34 +952,36 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
 
           {/* Pagination */}
           {statusCounts.all > 1 && (
-            <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrevPage}
-                disabled={currentPage === 1}
-                className="flex items-center gap-2"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Previous
-              </Button>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0 mt-6 pt-4 border-t border-border">
+              <div className="flex items-center justify-between sm:justify-start gap-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePrevPage}
+                  disabled={currentPage === 1}
+                  className="flex items-center gap-2"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Previous
+                </Button>
 
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleNextPage}
+                  disabled={currentPage === Math.ceil(statusCounts[activeStatusTab as keyof typeof statusCounts] / itemsPerPage)}
+                  className="flex items-center gap-2"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <span>Page {currentPage} of {Math.ceil(statusCounts[activeStatusTab as keyof typeof statusCounts] / itemsPerPage)}</span>
                 <span>•</span>
                 <span>{statusCounts[activeStatusTab as keyof typeof statusCounts]} total comments</span>
               </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleNextPage}
-                disabled={currentPage === Math.ceil(statusCounts[activeStatusTab as keyof typeof statusCounts] / itemsPerPage)}
-                className="flex items-center gap-2"
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
-              </Button>
             </div>
           )}
             </>
@@ -990,7 +998,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
       {selectedCommentForModeration && (
         <Dialog open={isModerationModalOpen} onOpenChange={handleModalOpenChange}>
           <DialogContent 
-            className="sm:max-w-2xl max-h-[90vh] flex flex-col"
+            className="sm:max-w-2xl w-[95vw] max-h-[90vh] flex flex-col rounded-lg"
             onPointerDownOutside={(e) => {
               if (modalImage) {
                 e.preventDefault();
@@ -1000,12 +1008,12 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
             <DialogHeader>
               <DialogTitle>Comment Details & User Actions</DialogTitle>
               <DialogDescription>
-                Viewing comment by {selectedCommentForModeration.commenter.user_display_name} (@{selectedCommentForModeration.commenter.user_name})
+                Viewing comment by {truncateUsername(selectedCommentForModeration.commenter.user_display_name)} (@{truncateUsername(selectedCommentForModeration.commenter.user_name)})
               </DialogDescription>
             </DialogHeader>
             
             <div className="flex-1 flex flex-col overflow-hidden py-4">
-              <div className="flex-1 overflow-y-auto px-1 sm:px-2 space-y-4">
+              <div className="flex-1 overflow-y-auto space-y-4">
                 {activeModalView === 'details' && (
                   <div className="p-3 sm:p-4 border rounded-md bg-muted/50">
                     <p className="text-xs text-muted-foreground mb-1">{new Date(selectedCommentForModeration.commented_time).toLocaleString()}</p>
@@ -1094,7 +1102,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
 
                 {activeModalView === 'otherComments' && (
                   <>
-                  <h4 className="font-semibold text-md px-1">Other Comments by {selectedCommentForModeration.commenter.user_display_name}</h4>
+                  <h4 className="font-semibold text-md">Other Comments by {truncateUsername(selectedCommentForModeration.commenter.user_display_name)}</h4>
                   {otherComments && otherComments.length > 0 ? (
                     <div className="space-y-2">
                     {otherComments
@@ -1159,7 +1167,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-muted-foreground px-1">No other comments found from this author.</p>
+                    <p className="text-sm text-muted-foreground">No other comments found from this author.</p>
                   )}
                   </>
                 )}
@@ -1167,7 +1175,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
 
                 {activeModalView === 'moderationHistory' && (
                   <>
-                  <h4 className="font-semibold text-md px-1">Moderation History for {selectedCommentForModeration.commenter.user_display_name}</h4>
+                  <h4 className="font-semibold text-md">Moderation History for {truncateUsername(selectedCommentForModeration.commenter.user_display_name)}</h4>
                   {modHistory && modHistory.length > 0 ? (
                     <div className="space-y-2">
                     {modHistory.map(entry => (
@@ -1182,7 +1190,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                     ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-muted-foreground px-1">No prior moderation history for this author.</p>
+                    <p className="text-sm text-muted-foreground">No prior moderation history for this author.</p>
                   )}
                   </>
                 )}
@@ -1191,21 +1199,21 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                 {/* Add the new reports view */}
                 {activeModalView === 'reports' && (
                   <>
-                    <h4 className="font-semibold text-md px-1">User Reports ({selectedCommentForModeration.reports?.length || 0})</h4>
+                    <h4 className="font-semibold text-md">User Reports ({selectedCommentForModeration.reports?.length || 0})</h4>
                     {Array.isArray(selectedCommentForModeration.reports) && selectedCommentForModeration.reports.length > 0 ? (
                       <div className="space-y-3">
                         {selectedCommentForModeration.reports.map((report, index) => (
                           <div key={report.report_id || index} className="p-3 border rounded-md bg-background shadow-sm">
                             <div className="flex items-start justify-between mb-2">
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-1">
-                                  <p className="font-medium text-sm">{report.reported_by.user_display_name }</p>
+                                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                  <p className="font-medium text-sm truncate" title={report.reported_by.user_display_name}>{truncateUsername(report.reported_by.user_display_name)}</p>
                                   <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getReportTypeColor(report.report_reason)}`}>
                                     {report.report_reason}
                                   </span>
                                 </div>
-                                <p className="text-xs text-muted-foreground mb-2">
-                                  @{report.reported_by.user_name}
+                                <p className="text-xs text-muted-foreground mb-2 break-words">
+                                  <span className="truncate inline-block max-w-full" title={report.reported_by.user_name}>@{truncateUsername(report.reported_by.user_name)}</span>
                                   {' '}-{' '}
                                   {report.created_at ? new Date(Number(report.created_at) * 1000).toLocaleString() : ''}
                                 </p>
@@ -1218,13 +1226,13 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                             <div className="space-y-2">
                               <div>
                                 <p className="text-xs font-medium text-muted-foreground mb-1">Reason:</p>
-                                <p className="text-sm">{report.report_reason}</p>
+                                <p className="text-sm break-words">{report.report_reason}</p>
                               </div>
                               
                               {report.details && (
-                                <div>
+                                <div className="min-w-0">
                                   <p className="text-xs font-medium text-muted-foreground mb-1">Additional Comments:</p>
-                                  <p className="text-sm bg-muted/50 p-2 rounded border-l-2 border-primary/30">
+                                  <p className="text-sm bg-muted/50 p-2 rounded border-l-2 border-primary/30 break-words overflow-wrap-anywhere">
                                     &quot;{report.details || 'No additional details.'}&quot;
                                   </p>
                                 </div>
@@ -1234,13 +1242,13 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground px-1">No reports found for this comment.</p>
+                      <p className="text-sm text-muted-foreground">No reports found for this comment.</p>
                     )}
                   </>
                 )}
               </div>
 
-              <div className="px-1 sm:px-2 pt-3 mt-auto">
+              <div className="pt-3 mt-auto">
                 {activeModalView === 'details' && (
                   <div className="flex flex-col sm:flex-row gap-2">
                     <Button

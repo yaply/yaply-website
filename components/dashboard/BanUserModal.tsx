@@ -60,7 +60,7 @@ const BanUserModal = ({ isOpen, onOpenChange, username, user_id, onBanUser }: Ba
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg w-[95vw] max-h-[95vh] flex flex-col">
+      <DialogContent className="sm:max-w-lg w-[95vw] max-h-[95vh] flex flex-col rounded-lg">
         <DialogHeader className="pb-2">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
             <UserX className="h-4 w-4 sm:h-5 sm:w-5 text-red-600" />

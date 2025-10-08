@@ -58,6 +58,12 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
   const itemsPerPage = 10;
   const [searchTerm, setSearchTerm] = useState("");
 
+  // Helper function to truncate usernames longer than 20 characters
+  const truncateUsername = (username: string, maxLength: number = 20) => {
+    if (username.length <= maxLength) return username;
+    return username.substring(0, maxLength) + '...';
+  };
+
   // Data fetching state
   const [fetchedUsers, setFetchedUsers] = useState<ModeratedUser[]>([]);
   const [counts, setCounts] = useState<{ all: number; muted: number; banned: number } | null>(null);
@@ -382,20 +388,20 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                         <div className="mb-1">
                         <div className="flex items-center gap-2 mb-1">
                             <h4 className="font-semibold text-base truncate" title={user.user.user_display_name}>
-                                {user.user.user_display_name}
+                                {truncateUsername(user.user.user_display_name)}
                             </h4>
                             <span className="text-sm text-muted-foreground truncate hidden sm:inline" title={user.user.user_name}>
-                                @{user.user.user_name}
+                                @{truncateUsername(user.user.user_name)}
                             </span>
                         </div>
                         <span className="text-sm text-muted-foreground truncate block sm:hidden" title={user.user.user_name}>
-                            @{user.user.user_name}
+                            @{truncateUsername(user.user.user_name)}
                         </span>
                         </div>
                         
                         <div className="mb-2">
                           <p className="text-base font-medium text-foreground mb-1">
-                            Moderated by {user.issued_by.user_display_name}
+                            Moderated by {truncateUsername(user.issued_by.user_display_name)}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {formatDate(user.banned_at)}
@@ -496,16 +502,16 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
       {/* User Details Modal */}
       {selectedUserForDetails && (
         <Dialog open={isDetailsModalOpen} onOpenChange={handleModalOpenChange}>
-          <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col">
+          <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col rounded-lg">
             <DialogHeader>
               <DialogTitle>User Details & Moderation History</DialogTitle>
               <DialogDescription>
-                Viewing details for {selectedUserForDetails.user.user_display_name} (@{selectedUserForDetails.user.user_name})
+                Viewing details for {truncateUsername(selectedUserForDetails.user.user_display_name)} (@{truncateUsername(selectedUserForDetails.user.user_name)})
               </DialogDescription>
             </DialogHeader>
             
             <div className="flex-1 flex flex-col overflow-hidden py-4">
-              <div className="flex-1 overflow-y-auto px-1 sm:px-2 space-y-4">
+              <div className="flex-1 overflow-y-auto space-y-4">
                 <div className={`flex items-start gap-4 p-3 sm:p-4 border rounded-md relative
                     ${selectedUserForDetails.status === 'muted' ? 'border-yellow-200 bg-yellow-50/20 dark:border-yellow-800 dark:bg-yellow-900/10' : 'bg-muted/50'}
                     ${selectedUserForDetails.status === 'banned' ? 'border-red-200 bg-red-50/20 dark:border-red-800 dark:bg-red-900/10' : 'bg-muted/50'}
@@ -519,11 +525,11 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
-                        <h4 className="font-semibold text-lg">{selectedUserForDetails.user.user_display_name}</h4>
-                        <span className="text-base text-muted-foreground hidden sm:inline">@{selectedUserForDetails.user.user_name}</span>
+                        <h4 className="font-semibold text-lg truncate" title={selectedUserForDetails.user.user_display_name}>{truncateUsername(selectedUserForDetails.user.user_display_name)}</h4>
+                        <span className="text-base text-muted-foreground hidden sm:inline truncate" title={selectedUserForDetails.user.user_name}>@{truncateUsername(selectedUserForDetails.user.user_name)}</span>
                     </div>
-                    <span className="text-base text-muted-foreground block sm:hidden">@{selectedUserForDetails.user.user_name}</span>
-                    <p className="text-sm text-muted-foreground mb-3">{selectedUserForDetails.user.user_email}</p>
+                    <span className="text-base text-muted-foreground block sm:hidden truncate" title={selectedUserForDetails.user.user_name}>@{truncateUsername(selectedUserForDetails.user.user_name)}</span>
+                    <p className="text-sm text-muted-foreground mb-3 break-words">{selectedUserForDetails.user.user_email}</p>
                     
                     <div className="flex items-center gap-2 mb-4">
                       <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusColors[selectedUserForDetails.status]}`}>
@@ -534,15 +540,15 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                     </div>
                     
                     <div className="space-y-3">
-                    <div className="p-3 bg-muted/50 border border-border/50 rounded-md">
+                    <div className="p-3 bg-muted/50 border border-border/50 rounded-md min-w-0">
                         <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">Reason for moderation:</p>
-                        <p className="text-sm leading-relaxed text-foreground">{selectedUserForDetails.reason}</p>
+                        <p className="text-sm leading-relaxed text-foreground break-words overflow-wrap-anywhere">{selectedUserForDetails.reason}</p>
                     </div>
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        <div className="p-3 bg-background border rounded-md">
+                        <div className="p-3 bg-background border rounded-md min-w-0">
                           <span className="font-medium text-muted-foreground">Moderated by:</span>
-                          <p className="text-base font-medium">{selectedUserForDetails.issued_by.user_display_name}</p>
+                          <p className="text-base font-medium truncate" title={selectedUserForDetails.issued_by.user_display_name}>{truncateUsername(selectedUserForDetails.issued_by.user_display_name)}</p>
                         </div>
                         <div className="p-3 bg-background border rounded-md">
                           <span className="font-medium text-muted-foreground">Date:</span>

@@ -344,6 +344,12 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
   const [activeMetric, setActiveMetric] = useState<"comments" | "users">("comments")
   const [isMobileView, setIsMobileView] = useState(false)
   
+  // Helper function to truncate usernames longer than 20 characters
+  const truncateUsername = (username: string, maxLength: number = 20) => {
+    if (username.length <= maxLength) return username;
+    return username.substring(0, maxLength) + '...';
+  };
+
   // API fetch function
   const fetchAnalytics = useCallback(async (selectedPeriod: Period) => {
     if (!websiteId) return // Don't fetch if no websiteId provided
@@ -682,7 +688,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium">{mod.user_display_name}</p>
+                            <p className="text-sm font-medium truncate" title={mod.user_display_name}>{truncateUsername(mod.user_display_name)}</p>
                             {rank === "1" && <Star className="h-3 w-3 text-yellow-500" />}
                           </div>
                         </div>
@@ -737,7 +743,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium">@{commenter.user_display_name}</p>
+                            <p className="text-sm font-medium truncate" title={commenter.user_display_name}>@{truncateUsername(commenter.user_display_name)}</p>
                           </div>
                         </div>
                       </div>

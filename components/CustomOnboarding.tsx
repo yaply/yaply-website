@@ -125,6 +125,8 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
         highlightedElement.style.boxShadow = '';
         highlightedElement.style.borderRadius = '';
         highlightedElement.style.transition = '';
+        highlightedElement.style.position = '';
+        highlightedElement.style.zIndex = '';
       }
       return;
     }
@@ -135,6 +137,8 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
       highlightedElement.style.boxShadow = '';
       highlightedElement.style.borderRadius = '';
       highlightedElement.style.transition = '';
+      highlightedElement.style.position = '';
+      highlightedElement.style.zIndex = '';
     }
 
     if (step.targetSelector) {
@@ -142,25 +146,42 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
       if (element) {
         setHighlightedElement(element);
         
-        // Keep auto-click on mobile as requested
-        if (step.autoClick) {
-          setTimeout(() => element.click(), 300);
-        }
-        
-        // More aggressive scrolling on mobile
-        setTimeout(() => element.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center',
-          inline: 'nearest' 
-        }), 100);
+        // Scroll first, then highlight and click
+        // On mobile, scroll with offset to account for bottom sheet
+        const scrollOptions: ScrollIntoViewOptions = isMobile 
+          ? { behavior: 'smooth', block: 'start', inline: 'nearest' }
+          : { behavior: 'smooth', block: 'center', inline: 'nearest' };
         
         setTimeout(() => {
+          element.scrollIntoView(scrollOptions);
+          
+          // On mobile, add extra offset to prevent overlap with bottom sheet
+          if (isMobile) {
+            const offset = -150; // Adjust based on bottom sheet height
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset + offset;
+            window.scrollTo({
+              top: offsetPosition,
+              behavior: 'smooth'
+            });
+          }
+        }, 200);
+        
+        // Apply highlight after scroll starts
+        setTimeout(() => {
           element.style.boxShadow = isMobile 
-            ? '0 0 0 3px rgba(99, 102, 241, 0.6), 0 0 15px rgba(99, 102, 241, 0.4)' // Thicker border on mobile
+            ? '0 0 0 3px rgba(99, 102, 241, 0.6), 0 0 15px rgba(99, 102, 241, 0.4)' 
             : '0 0 0 4px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3)';
           element.style.borderRadius = '8px';
           element.style.transition = 'box-shadow 0.3s ease, border-radius 0.3s ease';
-        }, 400);
+          element.style.position = 'relative';
+          element.style.zIndex = '30';
+        }, 500);
+        
+        // Auto-click after everything settles
+        if (step.autoClick) {
+          setTimeout(() => element.click(), 800);
+        }
       }
     } else {
       setHighlightedElement(null);
@@ -175,6 +196,8 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
         highlightedElement.style.boxShadow = '';
         highlightedElement.style.borderRadius = '';
         highlightedElement.style.transition = '';
+        highlightedElement.style.position = '';
+        highlightedElement.style.zIndex = '';
       }
       onComplete();
       setCurrentStep(0);
@@ -232,71 +255,86 @@ export function CustomOnboarding({ isActive, onComplete }: CustomOnboardingProps
     <>
       {/* Mobile: Ultra-compact bottom sheet */}
       {isMobile ? (
-        <div 
-          className={`fixed bottom-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${
-            isVisible ? 'translate-y-0' : 'translate-y-full'
-          }`}
-        >
-          <Card className="rounded-t-xl rounded-b-none border-t-2 border-x-0 border-b-0 shadow-2xl">
-            <CardContent className="p-4 space-y-3">
-              {/* Header: Progress + X button */}
-              <div className="flex justify-between items-center">
-                <Badge variant="secondary" className="text-xs">
-                  {currentStep + 1} of {onboardingSteps.length}
-                </Badge>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={handleSkip} 
-                  className="h-6 w-6 p-0"
-                  disabled={isTransitioning}
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              </div>
-              
-              {/* Short description only */}
-              <p className="text-sm text-foreground font-medium text-center">
-                {currentStepData.mobileContent || currentStepData.content}
-              </p>
-              
-              {/* Progress bar */}
-              <div className="w-full bg-muted rounded-full h-2">
-                <div 
-                  className="bg-primary h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${((currentStep + 1) / onboardingSteps.length) * 100}%` }}
-                />
-              </div>
-              
-              {/* Buttons */}
-              <div className="flex gap-3">
-                <Button 
-                  variant="outline" 
-                  onClick={handleSkip} 
-                  className="flex-1 h-10"
-                  disabled={isTransitioning}
-                >
-                  Skip
-                </Button>
-                <Button 
-                  onClick={handleNext} 
-                  className="flex-1 h-10"
-                  disabled={isTransitioning}
-                >
-                  {isTransitioning ? (
-                    '...'
-                  ) : currentStep === 0 ? (
-                    "Got it!"
-                  ) : currentStep < onboardingSteps.length - 1 ? (
-                    "Next"
-                  ) : (
-                    'Done!'
-                  )}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <>
+          {/* Backdrop overlay - subtle dimming without blur */}
+          <div 
+            className={`fixed inset-0 bg-black/10 z-40 transition-opacity duration-300 ${
+              isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
+            onClick={handleSkip}
+          />
+          
+          {/* Bottom sheet */}
+          <div 
+            className={`fixed bottom-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${
+              isVisible ? 'translate-y-0' : 'translate-y-full'
+            }`}
+            style={{
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+              maxHeight: '40vh',
+            }}
+          >
+            <Card className="rounded-t-2xl rounded-b-none border-t-2 border-x-0 border-b-0 shadow-2xl overflow-hidden">
+              <CardContent className="p-4 space-y-3 max-h-[40vh] overflow-y-auto">
+                {/* Header: Progress + X button */}
+                <div className="flex justify-between items-center flex-shrink-0">
+                  <Badge variant="secondary" className="text-xs px-2 py-1">
+                    {currentStep + 1} of {onboardingSteps.length}
+                  </Badge>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={handleSkip} 
+                    className="h-7 w-7 p-0 flex-shrink-0"
+                    disabled={isTransitioning}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                {/* Short description only */}
+                <p className="text-sm text-foreground font-medium text-center leading-relaxed px-2 flex-shrink-0">
+                  {currentStepData.mobileContent || currentStepData.content}
+                </p>
+                
+                {/* Progress bar */}
+                <div className="w-full bg-muted rounded-full h-2 flex-shrink-0">
+                  <div 
+                    className="bg-primary h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${((currentStep + 1) / onboardingSteps.length) * 100}%` }}
+                  />
+                </div>
+                
+                {/* Buttons */}
+                <div className="flex gap-2 flex-shrink-0">
+                  <Button 
+                    variant="outline" 
+                    onClick={handleSkip} 
+                    className="flex-1 h-10 text-sm"
+                    disabled={isTransitioning}
+                  >
+                    Skip
+                  </Button>
+                  <Button 
+                    onClick={handleNext} 
+                    className="flex-1 h-10 text-sm"
+                    disabled={isTransitioning}
+                  >
+                    {isTransitioning ? (
+                      '...'
+                    ) : currentStep === 0 ? (
+                      "Got it!"
+                    ) : currentStep < onboardingSteps.length - 1 ? (
+                      "Next"
+                    ) : (
+                      'Done!'
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </>
       ) : (
         /* Desktop: Bottom-left positioned modal */
         <div 

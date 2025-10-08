@@ -197,7 +197,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
               }}
               className="overflow-hidden w-full max-w-full"
             >
-                  <div className="pl-12 ml-1 sm:pl-13 pt-2"> {/* Added pt-2 for spacing from header */}
+                  <div className="pl-10 sm:pl-13 pt-2"> {/* Added pt-2 for spacing from header */}
                   {comment.content ? (
                       <MarkdownRenderer content={comment.content} />
                     ) : comment.is_deleted && comment.is_deleted === true ? (

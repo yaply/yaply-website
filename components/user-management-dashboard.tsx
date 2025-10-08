@@ -10,6 +10,12 @@ interface UserData {
   userPfp?: string;
 }
 
+// Helper function to truncate username
+const truncateUsername = (username: string, maxLength: number = 15): string => {
+  if (username.length <= maxLength) return username;
+  return username.slice(0, maxLength) + '...';
+};
+
 interface User {
   user_id?: string;
   user_name: string;
@@ -24,10 +30,22 @@ interface Moderator extends User {
 
 export function UserManagementDashboard({ websiteId, userData }: { websiteId?: string, userData?: UserData }): JSX.Element {
     const [websiteModerators, setWebsiteModerators] = React.useState<Moderator[]>([]);
+    const [isMobile, setIsMobile] = React.useState(false);
+    const [imageErrors, setImageErrors] = React.useState<Set<string>>(new Set());
 
     React.useEffect(() => {
         console.log("User Data:", userData);
     }, [userData]);
+
+    // Detect mobile viewport
+    React.useEffect(() => {
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 768); // md breakpoint
+        };
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
     const [showAddModerator, setShowAddModerator] = React.useState(false);
     const [searchValue, setSearchValue] = React.useState("");
@@ -179,48 +197,51 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                                 isCurrentUser ? "ring-2 ring-primary/20 bg-primary/5" : ""
                                             }`}
                                         >
-                                            <div className="flex items-center gap-4">
-                                                <div className="relative">
-                                                    {mod.user_pfp ? (
+                                            <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                                                <div className="relative flex-shrink-0">
+                                                    {mod.user_pfp && !imageErrors.has(mod.user_pfp) ? (
                                                         <Image
                                                             src={mod.user_pfp}
                                                             alt={mod.user_display_name || mod.user_name}
                                                             width={48}
                                                             height={48}
-                                                            className="w-12 h-12 rounded-full object-cover"
+                                                            className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover"
+                                                            onError={() => {
+                                                                setImageErrors(prev => new Set(prev).add(mod.user_pfp!));
+                                                            }}
                                                         />
                                                     ) : (
-                                                        <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                                                            <span className="text-muted-foreground font-semibold">
+                                                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-muted flex items-center justify-center">
+                                                            <span className="text-muted-foreground font-semibold text-sm sm:text-base">
                                                                 {(mod.user_display_name || mod.user_name)?.[0]?.toUpperCase() || "?"}
                                                             </span>
                                                         </div>
                                                     )}
                                                     {isOwner && (
-                                                        <Crown className="absolute -top-1 -right-1 h-5 w-5 text-yellow-500" />
+                                                        <Crown className="absolute -top-1 -right-1 h-4 w-4 sm:h-5 sm:w-5 text-yellow-500" />
                                                     )}
                                                 </div>
-                                                <div className="space-y-1">
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="font-medium">
-                                                            {mod.user_display_name || mod.user_name}
+                                                <div className="space-y-1 min-w-0 flex-1">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <span className="font-medium text-sm sm:text-base truncate">
+                                                            {truncateUsername(mod.user_display_name || mod.user_name, isMobile ? 15 : 25)}
                                                         </span>
                                                         {isCurrentUser && (
-                                                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                                                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium flex-shrink-0">
                                                                 You
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                                        <span>@{mod.user_name}</span>
-                                                        <span>•</span>
+                                                    <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground flex-wrap">
+                                                        <span className="truncate">@{truncateUsername(mod.user_name, isMobile ? 12 : 20)}</span>
+                                                        <span className="flex-shrink-0">•</span>
                                                         {mod.is_pending ? (
-                                                            <span className="font-medium text-blue-200">
+                                                            <span className="font-medium text-blue-200 flex-shrink-0">
                                                                 Pending
                                                             </span>
                                                         ) : (
-                                                            <span className={`font-medium ${isOwner ? "text-yellow-600" : "text-blue-600"}`}>
-                                                                {isOwner ? "Owner" : "Moderator"}
+                                                            <span className={`font-medium flex-shrink-0 ${isOwner ? "text-yellow-600" : "text-blue-600"}`}>
+                                                                {isOwner ? "Owner" : (isMobile ? "Mod" : "Moderator")}
                                                             </span>
                                                         )}
                                                     </div>
@@ -230,7 +251,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                             {isUserOwner && !isOwner && (
                                                 <button
                                                     onClick={() => handleRemoveModerator(mod.user_name)}
-                                                    className="px-3 py-1.5 text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                                    className="px-2 py-1.5 sm:px-3 text-xs sm:text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 flex-shrink-0"
                                                 >
                                                     {mod.is_pending ? (
                                                         "Cancel"
@@ -300,31 +321,34 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                                     }`}
                                                     onClick={() => setSelectedUser(user)}
                                                 >
-                                                    {user.user_pfp ? (
+                                                    {user.user_pfp && !imageErrors.has(user.user_pfp) ? (
                                                         <Image
                                                             src={user.user_pfp}
                                                             alt={user.user_display_name || user.user_name}
                                                             width={32}
                                                             height={32}
-                                                            className="w-8 h-8 rounded-full object-cover"
+                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                                            onError={() => {
+                                                                setImageErrors(prev => new Set(prev).add(user.user_pfp!));
+                                                            }}
                                                         />
                                                     ) : (
-                                                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
+                                                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
                                                             <span className="text-xs font-medium">
                                                                 {(user.user_display_name || user.user_name)?.[0]?.toUpperCase() || "?"}
                                                             </span>
                                                         </div>
                                                     )}
-                                                    <div>
-                                                        <div className="font-medium text-sm">
-                                                            {user.user_display_name || user.user_name}
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="font-medium text-sm truncate">
+                                                            {truncateUsername(user.user_display_name || user.user_name, 20)}
                                                         </div>
-                                                        <div className={`text-xs ${
+                                                        <div className={`text-xs truncate ${
                                                             selectedUser?.user_id === user.user_id
                                                                 ? "text-primary-foreground/70"
                                                                 : "text-muted-foreground"
                                                         }`}>
-                                                            @{user.user_name}
+                                                            @{truncateUsername(user.user_name, 18)}
                                                         </div>
                                                     </div>
                                                 </div>
