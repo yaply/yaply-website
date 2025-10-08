@@ -28,6 +28,11 @@ const handleOAuthLogin = (provider: string, email: string | null) => {
 };
 
 const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
+  if (!userData) {
+    window.location.href = '/login';
+  }
+
+
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [avatar, setAvatar] = useState<File | null>(null);
