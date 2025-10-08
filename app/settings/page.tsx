@@ -1060,15 +1060,18 @@ function SettingsPageContent() {
   const [loadingUser, setLoadingUser] = useState(true);
   const [activeSetting, setActiveSetting] = useState<string>('Profile');
 
-  // ✅ Handle ?tab=edit / ?tab=manage
+  // ✅ Handle ?tab=edit / ?tab=manage (fixed infinite loop issue)
+  const tab = searchParams.get("tab");
+
   useEffect(() => {
-    const tab = searchParams.get("tab");
-    if (tab) {
-      if (tab.toLowerCase() === "edit") setActiveSetting("Profile");
-      else if (tab.toLowerCase() === "manage") setActiveSetting("Account");
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  }, [searchParams]);
+    if (!tab) return;
+
+    if (tab.toLowerCase() === "edit") setActiveSetting("Profile");
+    else if (tab.toLowerCase() === "manage") setActiveSetting("Account");
+
+    // remove query param after handling it
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }, [tab]);
 
   // ✅ Only redirect if Header explicitly says "no user"
   useEffect(() => {
@@ -1081,11 +1084,11 @@ function SettingsPageContent() {
     }
   }, [loadingUser, userData]);
 
-  const settingsNavItems: SettingsNavItem[] = useMemo(() => [
+  const settingsNavItems: SettingsNavItem[] = [
     { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData ?? undefined} /> },
     { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData ?? undefined} /> },
     { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
-  ], [userData]);
+  ];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -1093,8 +1096,10 @@ function SettingsPageContent() {
       <Suspense fallback={<div>Loading...</div>}>
         <Header
           setUserDataOutside={(data) => {
-            console.log("Header provided user data:", data);
-            setUserData(data);
+            setUserData((prev) => {
+              if (JSON.stringify(prev) === JSON.stringify(data)) return prev; // no change
+              return data;
+            });
             setLoadingUser(false);
           }}
         />
