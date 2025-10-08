@@ -36,7 +36,7 @@ export default function PurchaseButton({ userId, price }: PurchaseButtonProps) {
   }
 
   return (
-    <button onClick={handleBuy} disabled={loading} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/80 transition-colors">
+    <button onClick={handleBuy} disabled={loading} className="w-full px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
       {loading ? "Redirecting…" : `Purchase`}
     </button>
   );

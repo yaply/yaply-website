@@ -101,10 +101,12 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
               )}
             >
               <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Code className="h-5 w-5 text-blue-600" />
-                  <h4 className="font-semibold">HTML/JavaScript</h4>
-                  <Badge variant="secondary">Recommended</Badge>
+                <div className="flex flex-col lg:flex-row lg:items-center gap-2 mb-2">
+                  <div className="flex items-center gap-2">
+                    <Code className="h-5 w-5 text-blue-600" />
+                    <h4 className="font-semibold">HTML/JavaScript</h4>
+                  </div>
+                  <Badge variant="secondary" className="self-start lg:self-auto">Recommended</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground mb-3">
                   Simple script tag – works with any website, blog, or CMS
@@ -128,10 +130,12 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
               )}
             >
               <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Zap className="h-5 w-5 text-green-600" />
-                  <h4 className="font-semibold">React/Vue/Angular</h4>
-                  <Badge variant="outline">Advanced</Badge>
+                <div className="flex flex-col lg:flex-row lg:items-center gap-2 mb-2">
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-5 w-5 text-green-600" />
+                    <h4 className="font-semibold">React/Vue/Angular</h4>
+                  </div>
+                  <Badge variant="outline" className="self-start lg:self-auto">Advanced</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground mb-3">
                   Component library for modern frameworks

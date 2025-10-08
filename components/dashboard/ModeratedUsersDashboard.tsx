@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Search, MoreHorizontal, UserX, Clock, CheckCircle, XCircle as XCircleIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, MoreHorizontal, UserX, Clock, CheckCircle, XCircle as XCircleIcon, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -62,6 +62,16 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
   const truncateUsername = (username: string, maxLength: number = 20) => {
     if (username.length <= maxLength) return username;
     return username.substring(0, maxLength) + '...';
+  };
+
+  // Helper function to copy text to clipboard
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      // You might want to add toast here if available
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
   };
 
   // Data fetching state
@@ -386,17 +396,28 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                     <div className="flex flex-col sm:flex-row justify-between items-start mb-3">
                       <div className="mb-2 sm:mb-0 flex-1 min-w-0">
                         <div className="mb-1">
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-2 mb-1">
                             <h4 className="font-semibold text-base truncate" title={user.user.user_display_name}>
                                 {truncateUsername(user.user.user_display_name)}
                             </h4>
-                            <span className="text-sm text-muted-foreground truncate hidden sm:inline" title={user.user.user_name}>
-                                @{truncateUsername(user.user.user_name)}
-                            </span>
+                            <div className="flex items-center gap-1">
+                                <span className="text-sm text-muted-foreground truncate" title={user.user.user_name}>
+                                    @{truncateUsername(user.user.user_name)}
+                                </span>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="h-4 w-4 p-0 hover:bg-muted"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        copyToClipboard(user.user.user_name);
+                                    }}
+                                    title="Copy username"
+                                >
+                                    <Copy className="h-3 w-3" />
+                                </Button>
+                            </div>
                         </div>
-                        <span className="text-sm text-muted-foreground truncate block sm:hidden" title={user.user.user_name}>
-                            @{truncateUsername(user.user.user_name)}
-                        </span>
                         </div>
                         
                         <div className="mb-2">
@@ -524,11 +545,24 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                     className="h-12 w-12 rounded-full flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-2 mb-2">
                         <h4 className="font-semibold text-lg truncate" title={selectedUserForDetails.user.user_display_name}>{truncateUsername(selectedUserForDetails.user.user_display_name)}</h4>
-                        <span className="text-base text-muted-foreground hidden sm:inline truncate" title={selectedUserForDetails.user.user_name}>@{truncateUsername(selectedUserForDetails.user.user_name)}</span>
+                        <div className="flex items-center gap-1">
+                            <span className="text-base text-muted-foreground truncate" title={selectedUserForDetails.user.user_name}>@{truncateUsername(selectedUserForDetails.user.user_name)}</span>
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-4 w-4 p-0 hover:bg-muted"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(selectedUserForDetails.user.user_name);
+                                }}
+                                title="Copy username"
+                            >
+                                <Copy className="h-3 w-3" />
+                            </Button>
+                        </div>
                     </div>
-                    <span className="text-base text-muted-foreground block sm:hidden truncate" title={selectedUserForDetails.user.user_name}>@{truncateUsername(selectedUserForDetails.user.user_name)}</span>
                     <p className="text-sm text-muted-foreground mb-3 break-words">{selectedUserForDetails.user.user_email}</p>
                     
                     <div className="flex items-center gap-2 mb-4">

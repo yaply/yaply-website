@@ -393,7 +393,7 @@ const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: 
         </p>
 
         {isPaid === false && (
-          <div className="w-80 bg-background border rounded-lg p-4 space-y-4">
+          <div className="w-full max-w-sm sm:w-80 bg-background border rounded-lg p-4 space-y-4">
             {/* Preview comment box */}
             <div className="border rounded-lg p-4">
               <div className="flex items-start gap-3">

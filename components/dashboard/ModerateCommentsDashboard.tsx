@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, ArrowUpDown, CheckCircle, XCircle as XCircleIcon, MoreHorizontal, Trash2, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ArrowUpDown, CheckCircle, XCircle as XCircleIcon, MoreHorizontal, Trash2, Clock, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { Bot, Flag, MessageSquare, ArrowLeft, AlertTriangle, UserX } from 'lucide-react';
 import {
   Dialog,
@@ -58,6 +58,24 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
   const truncateUsername = (username: string, maxLength: number = 20) => {
     if (username.length <= maxLength) return username;
     return username.substring(0, maxLength) + '...';
+  };
+
+  // Helper function to copy text to clipboard
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: "Copied to clipboard",
+        description: `${text} has been copied.`,
+      });
+    } catch (err) {
+      console.error('Failed to copy:', err);
+      toast({
+        title: "Failed to copy",
+        description: "Could not copy to clipboard.",
+        variant: "destructive",
+      });
+    }
   };
 
   // Helper function to transform bad_words for MarkdownRenderer
@@ -804,12 +822,28 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                       <div className="mb-2 sm:mb-0 flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <p className="font-semibold text-sm truncate" title={comment.commenter.user_display_name}>
-                              {truncateUsername(comment.commenter.user_display_name)}
-                              <span className="text-xs text-muted-foreground ml-1 truncate" title={comment.commenter.user_name}>
-                                @{truncateUsername(comment.commenter.user_name)}
-                              </span>
-                            </p>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-2 min-w-0 flex-1">
+                              <p className="font-semibold text-sm truncate" title={comment.commenter.user_display_name}>
+                                {truncateUsername(comment.commenter.user_display_name)}
+                              </p>
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-muted-foreground truncate" title={comment.commenter.user_name}>
+                                  @{truncateUsername(comment.commenter.user_name)}
+                                </span>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-4 w-4 p-0 hover:bg-muted"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyToClipboard(comment.commenter.user_name);
+                                  }}
+                                  title="Copy username"
+                                >
+                                  <Copy className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
                             
                             <div className="flex items-center gap-2">
                               {comment.auto_flags.length > 0 ? (
