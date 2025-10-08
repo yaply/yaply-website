@@ -71,8 +71,10 @@ export function MobileNav({ isLoggedIn, userData, handleLogout, hasNewNotificati
         method: "POST",
         credentials: "include",
       });
+      console.log("Logged out successfully.");
       window.location.reload(); 
     } catch (error) {
+      alert("Logout failed");
       console.error("Logout failed", error);
     }
   }
