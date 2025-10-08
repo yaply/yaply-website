@@ -28,11 +28,6 @@ const handleOAuthLogin = (provider: string, email: string | null) => {
 };
 
 const ProfileSettings = ({ userData }: { userData: { userId: string; userName?: string | null; userDisplayName?: string | null; userPfp?: string | null; } | undefined }) => {
-  if (!userData) {
-    window.location.href = '/login';
-  }
-
-
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [avatar, setAvatar] = useState<File | null>(null);
@@ -1062,13 +1057,7 @@ function SettingsPageContent() {
     userDisplayName?: string | null;
     userPfp?: string | null;
   } | null>(null);
-  const [receivedData, setReceivedData] = useState<string>('not_received');
-
-  useEffect(() => {
-    if (receivedData === 'failed') {
-      window.location.href = '/login';
-    }
-  }, [receivedData]);
+  const [loadingUser, setLoadingUser] = useState(true);
 
   const settingsNavItems: SettingsNavItem[] = useMemo(() => [
     { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData ?? undefined} /> },
@@ -1078,27 +1067,39 @@ function SettingsPageContent() {
 
   const [activeSetting, setActiveSetting] = useState<string>(settingsNavItems[0].name);
 
-  // take from url query "tab"
-  // If "tab" exists in the URL, set the activeSetting accordingly
   useEffect(() => {
     if (typeof window === "undefined") return;
     const tab = searchParams.get("tab");
 
     if (tab) {
-      if (tab.toLocaleLowerCase() === "edit") {
-        setActiveSetting('Profile');
-      } else if (tab.toLocaleLowerCase() === "manage") {
-        setActiveSetting('Account');
-      }
-      // Clear the params after using them to avoid issues on re-renders
+      if (tab.toLowerCase() === "edit") setActiveSetting("Profile");
+      else if (tab.toLowerCase() === "manage") setActiveSetting("Account");
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [searchParams]); // Add searchParams to dependency array
+  }, [searchParams]);
+
+  if (loadingUser) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p>Loading your settings...</p>
+      </div>
+    );
+  }
+
+  if (!userData) {
+    window.location.href = '/login';
+    return null;
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
       <Suspense fallback={<div>Loading...</div>}>
-        <Header setUserDataOutside={setUserData} />
+        <Header
+          setUserDataOutside={(data) => {
+            setUserData(data);
+            setLoadingUser(false);
+          }}
+        />
       </Suspense>
       <main className="flex-1 py-10 md:py-16">
         <div className="container px-4 md:px-6">
@@ -1120,15 +1121,13 @@ function SettingsPageContent() {
                     <button
                       key={item.name}
                       type="button"
-                      className={`
-                        w-full flex items-center justify-start px-3 py-2 rounded-md text-sm font-medium
+                      className={`w-full flex items-center justify-start px-3 py-2 rounded-md text-sm font-medium
                         transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
                         ${
                           isActive
                             ? 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
                             : 'hover:bg-accent hover:text-accent-foreground'
-                        }
-                      `}
+                        }`}
                       onClick={() => setActiveSetting(item.name)}
                     >
                       <item.icon className="mr-2 h-4 w-4" />
@@ -1147,6 +1146,7 @@ function SettingsPageContent() {
     </div>
   );
 }
+
 
 export default function SettingsPage() {
   return (
