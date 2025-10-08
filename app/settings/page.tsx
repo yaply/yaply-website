@@ -1056,21 +1056,13 @@ function SettingsPageContent() {
     userName?: string | null;
     userDisplayName?: string | null;
     userPfp?: string | null;
-  } | null>(null);
+  } | null | undefined>(undefined); // ✅ undefined = not yet fetched, null = no user
   const [loadingUser, setLoadingUser] = useState(true);
+  const [activeSetting, setActiveSetting] = useState<string>('Profile');
 
-  const settingsNavItems: SettingsNavItem[] = useMemo(() => [
-    { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData ?? undefined} /> },
-    { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData ?? undefined} /> },
-    { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
-  ], [userData]);
-
-  const [activeSetting, setActiveSetting] = useState<string>(settingsNavItems[0].name);
-
+  // ✅ Handle ?tab=edit / ?tab=manage
   useEffect(() => {
-    if (typeof window === "undefined") return;
     const tab = searchParams.get("tab");
-
     if (tab) {
       if (tab.toLowerCase() === "edit") setActiveSetting("Profile");
       else if (tab.toLowerCase() === "manage") setActiveSetting("Account");
@@ -1078,25 +1070,45 @@ function SettingsPageContent() {
     }
   }, [searchParams]);
 
+  // ✅ Only redirect if Header explicitly says "no user"
+  useEffect(() => {
+    if (!loadingUser && userData === null) {
+      console.log("No user found → redirecting to login...");
+      const timeout = setTimeout(() => {
+        window.location.href = '/login';
+      }, 500); // tiny buffer for React state sync
+      return () => clearTimeout(timeout);
+    }
+  }, [loadingUser, userData]);
+
+  const settingsNavItems: SettingsNavItem[] = useMemo(() => [
+    { name: 'Profile', icon: User, content: <MemoizedProfileSettings userData={userData ?? undefined} /> },
+    { name: 'Account', icon: LockKeyhole, content: <AccountSettings userData={userData ?? undefined} /> },
+    { name: 'Blocking', icon: Shield, content: <BlockingSettings /> },
+  ], [userData]);
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* ✅ Always render Header so it can fetch user data */}
       <Suspense fallback={<div>Loading...</div>}>
         <Header
           setUserDataOutside={(data) => {
+            console.log("Header provided user data:", data);
             setUserData(data);
             setLoadingUser(false);
           }}
         />
       </Suspense>
 
-      {/* ✅ Wait for user data before rendering settings */}
-      {loadingUser ? (
+      {/* ✅ Show loading while Header resolves */}
+      {loadingUser || userData === undefined ? (
         <div className="flex items-center justify-center flex-1">
           <p>Loading your settings...</p>
         </div>
-      ) : !userData ? (
-        (window.location.href = '/login', null)
+      ) : userData === null ? (
+        <div className="flex items-center justify-center flex-1">
+          <p>Redirecting to login...</p>
+        </div>
       ) : (
         <main className="flex-1 py-10 md:py-16">
           <div className="container px-4 md:px-6">
@@ -1134,6 +1146,7 @@ function SettingsPageContent() {
                   })}
                 </nav>
               </aside>
+
               <div className="flex-1 md:w-3/4 lg:w-4/5">
                 {settingsNavItems.find(item => item.name === activeSetting)?.content}
               </div>
