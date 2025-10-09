@@ -2,7 +2,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
     let verify_section_response;
 
     try {
-        const response = await fetch("https://api.yaply.chat/api/comment_section/verify_section", {
+        const response = await fetch("http://localhost:4000/api/comment_section/verify_section", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -94,7 +94,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             if (theme) theme_settings = theme;
 
             const embedUrl =
-                "https://embed.yaply.chat/embed/comments?comment_section_id=" +
+                "http://localhost:3000/embed/comments?comment_section_id=" +
                 comment_section_id +
                 "&sort=best";
 
@@ -267,15 +267,15 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             }
 
             // Handle LOGIN_SUCCESS — login page completed authentication
-            if (event.data.type === "LOGIN_SUCCESS" && event.data.tokens) {
-                try {
+            if (event.data.type === "LOGIN_SUCCESS") { // && event.data.tokens
+                /*try {
                     const { accessToken, refreshToken } = event.data.tokens;
                     localStorage.setItem("access_token", accessToken);
                     localStorage.setItem("refresh_token", refreshToken);
                     console.log("✅ Yaply tokens saved in localStorage");
                 } catch (err) {
                     console.warn("⚠️ Could not store Yaply tokens:", err);
-                }
+                }*/
 
                 // Reload this iframe back to comments
                 if (this.lastInitOptions) this.reload();
