@@ -267,15 +267,15 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             }
 
             // Handle LOGIN_SUCCESS — login page completed authentication
-            if (event.data.type === "LOGIN_SUCCESS" && event.data.tokens) {
-                try {
+            if (event.data.type === "LOGIN_SUCCESS") { // && event.data.tokens
+                /*try {
                     const { accessToken, refreshToken } = event.data.tokens;
                     localStorage.setItem("access_token", accessToken);
                     localStorage.setItem("refresh_token", refreshToken);
                     console.log("✅ Yaply tokens saved in localStorage");
                 } catch (err) {
                     console.warn("⚠️ Could not store Yaply tokens:", err);
-                }
+                }*/
 
                 // Reload this iframe back to comments
                 if (this.lastInitOptions) this.reload();
