@@ -457,13 +457,28 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
                     <div>
                       <label className="text-xs font-medium text-muted-foreground">Words/Phrases (comma separated)</label>
                       <Textarea
-                        placeholder="e.g., buy now, click here, viagra, (?i)urgent.*offer"
+                        placeholder="e.g., buy now, click here, viagra, /urgent.*offer/"
                         value={newRuleWords}
                         onChange={(e) => setNewRuleWords(e.target.value)}
                         className="mt-1 min-h-[50px] sm:min-h-[60px] text-sm"
                       />
                       <p className="text-xs text-muted-foreground mt-1">
-                        Supports regex patterns. Use (?i) for case-insensitive matching.
+                        Supports regex patterns. Regex must be wrapped in <code>/</code>. Examples:
+                        <br />
+                        <code>/f[a@]rk/</code> → matches fark or f@rk
+                        <br />
+                        <code>/s[a4]d/</code> → matches sad or s4d
+                        <br />
+                        <code>/hello (world|there)/</code> → matches hello world or hello there
+                        <br />
+                        <a 
+                          href="https://regexr.com/3e4a2" 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="text-blue-500 hover:underline"
+                        >
+                          Learn more
+                        </a> about regex.
                       </p>
                     </div>
                     
