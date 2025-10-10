@@ -8,7 +8,7 @@ import { MessageSquare, BarChart3, Settings, Users, ArrowLeft, UserX, BookOpen }
 import ModerateCommentsDashboard from '@/components/dashboard/ModerateCommentsDashboard';
 import AnalyticsDashboard from '@/components/dashboard/AnalyticsDashboard';
 import SiteSettingsDashboard from '@/components/dashboard/SiteSettingsDashboard';
-import UserManagementDashboard from '@/components/user-management-dashboard';
+import UserManagementDashboard from '@/components/dashboard/user-management-dashboard';
 import ModeratedUsersDashboard from '@/components/dashboard/ModeratedUsersDashboard';
 import IntegrationGuideDashboard from '@/components/dashboard/IntegrationGuideDashboard';
 import WebsiteRules from "@/components/dashboard/WebsiteRules";
@@ -222,15 +222,15 @@ export default function WebsiteDashboardPage() {
         .then(async (res) => {
           if (!res.ok) throw new Error('Failed to fetch');
           const data = await res.json();
-          const { ownedWebsites = [], moderatedWebsites = [] } = data;
+          const { ownedWebsites = [], adminWebsites = [], moderatedWebsites = [] } = data;
 
           // Find website in owned or moderated
-          const allWebsites = [...ownedWebsites, ...moderatedWebsites];
+          const allWebsites = [...ownedWebsites, ...adminWebsites, ...moderatedWebsites];
           const backendWebsite = allWebsites.find((site: Website) => site.id === websiteId);
 
           if (backendWebsite) {
             setWebsiteDetails(backendWebsite);
-            setIsWebsiteOwner(!!ownedWebsites.find((site: Website) => site.id === websiteId));
+            setIsWebsiteOwner(!!ownedWebsites.find((site: Website) => site.id === websiteId) || !!adminWebsites.find((site: Website) => site.id === websiteId));
           } else {
             setWebsiteDetails(null);
             setIsWebsiteOwner(false);

@@ -29,6 +29,7 @@ interface Invite {
   },
   invited_at: string;
   invitation_id: string;
+  invited_for: string; // either "mod" or "admin"
 }
 
 export default function DashboardPage() {
@@ -59,12 +60,18 @@ export default function DashboardPage() {
             type: 'owned',
           }));
 
+          const admin = (data.adminWebsites || []).
+          map((w: Website) => ({
+            ...w,
+            type: 'admin',
+          }));
+
           const moderated = (data.moderatedWebsites || []).map((w: Website) => ({
             ...w,
             type: 'moderated',
           }));
 
-          setManagedWebsites([...owned, ...moderated]);
+          setManagedWebsites([...owned, ...admin, ...moderated]);
         } else {
           setManagedWebsites([]);
         }
@@ -199,7 +206,7 @@ export default function DashboardPage() {
                     <CardTitle>{site.name || site.id}</CardTitle>
                     {site.url && <CardDescription>{site.url}</CardDescription>}
                   </div>
-                  {site.type === 'moderated' && (
+                  {(site.type === 'moderated' || site.type === 'admin') && (
                     <Button
                       variant="destructive"
                       size="sm"
@@ -219,7 +226,11 @@ export default function DashboardPage() {
                     <span
                       className="font-semibold text-blue-700"
                     >
-                      {site.type === 'owned' ? 'OWN' : 'MODERATE'}
+                      {site.type === 'owned' 
+                          ? 'OWN' 
+                          : site.type === 'admin' 
+                              ? 'ADMINISTER' 
+                              : 'MODERATE'}
                     </span>{' '}
                     this website.
                     </p>
@@ -289,11 +300,12 @@ export default function DashboardPage() {
                         <span className="font-semibold text-foreground">
                           {invite.owner.user_display_name || invite.owner.user_name}
                         </span>
-                        {' '}has invited you to moderate this website.
+                          {' '}
+                          has invited you to {invite.invited_for === 'admin' ? 'administer' : 'moderate'} this website.
                       </p>
                       <div className="flex items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-blue-50 dark:bg-blue-950 px-2 py-1 text-xs font-medium text-blue-700 dark:text-blue-300">
-                          Moderator Invite
+                          {invite.invited_for === 'admin' ? 'Admin' : 'Moderator'} Invite
                         </span>
                       </div>
                     </div>

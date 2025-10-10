@@ -358,7 +358,7 @@ const AnalyticsDashboard = ({ websiteId, websiteName }: AnalyticsDashboardProps)
     setError(null)
 
     try {
-      const response = await fetch("https://api.yaply.chat/api/website/analytics/fetch", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/analytics/fetch`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

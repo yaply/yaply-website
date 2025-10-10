@@ -99,7 +99,11 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
         search,
       });
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/data/fetch_bans/${websiteId}?${params.toString()}`
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/data/fetch_bans/${websiteId}?${params.toString()}`,
+        {
+          method: 'GET',           // optional, GET is default
+          credentials: 'include',  // include cookies in the request
+        }
       );
       const data = await res.json();
       setFetchedUsers(data.bans || []);

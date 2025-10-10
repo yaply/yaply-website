@@ -71,6 +71,17 @@ export default function CreateWebsitePage() {
     }
   }, [loggedInUserProfile]);
 
+  // ✅ Only redirect if Header explicitly says "no user"
+  useEffect(() => {
+    if (!loading && loggedInUserProfile === null) {
+      console.log("No user found → redirecting to login...");
+      const timeout = setTimeout(() => {
+        window.location.href = '/login';
+      }, 500); // tiny buffer for React state sync
+      return () => clearTimeout(timeout);
+    }
+  }, [loading, loggedInUserProfile]);
+
   const user = loggedInUserProfile ? {
     name: loggedInUserProfile.userDisplayName || loggedInUserProfile.userName || "Unknown User",
     email: email || "Loading...",
@@ -255,7 +266,15 @@ export default function CreateWebsitePage() {
   return (
     <>
       <Suspense fallback={<div>Loading...</div>}>
-        <Header setUserDataOutside={setLoggedInUserProfile} />
+        <Header
+          setUserDataOutside={(data) => {
+            setLoggedInUserProfile((prev) => {
+              if (JSON.stringify(prev) === JSON.stringify(data)) return prev; // no change
+              return data;
+            });
+            setLoading(false);
+          }}
+        />
       </Suspense>
       <main className="container mx-auto p-4 md:p-8 mt-14 max-w-2xl">
         <Button 
