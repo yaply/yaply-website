@@ -212,6 +212,10 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                     const isOwner = mod.role === "owner";
                                     const isAdmin = mod.role === "admin";
 
+                                    const canRemove =
+                                        (isUserOwner && !isOwner) || // Owner can remove anyone except themselves
+                                        (isUserAdmin && (mod.role !== "admin" && mod.role !== "owner")); // Admin can only remove moderators
+
                                     return (
                                         <div
                                             key={mod.user_id || mod.user_name}
@@ -270,7 +274,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                                                 </div>
                                             </div>
 
-                                            {isUserOwner && !isOwner && (
+                                            {canRemove && (
                                                 <button
                                                     onClick={() => handleRemoveModerator(mod.user_name)}
                                                     className="px-2 py-1.5 sm:px-3 text-xs sm:text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 flex-shrink-0"
