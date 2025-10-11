@@ -75,7 +75,7 @@ const AllNotificationsView = ({ notifications = [],  openImageModal }: { notific
                     <a
                       href={
                         notif.comment.commentSection?.id
-                          ? notif.comment.commentSection.id.split("$$$<<<>>>...")[1]  + '#yaply-comment-id=' + notif.comment.id || "#"
+                          ? notif.comment.commentSection.id.split("$$$<<<>>>...")[1]  //+ '#yaply-comment-id=' + notif.comment.id || "#"
                           : "#"
                       }
                       className="text-primary underline"
@@ -90,7 +90,7 @@ const AllNotificationsView = ({ notifications = [],  openImageModal }: { notific
                     <a
                       href={
                         notif.comment.commentSection?.id
-                          ? notif.comment.commentSection.id.split("$$$<<<>>>...")[1] + '#yaply-comment-id=' + notif.comment.id || "#"
+                          ? notif.comment.commentSection.id.split("$$$<<<>>>...")[1] //+ '#yaply-comment-id=' + notif.comment.id || "#"
                           : "#"
                       }
                       className="text-primary underline"
@@ -116,6 +116,7 @@ const AllNotificationsView = ({ notifications = [],  openImageModal }: { notific
 export default function NotificationsPage() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [receivedData, setReceivedData] = useState<string>('not_received');
+  const [loadingUser, setLoadingUser] = useState(true);
 
   const [pages, setPages] = useState<{ all: number; mention: number; reply: number }>({
     all: 1,
@@ -211,7 +212,7 @@ export default function NotificationsPage() {
   }, []);
 
   useEffect(() => {
-    if (receivedData === 'error') {
+    if (receivedData !== 'not_received' && !userData) {
       window.location.href = '/login';
     }
   }, [receivedData]);

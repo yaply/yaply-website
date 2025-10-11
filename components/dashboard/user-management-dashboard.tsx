@@ -151,7 +151,7 @@ export function UserManagementDashboard({ websiteId, userData }: { websiteId?: s
                     <div>
                         <h3 className="text-xl font-semibold">User Management</h3>
                         <p className="text-sm text-muted-foreground">
-                            Manage moderators and permissions for your website. Only owners can add or remove moderators.
+                            Manage moderators and permissions for your website. Only the owner and admins can add or remove moderators.
                         </p>
                     </div>
                     

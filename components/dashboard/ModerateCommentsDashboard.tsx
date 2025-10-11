@@ -722,6 +722,13 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                   <code className="bg-muted text-muted-foreground px-1.5 py-1 rounded-sm text-xs font-mono border border-primary">hasattachment:</code>
                   <span className="ml-2 text-xs text-muted-foreground">search by if comment has attachment.</span>
                 </li>
+                <li
+                  className="px-3 py-2 hover:bg-accent cursor-pointer text-sm flex items-center"
+                  onMouseDown={() => handleSearchPrefixSelect("link:")}
+                >
+                  <code className="bg-muted text-muted-foreground px-1.5 py-1 rounded-sm text-xs font-mono border border-primary">link:</code>
+                  <span className="ml-2 text-xs text-muted-foreground">find a comment by its link.</span>
+                </li>
               </ul>
             </div>
           )}
