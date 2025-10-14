@@ -25,6 +25,7 @@ import { RiEyeCloseLine } from 'react-icons/ri';
 import { ImageModal } from '@/components/image-modal';
 import BulkActionModal from './BulkActionModal';
 import { useToast } from '@/hooks/use-toast';
+import CommentContextRenderer from './CommentContextRenderer';
 
 const DATE_MAPPINGS_UNIX_TIMESTAMP = {
     "1 day": 86_400,
@@ -44,6 +45,58 @@ interface ModerateCommentsDashboardProps {
   websiteName?: string;
   websiteId?: string;
   userData?: UserData;
+}
+
+type FormattedComment = {
+    id: number;
+    content: string | null;
+    attachment: string | null;
+    attachment_is_spoiler: boolean;
+    timestamp?: string;
+    isHighlighted?: boolean;
+    author: {
+        user_id: string;
+        user_name: string;
+        user_pfp?: string | null;
+        user_display_name?: string | null;
+    } | null;
+    replying_to: {
+        user_id: string;
+        user_name: string;
+        user_pfp?: string | null;
+        user_display_name?: string | null;
+    } | null;
+    children: FormattedComment[];
+};
+
+// Helper function to format timestamp based on time difference
+function formatTimestamp(unixTimestamp: number) {
+  console.log("Format Timestamp was ran.");
+  const now: Date = new Date(); // Ensure 'now' is a Date object
+  const commentDate: Date = new Date(unixTimestamp * 1000); // Convert Unix timestamp to Date
+  console.log(commentDate);
+  const diffInSeconds: number = Math.floor(
+    (now.getTime() - commentDate.getTime()) / 1000
+  ); // Use getTime() to ensure numeric operations
+
+  if (diffInSeconds < 60) {
+    return "Just now";
+  } else if (diffInSeconds < 3600) {
+    const minutes = Math.floor(diffInSeconds / 60);
+    return `${minutes} minute${minutes > 1 ? "s" : ""} ago`;
+  } else if (diffInSeconds < 86400) {
+    const hours = Math.floor(diffInSeconds / 3600);
+    return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+  } else if (diffInSeconds < 604800) {
+    const days = Math.floor(diffInSeconds / 86400);
+    return `${days} day${days > 1 ? "s" : ""} ago`;
+  } else if (diffInSeconds < 2592000) {
+    const weeks = Math.floor(diffInSeconds / 604800);
+    return `${weeks} week${weeks > 1 ? "s" : ""} ago`;
+  } else {
+    const months = Math.floor(diffInSeconds / 2592000);
+    return `${months} month${months > 1 ? "s" : ""} ago`;
+  }
 }
 
 const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: ModerateCommentsDashboardProps) => {
@@ -85,7 +138,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
       word: word.bad_word
     }));
   };
-  const [activeModalView, setActiveModalView] = useState<'details' | 'otherComments' | 'moderationHistory' | 'reports'>('details');
+  const [activeModalView, setActiveModalView] = useState<'details' | 'otherComments' | 'moderationHistory' | 'commentContext' | 'reports'>('details');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const [searchTerm, setSearchTerm] = useState("");
@@ -95,11 +148,12 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [isBanModalOpen, setIsBanModalOpen] = useState(false);
   const [isWarnModalOpen, setIsWarnModalOpen] = useState(false);
-  const [userToBan, setUserToBan] = useState<{user_name: string; user_id: string;} | null>(null);
+  const [userToBan, setUserToBan] = useState<{user_name: string; user_id: string; comment_id: string;} | null>(null);
   const [userToWarn, setUserToWarn] = useState<{user_name: string; user_id: string; id: string;} | null>(null);
   const [sortBy, setSortBy] = useState<'recent' | 'oldest' | 'relevant'>('recent');
   const [isBulkActionModalOpen, setIsBulkActionModalOpen] = useState(false);
   const [bulkActionType, setBulkActionType] = useState<'approve' | 'delete' | null>(null);
+  const [commentContext, setCommentContext] = useState<FormattedComment[] | null | []>(null);
 
   const [modalImage, setModalImage] = useState<string | null>(null);
 
@@ -191,6 +245,45 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
         }
       };
       fetchOtherComments();
+    } else if (activeModalView === 'commentContext') {
+      const fetchCommentContext = async () => {
+        if (!websiteId || !selectedCommentForModeration) return;
+        try {
+          const res = await fetch(
+            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/website/mod_comments/fetch_comment_context`,
+            {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                comment_id: selectedCommentForModeration.id,
+              }),
+            }
+          );
+          if (!res.ok) throw new Error("Failed to fetch comment context");
+          const result = await res.json();
+
+          const formatAllTimestamps = (comment: FormattedComment): void => {
+            // Convert main comment timestamp
+            comment.timestamp = formatTimestamp(Number(comment.timestamp));
+
+            // Recurse through each child
+            comment.children?.forEach((child) => formatAllTimestamps(child));
+          };
+          result.data.forEach((comment: FormattedComment) => {
+            formatAllTimestamps(comment);
+          });
+
+          setCommentContext(result.data || []);
+        } catch {
+          setCommentContext([]);
+        }
+      };
+      fetchCommentContext();
+
+
     } else if (activeModalView === 'moderationHistory') {
       // fetch moderation history
       const fetchModHistory = async () => {
@@ -212,6 +305,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
           );
           if (!res.ok) throw new Error("Failed to fetch moderation history");
           const result = await res.json();
+
           setModHistory(result.data || []);
         } catch {
           setModHistory([]);
@@ -534,8 +628,8 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
     setUserToWarn(null);
   };
 
-  const handleBanUser = (authorUsername: string, user_id: string) => {
-    setUserToBan({ user_name: authorUsername, user_id });
+  const handleBanUser = (authorUsername: string, user_id: string, comment_id: string) => {
+    setUserToBan({ user_name: authorUsername, user_id, comment_id });
     setIsBanModalOpen(true);
   };
 
@@ -556,6 +650,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
         ban_for_time: duration && duration !== "Forever" ? DATE_MAPPINGS_UNIX_TIMESTAMP[duration.replace("-", " ") as keyof typeof DATE_MAPPINGS_UNIX_TIMESTAMP] : null,
         delete_comments: deleteComments,
         user_id: userData?.userId,
+        comment_id: userToBan?.comment_id,
     };
 
     try {
@@ -1213,6 +1308,16 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                   </>
                 )}
 
+                {activeModalView === 'commentContext' && (
+                  <>
+                    <h4 className="font-semibold text-md mb-3">Viewing context for comment</h4>
+
+                    {/* Recursive Comment Renderer */}
+                    {commentContext && commentContext.map((comment) => (
+                      <CommentContextRenderer key={comment.id} comment={comment} openImageModal={openImageModal} />
+                    ))}
+                  </>
+                )}
 
                 {activeModalView === 'moderationHistory' && (
                   <>
@@ -1308,6 +1413,14 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                     >
                       View Moderation History
                     </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:flex-1 justify-start text-left"
+                      onClick={() => setActiveModalView('commentContext')}
+                    >
+                      View Context
+                    </Button>
                     {/* Add View Reports button only if there are reports */}
                     {selectedCommentForModeration.reports && selectedCommentForModeration.reports.length > 0 && (
                       <Button
@@ -1322,7 +1435,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                     )}
                   </div>
                 )}
-                {(activeModalView === 'otherComments' || activeModalView === 'moderationHistory' || activeModalView === 'reports') && (
+                {(activeModalView === 'otherComments' || activeModalView === 'moderationHistory' || activeModalView === 'reports' || activeModalView === 'commentContext') && (
                   <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setActiveModalView('details')}>
                     <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to Details
                   </Button>
@@ -1344,7 +1457,7 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                 size="sm" 
                 variant="destructive" 
                 className="w-full sm:w-auto"
-                onClick={() => handleBanUser(selectedCommentForModeration.commenter.user_name, selectedCommentForModeration.commenter.user_id)}
+                onClick={() => handleBanUser(selectedCommentForModeration.commenter.user_name, selectedCommentForModeration.commenter.user_id, selectedCommentForModeration.id)}
               >
                 <UserX className="mr-1.5 h-3.5 w-3.5" /> Ban User
               </Button>

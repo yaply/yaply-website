@@ -86,6 +86,11 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
     'ban-permanent': 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
   };
 
+  // Add after your existing rule-related states
+  const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
+  const [editRuleWords, setEditRuleWords] = useState('');
+  const [editRuleAction, setEditRuleAction] = useState<AutoActionRule['action']>('delete');
+
   // load settings
   useEffect(() => {
     const fetch_and_load_data = async () => {
@@ -417,32 +422,121 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
                 {/* Existing Rules */}
                 <div className="space-y-2 sm:space-y-3">
                   {autoActionRules.length > 0 ? (
-                    autoActionRules.map((rule) => (
-                      <div key={rule.id} className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 border rounded-md bg-muted/30">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-1">
-                            <code className="text-xs bg-muted px-2 py-1 rounded font-mono break-all">
-                              {rule.words}
-                            </code>
-                            <Badge className={`text-xs ${actionColors[rule.action]} mt-1 sm:mt-0`}>
-                              {actionLabels[rule.action]}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            Words separated by commas (supports regex patterns)
-                          </p>
+                    autoActionRules.map((rule) => {
+                      const isEditing = editingRuleId === rule.id;
+                      return (
+                        <div key={rule.id} className="p-2 sm:p-3 border rounded-md bg-muted/30 space-y-2">
+                          {isEditing ? (
+                            // --- Editing mode ---
+                            <div className="space-y-3">
+                              <div>
+                                <label className="text-xs font-medium text-muted-foreground">Words/Phrases</label>
+                                <Textarea
+                                  value={editRuleWords}
+                                  onChange={(e) => setEditRuleWords(e.target.value)}
+                                  className="mt-1 min-h-[50px] sm:min-h-[60px] text-sm"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="text-xs font-medium text-muted-foreground">Action</label>
+                                <Select
+                                  value={editRuleAction}
+                                  onValueChange={(v: AutoActionRule['action']) => setEditRuleAction(v)}
+                                >
+                                  <SelectTrigger className="mt-1 h-8 sm:h-9 text-sm">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {Object.entries(actionLabels).map(([value, label]) => (
+                                      <SelectItem key={value} value={value} className="text-sm">
+                                        {label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              <div className="flex gap-2 justify-end pt-2 border-t mt-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setEditingRuleId(null)}
+                                  className="text-gray-600 hover:text-gray-800"
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    setAutoActionRules(prev =>
+                                      prev.map(r =>
+                                        r.id === rule.id
+                                          ? { ...r, words: editRuleWords.trim(), action: editRuleAction }
+                                          : r
+                                      )
+                                    );
+                                    setEditingRuleId(null);
+                                  }}
+                                  disabled={!editRuleWords.trim()}
+                                >
+                                  Save
+                                </Button>
+                              </div>
+                            </div>
+                          ) : (
+                            // --- Normal display mode ---
+                            <div className="flex items-start gap-2 sm:gap-3">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-1">
+                                  <code className="text-xs bg-muted px-2 py-1 rounded font-mono break-all">
+                                    {rule.words}
+                                  </code>
+                                  <Badge className={`text-xs ${actionColors[rule.action]} mt-1 sm:mt-0`}>
+                                    {actionLabels[rule.action]}
+                                  </Badge>
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                  Words separated by commas (supports regex patterns)
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                  onClick={() => {
+                                    setEditingRuleId(rule.id);
+                                    setEditRuleWords(rule.words);
+                                    setEditRuleAction(rule.action);
+                                  }}
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth={2}
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L7.5 21H4v-3.5L16.732 3.732z" />
+                                  </svg>
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => removeRule(rule.id)}
+                                  className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                >
+                                  <X className="h-3 w-3 sm:h-4 sm:w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => removeRule(rule.id)}
-                          className="h-6 w-6 sm:h-8 sm:w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
-                        >
-                          <X className="h-3 w-3 sm:h-4 sm:w-4" />
-                        </Button>
-                      </div>
-                    ))
-                  ) : (
+                      );
+                    })
+                                      ) : (
                     <div className="text-center py-4 sm:py-6 text-muted-foreground">
                       <AlertTriangle className="h-6 w-6 sm:h-8 sm:w-8 mx-auto mb-2 opacity-50" />
                       <p className="text-xs sm:text-sm">No custom rules configured yet</p>
@@ -498,7 +592,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
 
                     <Button 
                       onClick={addNewRule}
-                      disabled={!newRuleWords.trim()}
+                      disabled={!newRuleWords.trim() || !!editingRuleId}
                       className="w-full sm:w-auto text-sm"
                       size="sm"
                     >
@@ -652,7 +746,7 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
             Saved OK
           </Button>
         ) : (
-          <Button onClick={saveSettings} className="min-w-[100px] sm:min-w-[120px] text-sm" size="sm">
+          <Button onClick={saveSettings} disabled={!!editingRuleId} className="min-w-[100px] sm:min-w-[120px] text-sm" size="sm">
             Save Settings
           </Button>
         )}

@@ -599,17 +599,24 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
               </div>
             </div>
 
-            <DialogFooter className="mt-auto pt-4 border-t flex flex-col gap-2 sm:flex-row sm:justify-between">
-              <Button 
-                size="sm" 
-                variant="outline" 
-                className="w-full sm:w-auto text-green-600 border-green-500 hover:bg-green-50 hover:text-green-700"
-                onClick={() => handleUnmoderateUser(selectedUserForDetails.id)}
-              >
-                <CheckCircle className="mr-1.5 h-3.5 w-3.5" /> Unmoderate User
-              </Button>
+            <DialogFooter className="mt-auto pt-4 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              {/* Left side buttons group */}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full sm:w-auto text-green-600 border-green-500 hover:bg-green-50 hover:text-green-700"
+                  onClick={() => handleUnmoderateUser(selectedUserForDetails.id)}
+                >
+                  <CheckCircle className="mr-1.5 h-3.5 w-3.5" /> Unmoderate User
+                </Button>
+              </div>
+
+              {/* Right side close button */}
               <DialogClose asChild>
-                <Button variant="ghost" size="sm" className="w-full sm:w-auto">Close</Button>
+                <Button variant="ghost" size="sm" className="w-full sm:w-auto">
+                  Close
+                </Button>
               </DialogClose>
             </DialogFooter>
           </DialogContent>
