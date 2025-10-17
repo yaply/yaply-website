@@ -93,10 +93,30 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
 
             if (theme) theme_settings = theme;
 
-            const embedUrl =
-                "https://embed.yaply.chat/embed/comments?comment_section_id=" +
-                comment_section_id +
-                "&sort=best";
+            // Take URL queries
+            const urlParams = new URLSearchParams(window.location.search);
+
+            // If there is yaply_highlight in queries, take the ID
+            const highlightId = urlParams.get('yaply_highlight');
+
+            // Build the embed URL
+            let embedUrl = `https://embed.yaply.chat/embed/comments?comment_section_id=${comment_section_id}&sort=best`;
+
+            // Append highlight if it exists
+            if (highlightId && typeof window !== 'undefined' && window.location && window.location.href) {
+                embedUrl += `&highlight=${highlightId}`;
+
+                // Remove yaply_highlight
+                urlParams.delete('yaply_highlight');
+
+                const currentUrl = new URL(window.location.href);
+                // Rebuild URL safely
+                const queryString = urlParams.toString();
+                const newUrl = currentUrl.origin + currentUrl.pathname + (queryString ? '?' + queryString : '');
+
+                // Update browser URL without reloading
+                window.history.replaceState({}, '', newUrl);
+            }
 
             let loaderTextColor = "#333";
             let loaderBgColor = "#e0e0e0";
@@ -180,7 +200,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             iframe.style.borderRadius = "inherit";
 
             // Add sandbox attributes to allow popups, scripts, and same-origin access
-            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms");
+            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms clipboard-write");
 
             this.iframe = iframe;
 
@@ -248,6 +268,13 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             if (event.data?.source === "react-devtools-content-script") return;
 
             console.log("Yaply received message:", event.data);
+
+            // For sharing comments
+            if (event.data.type === 'COPY_LINK') {
+                const currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set('yaply_highlight', event.data.commentId);
+                navigator.clipboard.writeText(currentUrl.toString())
+            }
 
             // Handle OPEN_LOGIN — iframe asks us to redirect to login page
             if (event.data.type === "OPEN_LOGIN" && event.data.url) {
