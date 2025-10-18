@@ -1134,28 +1134,79 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
       {selectedCommentForModeration && (
         <Dialog open={isModerationModalOpen} onOpenChange={handleModalOpenChange}>
           <DialogContent 
-            className="sm:max-w-2xl w-[95vw] max-h-[90vh] flex flex-col rounded-lg"
+            className="sm:max-w-3xl lg:max-w-4xl w-[95vw] max-h-[90vh] flex flex-col rounded-lg"
             onPointerDownOutside={(e) => {
               if (modalImage) {
                 e.preventDefault();
               }
             }}
           >
-            <DialogHeader>
-              <DialogTitle>Comment Details & User Actions</DialogTitle>
-              <DialogDescription>
-                Viewing comment by {truncateUsername(selectedCommentForModeration.commenter.user_display_name)} (@{truncateUsername(selectedCommentForModeration.commenter.user_name)})
-              </DialogDescription>
+            <DialogHeader className="text-left border-b pb-4">
+              <div className="flex flex-col items-start">
+                <DialogTitle className="text-xl font-semibold">Comment Details & User Actions</DialogTitle>
+                <DialogDescription>
+                  <div className="flex items-center flex-wrap mt-2">
+                    <span className="text-muted-foreground mr-1.5">Viewing comment by</span>
+                    <span className="inline-flex items-center gap-1.5 bg-muted/40 px-2 py-0.5 rounded">
+                      <span className="font-medium">
+                        {truncateUsername(selectedCommentForModeration.commenter.user_display_name)}
+                      </span>
+                      <span className="text-muted-foreground text-xs">
+                        @{truncateUsername(selectedCommentForModeration.commenter.user_name)}
+                      </span>
+                    </span>
+                  </div>
+                </DialogDescription>
+              </div>
             </DialogHeader>
             
             <div className="flex-1 flex flex-col overflow-hidden py-4">
-              <div className="flex-1 overflow-y-auto space-y-4">
+              <div className="flex-1 overflow-y-auto space-y-4 scrollbar-thin">
                 {activeModalView === 'details' && (
-                  <div className="p-3 sm:p-4 border rounded-md bg-muted/50">
-                    <p className="text-xs text-muted-foreground mb-1">{new Date(selectedCommentForModeration.commented_time).toLocaleString()}</p>
-                    {selectedCommentForModeration.content && (
-                      <MarkdownRenderer content={selectedCommentForModeration.content} mark_words={transformBadWords(selectedCommentForModeration?.auto_flags[0]?.bad_words)} />
-                    )}
+                  <div className="p-4 border rounded-md bg-card shadow-sm">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                          <span className="text-sm font-medium">
+                            {selectedCommentForModeration.commenter.user_display_name?.charAt(0).toUpperCase() || "?"}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">
+                            {truncateUsername(selectedCommentForModeration.commenter.user_display_name)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(selectedCommentForModeration.commented_time).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {selectedCommentForModeration.status && ['approved', 'rejected', 'pending'].includes(selectedCommentForModeration.status) && (
+                        <span
+                          className={`
+                            inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full
+                            ${
+                              selectedCommentForModeration.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-700/30 dark:text-green-100' :
+                              selectedCommentForModeration.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700/30 dark:text-yellow-100' :
+                              'bg-red-100 text-red-700 dark:bg-red-700/30 dark:text-red-100'
+                            }
+                          `}
+                        >
+                          {selectedCommentForModeration.status === 'approved' && <CheckCircle className="mr-1 h-3 w-3" />}
+                          {selectedCommentForModeration.status === 'pending' && <Clock className="mr-1 h-3 w-3" />}
+                          {selectedCommentForModeration.status === 'rejected' && <XCircleIcon className="mr-1 h-3 w-3" />}
+                          {selectedCommentForModeration.status
+                            ? (selectedCommentForModeration.status.charAt(0).toUpperCase() + selectedCommentForModeration.status.slice(1))
+                            : "Unknown"}
+                        </span>
+                      )}
+                    </div>
+                    
+                    <div className="p-3 bg-muted/30 rounded-md mb-3">
+                      {selectedCommentForModeration.content && (
+                        <MarkdownRenderer content={selectedCommentForModeration.content} mark_words={transformBadWords(selectedCommentForModeration?.auto_flags[0]?.bad_words)} />
+                      )}
+                    </div>
                     {selectedCommentForModeration.attachment && (
                       <div className="mt-4 pb-2 w-full">
                         <div className="relative w-full max-w-full overflow-hidden rounded-lg">
@@ -1205,33 +1256,13 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                         </div>
                       </div>
                     )}
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {selectedCommentForModeration.status && ['approved', 'rejected', 'pending'].includes(selectedCommentForModeration.status) && (
-                        <span
-                          className={`
-                            inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full
-                            ${
-                              selectedCommentForModeration.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-700 dark:text-green-100' :
-                              selectedCommentForModeration.status === 'pending' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100' :
-                              'bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100'
-                            }
-                          `}
-                        >
-                          {selectedCommentForModeration.status === 'approved' && <CheckCircle className="mr-1 h-3.5 w-3.5" />}
-                          {selectedCommentForModeration.status === 'pending' && <Clock className="mr-1 h-3.5 w-3.5" />}
-                          {selectedCommentForModeration.status === 'rejected' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
-                          Status: {selectedCommentForModeration.status
-                            ? (selectedCommentForModeration.status.charAt(0).toUpperCase() + selectedCommentForModeration.status.slice(1))
-                            : "Unknown"}
-                        </span>
-                      )}
-
+                    <div className="flex items-center gap-2 flex-wrap mt-3">
                       {selectedCommentForModeration.auto_flags.length > 0 && (
-                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
-                          <Bot className="inline mr-1 h-3 w-3" />
+                        <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded flex items-center">
+                          <Bot className="mr-1 h-3 w-3" />
                           {selectedCommentForModeration.auto_flags[0].auto_flag_reason}
                         </span>
-                    )}
+                      )}
                     </div>
                   </div>
                 )}
@@ -1309,14 +1340,36 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
                 )}
 
                 {activeModalView === 'commentContext' && (
-                  <>
-                    <h4 className="font-semibold text-md mb-3">Viewing context for comment</h4>
+                  <div className="h-full flex flex-col">
+                    <div className="flex flex-col mb-4">
+                      <h4 className="font-semibold text-md mb-1">Conversation Context</h4>
+                      {commentContext && commentContext.length > 0 && (
+                        <span className="text-xs text-muted-foreground">
+                          {commentContext.length} {commentContext.length === 1 ? 'comment' : 'comments'} in thread
+                        </span>
+                      )}
+                    </div>
 
-                    {/* Recursive Comment Renderer */}
-                    {commentContext && commentContext.map((comment) => (
-                      <CommentContextRenderer key={comment.id} comment={comment} openImageModal={openImageModal} />
-                    ))}
-                  </>
+                    <div className="flex-1 overflow-y-auto rounded-md border border-border/40 p-3">
+                      {/* If no context is available */}
+                      {(!commentContext || commentContext.length === 0) && (
+                        <div className="flex flex-col items-center justify-center h-full py-10 text-center">
+                          <MessageSquare className="h-12 w-12 text-muted-foreground mb-2 opacity-50" />
+                          <p className="text-lg font-medium text-muted-foreground">No conversation context available</p>
+                          <p className="text-sm text-muted-foreground max-w-md">This appears to be an isolated comment without a thread context.</p>
+                        </div>
+                      )}
+
+                      {/* Recursive Comment Renderer */}
+                      {commentContext && commentContext.length > 0 && (
+                        <div className="space-y-3">
+                          {commentContext.map((comment) => (
+                            <CommentContextRenderer key={comment.id} comment={comment} openImageModal={openImageModal} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 )}
 
                 {activeModalView === 'moderationHistory' && (
