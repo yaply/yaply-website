@@ -1144,19 +1144,17 @@ const ModerateCommentsDashboard = ({ websiteName, websiteId, userData }: Moderat
             <DialogHeader className="text-left border-b pb-4">
               <div className="flex flex-col items-start">
                 <DialogTitle className="text-xl font-semibold">Comment Details & User Actions</DialogTitle>
-                <DialogDescription>
-                  <div className="flex items-center flex-wrap mt-2">
-                    <span className="text-muted-foreground mr-1.5">Viewing comment by</span>
-                    <span className="inline-flex items-center gap-1.5 bg-muted/40 px-2 py-0.5 rounded">
-                      <span className="font-medium">
-                        {truncateUsername(selectedCommentForModeration.commenter.user_display_name)}
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        @{truncateUsername(selectedCommentForModeration.commenter.user_name)}
-                      </span>
+                <div className="flex items-center flex-wrap mt-2">
+                  <span className="text-muted-foreground mr-1.5 text-sm">Viewing comment by</span>
+                  <span className="inline-flex items-center gap-1.5 bg-muted/40 px-2 py-0.5 rounded text-sm">
+                    <span className="font-medium">
+                      {truncateUsername(selectedCommentForModeration.commenter.user_display_name)}
                     </span>
-                  </div>
-                </DialogDescription>
+                    <span className="text-muted-foreground text-xs">
+                      @{truncateUsername(selectedCommentForModeration.commenter.user_name)}
+                    </span>
+                  </span>
+                </div>
               </div>
             </DialogHeader>
             
