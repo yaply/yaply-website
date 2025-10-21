@@ -26,8 +26,8 @@ const truncateString = (str: string | null | undefined, num: number): string => 
   return str.slice(0, num) + "...";
 };
 
-const HEADER_HEIGHT = 56; // Approx height of your header (h-14 is 56px)
-const MOUSE_TOP_THRESHOLD = 60; // Pixels from top to trigger header show on mouse hover
+const HEADER_HEIGHT = 88; // Combined height: dev notice bar (~32px) + header (h-14 = 56px)
+const MOUSE_TOP_THRESHOLD = 100; // Pixels from top to trigger header show on mouse hover
 
 interface LoggedInUserProfile {
   userId: string;
@@ -197,17 +197,18 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
         scrollYRef.current = currentScrollY;
         setLastScrollY(currentScrollY);
         lastUpdateRef.current = now;
+        console.log('Scroll Y:', currentScrollY); // Debug log
       }
     }
   }, []);
 
   const handleMouseMove = useCallback((event: MouseEvent) => {
-    if (event.clientY < MOUSE_TOP_THRESHOLD) {
-      setIsMouseNearTop(true);
-    } else {
-      setIsMouseNearTop(false);
+    const nearTop = event.clientY < MOUSE_TOP_THRESHOLD;
+    if (nearTop !== isMouseNearTop) {
+      console.log('Mouse near top:', nearTop, 'Y:', event.clientY); // Debug log
+      setIsMouseNearTop(nearTop);
     }
-  }, []); 
+  }, [isMouseNearTop]); 
 
   useEffect(() => {
     if (!isMounted) return;
@@ -229,6 +230,7 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
     }
 
     if (newShouldShow !== showHeader) {
+      console.log('Changing header visibility:', newShouldShow ? 'SHOW' : 'HIDE'); // Debug log
       setShowHeader(newShouldShow);
     }
     prevScrollYRef.current = currentActualScrollY;
@@ -241,10 +243,12 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
       scrollYRef.current = initialScrollY;
       prevScrollYRef.current = initialScrollY;
 
-      window.addEventListener('scroll', handleScroll);
-      window.addEventListener('mousemove', handleMouseMove);
+      console.log('🎯 Attaching scroll/mouse listeners'); // Debug log
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
       
       return () => {
+        console.log('🔥 Removing scroll/mouse listeners'); // Debug log
         window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('mousemove', handleMouseMove);
       };
@@ -270,17 +274,16 @@ export function Header({ setUserDataOutside, setReceivedData, activeSetting }: H
   
 
   return (
-    <div>
-      <div className="sticky top-0 z-[60] w-full">
-        {/* 🔴 Development Notice Bar */}
-        <div className="w-full bg-red-600 text-white text-center text-sm py-1">
-          Yaply is still in development. This is a public beta test.
-        </div>
+    <div className={`sticky top-0 z-50 w-full transition-transform duration-300 ease-in-out ${
+      showHeader ? 'translate-y-0' : '-translate-y-full'
+    }`}>
+      {/* 🔴 Development Notice Bar */}
+      <div className="w-full bg-red-600 text-white text-center text-sm py-1">
+        Yaply is still in development. This is a public beta test.
       </div>
+      
       <header
-        className={`sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 transition-transform duration-300 ease-in-out ${
-          showHeader ? 'translate-y-0' : '-translate-y-full'
-        }`}
+        className="w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
       >
         <div className="container relative flex h-14 items-center">
           {/* Desktop Header Layout */}
