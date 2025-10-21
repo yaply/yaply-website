@@ -371,7 +371,15 @@ const SiteSettingsDashboard = ({ websiteName }: SiteSettingsDashboardProps) => {
                 <div className="flex items-start sm:items-center justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <label className="text-sm font-medium">Bad word filter</label>
-                    <p className="text-xs text-muted-foreground mt-0.5">Use our premade list of inappropriate words</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Use our premade list of inappropriate words. View the list{" "}
+                      <a
+                        href="/wordlist/words.txt"
+                        className="text-blue-500 hover:text-blue-600 underline"
+                      >
+                        here.
+                      </a>
+                    </p>
                   </div>
                   <Switch
                     checked={badWordFilterEnabled}
