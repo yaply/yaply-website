@@ -50,6 +50,7 @@ import { ImageModal } from "@/components/image-modal";
 import BulkActionModal from "./BulkActionModal";
 import { useToast } from "@/hooks/use-toast";
 import CommentContextRenderer from "./CommentContextRenderer";
+import Link from "next/link";
 
 const DATE_MAPPINGS_UNIX_TIMESTAMP = {
   "1 day": 86_400,
@@ -503,6 +504,13 @@ const ModerateCommentsDashboard = ({
     websiteId,
     counterToRetriggerDataPull,
   ]);
+
+  // FOR FILTERING BY USER
+  const filterByUser = (username: string) => {
+    handleModalOpenChange(false);
+    setSearchTerm("username:" + username);
+    setCurrentPage(1);
+  };
 
   const getReportTypeColor = (type: ReportDetail["report_reason"]) => {
     switch (type) {
@@ -1147,13 +1155,18 @@ const ModerateCommentsDashboard = ({
                               </p>
                               <div className="flex items-center gap-1">
                                 <span
-                                  className="text-xs text-muted-foreground truncate"
+                                  className="text-xs truncate"
                                   title={comment.commenter.user_name}
                                 >
-                                  @
-                                  {truncateUsername(
-                                    comment.commenter.user_name
-                                  )}
+                                  <Link
+                                    href={`/user/${comment.commenter.user_name}`}
+                                    className="text-blue-500 hover:text-blue-600"
+                                  >
+                                    @
+                                    {truncateUsername(
+                                      comment.commenter.user_name
+                                    )}
+                                  </Link>
                                 </span>
                                 <Button
                                   size="sm"
@@ -1970,6 +1983,18 @@ const ModerateCommentsDashboard = ({
                       onClick={() => setActiveModalView("commentContext")}
                     >
                       View Context
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:flex-1 justify-start text-left"
+                      onClick={() =>
+                        filterByUser(
+                          selectedCommentForModeration.commenter.user_name
+                        )
+                      }
+                    >
+                      View All Comments By User
                     </Button>
                     {/* Add View Reports button only if there are reports */}
                     {selectedCommentForModeration.reports &&
