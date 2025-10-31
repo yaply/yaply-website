@@ -1,29 +1,42 @@
 "use client";
 import { useEffect, useState } from "react";
-import { RiCloseLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri"; 
+import { RiCloseLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 export default function OAuthRegisterPopup() {
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
   useEffect(() => {
     // Consistent theme application
-    const savedTheme = localStorage.getItem('theme') || 
-                       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.className = savedTheme; 
+    const savedTheme =
+      localStorage.getItem("theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light");
+    document.documentElement.className = savedTheme;
     window.document.title = "Yaply | Complete Registration";
   }, []);
 
-  const redirectToDashboard = () => { // Renamed for clarity
+  const redirectToDashboard = () => {
+    // Renamed for clarity
     window.location.href = "/dashboard";
   };
 
   const handleRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
-    const passwordInput = document.querySelector("#password") as HTMLInputElement;
-    const confirmPasswordInput = document.querySelector("#confirm-password") as HTMLInputElement;
-    const errorElement = document.querySelector("#error") as HTMLParagraphElement;
+    const passwordInput = document.querySelector(
+      "#password"
+    ) as HTMLInputElement;
+    const confirmPasswordInput = document.querySelector(
+      "#confirm-password"
+    ) as HTMLInputElement;
+    const errorElement = document.querySelector(
+      "#error"
+    ) as HTMLParagraphElement;
 
     const password = passwordInput?.value;
     const confirm_password = confirmPasswordInput?.value;
@@ -40,10 +53,18 @@ export default function OAuthRegisterPopup() {
       return;
     }
 
+    if (!turnstileToken) {
+      if (errorElement)
+        errorElement.innerText =
+          "Please wait for our anti-bot verification to complete.";
+      return;
+    }
+
     const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
     if (!passwordRegex.test(password)) {
-      if (errorElement) errorElement.innerText =
-        "Password must be at least 8 characters long and contain at least one letter and one number.";
+      if (errorElement)
+        errorElement.innerText =
+          "Password must be at least 8 characters long and contain at least one letter and one number.";
       return;
     }
 
@@ -51,9 +72,11 @@ export default function OAuthRegisterPopup() {
     const token = urlParams.get("token");
 
     if (!token) {
-      if (errorElement) errorElement.innerText = "Invalid registration link. Please try logging in again.";
+      if (errorElement)
+        errorElement.innerText =
+          "Invalid registration link. Please try logging in again.";
       // Consider redirecting to login or home here
-      // window.location.href = "/login"; 
+      // window.location.href = "/login";
       return;
     }
 
@@ -63,7 +86,7 @@ export default function OAuthRegisterPopup() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ token, password }),
+      body: JSON.stringify({ token, password, turnstileToken: turnstileToken }),
     })
       .then(async (response) => {
         if (response.ok) {
@@ -78,7 +101,8 @@ export default function OAuthRegisterPopup() {
       })
       .catch(() => {
         if (errorElement) {
-          errorElement.innerText = "A network error occurred. Please try again later.";
+          errorElement.innerText =
+            "A network error occurred. Please try again later.";
         }
       });
   };
@@ -88,19 +112,28 @@ export default function OAuthRegisterPopup() {
       <div className="relative bg-card p-6 pt-10 rounded-lg shadow-xl w-full max-w-sm border border-border">
         {/* The close button now redirects to dashboard, consider if this is the desired UX if they close before completing */}
         <button
-          onClick={redirectToDashboard} 
+          onClick={redirectToDashboard}
           className="absolute top-3 right-3 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-all duration-150 ease-in-out hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring"
           aria-label="Close and go to dashboard"
         >
           <RiCloseLine size={20} />
         </button>
 
-        <h2 className="text-xl font-semibold mb-2 text-center text-foreground">Complete Registration</h2>
-        <p className="text-sm text-muted-foreground text-center mb-6">Choose a secure password for your new Yaply account.</p>
+        <h2 className="text-xl font-semibold mb-2 text-center text-foreground">
+          Complete Registration
+        </h2>
+        <p className="text-sm text-muted-foreground text-center mb-6">
+          Choose a secure password for your new Yaply account.
+        </p>
 
         <form className="space-y-5" onSubmit={handleRegistration}>
           <div className="relative">
-            <label htmlFor="password" className="block text-sm font-medium text-muted-foreground mb-1">Password</label>
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-muted-foreground mb-1"
+            >
+              Password
+            </label>
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -114,12 +147,21 @@ export default function OAuthRegisterPopup() {
               className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-r-md transition-colors duration-150"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <RiEyeOffLine size={20} /> : <RiEyeLine size={20} />}
+              {showPassword ? (
+                <RiEyeOffLine size={20} />
+              ) : (
+                <RiEyeLine size={20} />
+              )}
             </button>
           </div>
 
           <div className="relative">
-            <label htmlFor="confirm-password" className="block text-sm font-medium text-muted-foreground mb-1">Confirm Password</label>
+            <label
+              htmlFor="confirm-password"
+              className="block text-sm font-medium text-muted-foreground mb-1"
+            >
+              Confirm Password
+            </label>
             <input
               id="confirm-password"
               type={showConfirmPassword ? "text" : "password"}
@@ -131,13 +173,31 @@ export default function OAuthRegisterPopup() {
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-r-md transition-colors duration-150"
-              aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
+              aria-label={
+                showConfirmPassword
+                  ? "Hide confirmation password"
+                  : "Show confirmation password"
+              }
             >
-              {showConfirmPassword ? <RiEyeOffLine size={20} /> : <RiEyeLine size={20} />}
+              {showConfirmPassword ? (
+                <RiEyeOffLine size={20} />
+              ) : (
+                <RiEyeLine size={20} />
+              )}
             </button>
           </div>
 
-          <p className="text-destructive text-sm min-h-[1.25rem]" id="error"></p>
+          <p
+            className="text-destructive text-sm min-h-[1.25rem]"
+            id="error"
+          ></p>
+
+          <div className="flex justify-center mb-2">
+            <Turnstile
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+              onSuccess={(token) => setTurnstileToken(token)}
+            />
+          </div>
 
           <button
             type="submit"

@@ -4,20 +4,23 @@ import { FcGoogle } from "react-icons/fc";
 import { FaDiscord, FaFacebook } from "react-icons/fa";
 import { RiEyeLine, RiEyeOffLine, RiHome2Line } from "react-icons/ri";
 import Link from "next/link";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 export default function Login() {
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
   const [showPassword, setShowPassword] = useState(false);
 
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+
   useEffect(() => {
-    // const savedTheme = localStorage.getItem('theme') || 
+    // const savedTheme = localStorage.getItem('theme') ||
     //                    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     // document.documentElement.className = savedTheme; // REMOVE OR COMMENT OUT THIS LINE
     window.document.title = "Login | Yaply";
   }, []);
 
   const handleOAuthLogin = (provider: string) => {
-    const state = encodeURIComponent(JSON.stringify({ from: 'landing' }));
+    const state = encodeURIComponent(JSON.stringify({ from: "landing" }));
     window.location.href = `${BACKEND_URL}/api/auth/oauth/${provider}?state=${state}`;
   };
 
@@ -26,26 +29,34 @@ export default function Login() {
     const email = (
       document.querySelector('input[type="email"]') as HTMLInputElement
     )?.value;
-    const password = (
-      document.querySelector('#password') as HTMLInputElement
-    )?.value;
-    const errorElement = document.querySelector("#error") as HTMLParagraphElement;
+    const password = (document.querySelector("#password") as HTMLInputElement)
+      ?.value;
+    const errorElement = document.querySelector(
+      "#error"
+    ) as HTMLParagraphElement;
 
     if (!email || !password) {
       if (errorElement) errorElement.innerText = "Please fill in all fields.";
       return;
     }
+    if (!turnstileToken) {
+      if (errorElement)
+        errorElement.innerText =
+          "Please wait for our anti-bot verification to complete.";
+      return;
+    }
+
     if (errorElement) errorElement.innerText = "";
 
     fetch(`${BACKEND_URL}/api/auth/login`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, turnstileToken: turnstileToken }),
     })
       .then(async (response) => {
         if (response.ok) {
-          window.location.href = `/dashboard`; 
+          window.location.href = `/dashboard`;
         } else {
           const error = await response.json();
           if (errorElement) {
@@ -65,7 +76,6 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-4">
       {/* Use bg-card for the card background, text-card-foreground for its text if needed */}
       <div className="relative bg-card p-6 pt-10 rounded-lg shadow-xl w-full max-w-sm border border-border">
-
         <Link href="/" legacyBehavior>
           <a
             className="absolute top-3 left-3 px-2 py-1 text-xs rounded-md text-muted-foreground/70 hover:text-foreground/80 hover:bg-accent/70 opacity-75 hover:opacity-100 transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-ring focus:opacity-100"
@@ -75,13 +85,20 @@ export default function Login() {
             Home
           </a>
         </Link>
-        
-        <h2 className="text-xl font-semibold mb-6 text-center text-foreground">Login to Yaply</h2>
+
+        <h2 className="text-xl font-semibold mb-6 text-center text-foreground">
+          Login to Yaply
+        </h2>
 
         <form className="space-y-5" onSubmit={handleLogin}>
           <div>
             {/* Use text-muted-foreground for less prominent labels */}
-            <label htmlFor="email" className="block text-sm font-medium text-muted-foreground mb-1">Email</label>
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-muted-foreground mb-1"
+            >
+              Email
+            </label>
             <input
               id="email"
               type="email"
@@ -92,7 +109,12 @@ export default function Login() {
             />
           </div>
           <div className="relative">
-            <label htmlFor="password" className="block text-sm font-medium text-muted-foreground mb-1">Password</label>
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-muted-foreground mb-1"
+            >
+              Password
+            </label>
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -106,11 +128,25 @@ export default function Login() {
               className="absolute inset-y-0 right-0 top-6 flex items-center px-3 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring rounded-r-md transition-all duration-150 ease-in-out"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <RiEyeOffLine size={20} /> : <RiEyeLine size={20} />}
+              {showPassword ? (
+                <RiEyeOffLine size={20} />
+              ) : (
+                <RiEyeLine size={20} />
+              )}
             </button>
           </div>
 
-          <p className="text-destructive text-sm min-h-[1.25rem]" id="error"></p>
+          <p
+            className="text-destructive text-sm min-h-[1.25rem]"
+            id="error"
+          ></p>
+
+          <div className="flex justify-center mb-2">
+            <Turnstile
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+              onSuccess={(token) => setTurnstileToken(token)}
+            />
+          </div>
 
           <button
             type="submit"
@@ -123,7 +159,9 @@ export default function Login() {
 
         <div className="my-6 flex items-center">
           <div className="h-px bg-border flex-1" />
-          <span className="px-3 text-xs text-muted-foreground uppercase">Or continue with</span>
+          <span className="px-3 text-xs text-muted-foreground uppercase">
+            Or continue with
+          </span>
           <div className="h-px bg-border flex-1" />
         </div>
 
@@ -153,8 +191,13 @@ export default function Login() {
         </div>
 
         <div className="mt-6 text-center text-sm">
-          <span className="text-muted-foreground">Don&apos;t have an account? </span>
-          <a href="/register" className="font-medium text-primary hover:underline focus:outline-none focus:ring-1 focus:ring-ring rounded focus:ring-offset-background">
+          <span className="text-muted-foreground">
+            Don&apos;t have an account?{" "}
+          </span>
+          <a
+            href="/register"
+            className="font-medium text-primary hover:underline focus:outline-none focus:ring-1 focus:ring-ring rounded focus:ring-offset-background"
+          >
             Register
           </a>
         </div>
