@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
+import { Turnstile } from "@marsidev/react-turnstile";
 
 export default function VerifyEmail() {
   const searchParams = useSearchParams();
@@ -10,6 +11,7 @@ export default function VerifyEmail() {
     "loading"
   );
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
 
   useEffect(() => {
     const uid = searchParams.get("uuid");
@@ -21,17 +23,23 @@ export default function VerifyEmail() {
       return;
     }
 
+    if (!turnstileToken) return; // ✅ wait for Turnstile before calling API
+
     const verify = async () => {
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/auth/verify_email`,
           {
             method: "POST",
-            credentials: "include", // ✅ important so backend can set cookies
+            credentials: "include",
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ uuid: uid, token }),
+            body: JSON.stringify({
+              uuid: uid,
+              token,
+              turnstile_token: turnstileToken,
+            }),
           }
         );
 
@@ -50,7 +58,7 @@ export default function VerifyEmail() {
     };
 
     verify();
-  }, [searchParams]);
+  }, [searchParams, turnstileToken]); // ✅ runs only when Turnstile succeeds
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -58,9 +66,18 @@ export default function VerifyEmail() {
 
       <main className="flex-1 flex flex-col items-center justify-center text-center px-6">
         {status === "loading" && (
-          <div className="text-lg font-medium animate-pulse">
-            Please hold on while we verify you...
-          </div>
+          <>
+            <div className="text-lg font-medium mb-4 animate-pulse">
+              Please complete verification to continue...
+            </div>
+
+            {/* ✅ Turnstile widget */}
+            <Turnstile
+              siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+              onSuccess={(token) => setTurnstileToken(token)}
+              className="mb-4"
+            />
+          </>
         )}
 
         {status === "success" && (
