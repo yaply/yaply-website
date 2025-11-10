@@ -63,12 +63,27 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
 
             if (!title) {
                 title = document.title; // take title from the current page
-            } else if (title.length < 5 || title.length > 50) {
-                console.error("Yaply: Comment section title must be between 5 and 50 characters.");
-                return;
-            } else if (!/^[A-Za-z0-9\-\$\!\@\#\%\^\&\*\(\)\[\]\{\}\s]+$/.test(title)) {
-                console.error("Yaply: Comment section title contains invalid characters. Allowed: A-Z, a-z, 0-9, - $ ! @ # % ^ & * ( ) [ ] { } and spaces.");
-                return;
+            } else {
+                // trim extra spaces
+                title = title.trim();
+
+                // if it's longer than 50, cut it down
+                if (title.length > 50) {
+                    title = title.slice(0, 50);
+                    console.warn("Yaply: Comment section title was too long and has been truncated to 50 characters.");
+                }
+
+                // check for invalid characters
+                if (!/^[A-Za-z0-9\-\$\!\@\#\%\^\&\*\(\)\[\]\{\}\s]+$/.test(title)) {
+                    console.error("Yaply: Comment section title contains invalid characters. Allowed: A-Z, a-z, 0-9, - $ ! @ # % ^ & * ( ) [ ] { } and spaces.");
+                    return;
+                }
+
+                // if it's too short
+                if (title.length < 5) {
+                    console.error("Yaply: Comment section title must be at least 5 characters.");
+                    return;
+                }
             }
 
             this.currentTheme = theme === "dark" ? "dark" : "white";
