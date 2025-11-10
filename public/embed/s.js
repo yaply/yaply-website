@@ -74,6 +74,8 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
                 }
 
                 // check for invalid characters
+                title = title.replace(/:/g, "-");
+
                 if (!/^[A-Za-z0-9\-\$\!\@\#\%\^\&\*\(\)\[\]\{\}\s]+$/.test(title)) {
                     console.error("Yaply: Comment section title contains invalid characters. Allowed: A-Z, a-z, 0-9, - $ ! @ # % ^ & * ( ) [ ] { } and spaces.");
                     return;
