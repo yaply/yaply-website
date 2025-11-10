@@ -1426,36 +1426,49 @@ function SettingsPageContent() {
             {!userData.has_verified && (
               <Alert
                 variant="destructive"
-                className="mb-8 border-2 border-red-600"
+                className="mb-8 p-4 sm:p-6 rounded-lg border border-destructive/50 bg-destructive/5"
               >
-                <ExclamationTriangleIcon className="h-5 w-5" />
-                <AlertTitle className="text-lg font-semibold">
-                  Email verification required
-                </AlertTitle>
-                <AlertDescription className="space-y-2 text-sm">
-                  <p>
-                    Your account will be permanently deleted in{" "}
-                    <span className="font-bold">
-                      {formatTimeLeft(userData.verification_limit_expires_on)}
-                    </span>{" "}
-                    if you do not verify your email.
-                  </p>
-                  <p>
-                    You can post{" "}
-                    <span className="font-bold">
-                      {userData.left_comments_before_verification}
-                    </span>{" "}
-                    more comment(s) before verification becomes required.
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
-                    onClick={handleResendEmail}
-                  >
-                    Resend verification email
-                  </Button>
-                </AlertDescription>
+                <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
+                  <div className="flex-shrink-0">
+                    <div className="flex items-center justify-center h-10 w-10 rounded-full bg-destructive/10 text-destructive">
+                      <ExclamationTriangleIcon className="h-5 w-5" />
+                    </div>
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <AlertTitle className="text-sm sm:text-base font-semibold leading-6">
+                      Email verification required
+                    </AlertTitle>
+
+                    <AlertDescription className="mt-1 text-sm text-muted-foreground space-y-2">
+                      <p>
+                        Your account will be permanently deleted in{' '}
+                        <span className="font-semibold">
+                          {formatTimeLeft(userData.verification_limit_expires_on)}
+                        </span>{' '}
+                        if you do not verify your email.
+                      </p>
+                      <p>
+                        You can post{' '}
+                        <span className="font-semibold">
+                          {userData.left_comments_before_verification}
+                        </span>{' '}
+                        more comment(s) before verification becomes required.
+                      </p>
+                    </AlertDescription>
+                  </div>
+
+                  <div className="mt-3 sm:mt-0 sm:ml-4 flex-shrink-0 w-full sm:w-auto">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={handleResendEmail}
+                    >
+                      Resend verification email
+                    </Button>
+                  </div>
+                </div>
               </Alert>
             )}
 
