@@ -31,6 +31,9 @@ export function Footer() {
               <Link href="/setup-guide" className="text-muted-foreground hover:text-primary transition-colors">
                 Setup Guide
               </Link>
+              <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors">
+                About
+              </Link>
               <Link href="#" className="text-muted-foreground hover:text-primary transition-colors">
                 API Reference
               </Link>

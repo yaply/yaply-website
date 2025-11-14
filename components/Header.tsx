@@ -347,6 +347,12 @@ export function Header({
                     How It Works
                   </Link>
                   <Link
+                    href="/about"
+                    className="text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    About
+                  </Link>
+                  <Link
                     href="/setup-guide"
                     className="text-muted-foreground transition-colors hover:text-foreground"
                   >
