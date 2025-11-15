@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaDiscord, FaFacebook } from "react-icons/fa";
 import { RiEyeLine, RiEyeOffLine, RiHome2Line } from "react-icons/ri";
@@ -11,6 +11,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<any>(null);
 
   useEffect(() => {
     // const savedTheme = localStorage.getItem('theme') ||
@@ -58,6 +59,9 @@ export default function Login() {
         if (response.ok) {
           window.location.href = `/dashboard`;
         } else {
+          turnstileRef.current?.reset();
+          setTurnstileToken(null);
+
           const error = await response.json();
           if (errorElement) {
             errorElement.innerText =
@@ -143,6 +147,7 @@ export default function Login() {
 
           <div className="flex justify-center mb-2">
             <Turnstile
+              ref={turnstileRef}
               siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
               onSuccess={(token) => setTurnstileToken(token)}
             />

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FcGoogle } from "react-icons/fc";
 import { FaDiscord, FaFacebook } from "react-icons/fa";
@@ -11,6 +11,7 @@ export default function RegisterPopup() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<any>(null);
 
   useEffect(() => {
     // const savedTheme = localStorage.getItem('theme') ||
@@ -95,6 +96,9 @@ export default function RegisterPopup() {
         if (response.ok) {
           window.location.href = "/dashboard"; // Redirect on successful registration
         } else {
+          turnstileRef.current?.reset();
+          setTurnstileToken(null);
+
           const error = await response.json();
           if (errorElement) {
             errorElement.innerText =
@@ -200,6 +204,7 @@ export default function RegisterPopup() {
 
           <div className="flex justify-center mb-2">
             <Turnstile
+              ref={turnstileRef}
               siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
               onSuccess={(token) => setTurnstileToken(token)}
             />
