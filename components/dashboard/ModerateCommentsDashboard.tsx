@@ -41,6 +41,16 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Comment, ReportDetail, ModHistory } from "../types/dashboard";
 import BanUserModal from "./BanUserModal";
 import WarnUserModal from "./WarnUserModal";
@@ -230,6 +240,9 @@ const ModerateCommentsDashboard = ({
   const [isSpoilerRevealed, setIsSpoilerRevealed] = useState<
     Record<number, boolean>
   >({});
+
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [commentToDelete, setCommentToDelete] = useState<Comment | null>(null);
 
   const [statusCounts, setStatusCounts] = useState<{
     all: number;
@@ -684,8 +697,17 @@ const ModerateCommentsDashboard = ({
     handleAction("approve", [commentId]);
   };
 
-  const handleDeleteComment = (commentId: string) => {
-    handleAction("delete", [commentId]);
+  const handleDeleteComment = (comment: Comment) => {
+    setCommentToDelete(comment);
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (commentToDelete) {
+      handleAction("delete", [commentToDelete.id]);
+      setIsDeleteConfirmOpen(false);
+      setCommentToDelete(null);
+    }
   };
 
   const handleWarnUser = (
@@ -1036,6 +1058,7 @@ const ModerateCommentsDashboard = ({
       </div>
 
       {/* Bulk Actions Bar */}
+      {activeStatusTab !== "deleted" && (
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-4 p-2 sm:p-3 border border-border bg-muted/50 rounded-md">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 lg:gap-6 flex-1">
           <div className="flex items-center gap-2">
@@ -1116,6 +1139,7 @@ const ModerateCommentsDashboard = ({
           </Button>
         </div>
       </div>
+      )}
 
       {/* Comments List */}
       {data && data.length > 0 ? (
@@ -1143,7 +1167,7 @@ const ModerateCommentsDashboard = ({
                     <div className="flex flex-col sm:flex-row justify-between items-start mb-2">
                       <div className="mb-2 sm:mb-0 flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <div className="flex items-center gap-4 min-w-0 flex-1">
                             <div className="flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-2 min-w-0 flex-1">
                               <p
                                 className="font-semibold text-sm truncate"
@@ -1185,11 +1209,11 @@ const ModerateCommentsDashboard = ({
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-3">
                               {comment.auto_flags &&
                               comment.auto_flags.length > 0 ? (
                                 <span
-                                  className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700"
+                                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700"
                                   title={comment.auto_flags[0].auto_flag_reason}
                                 >
                                   <span className="hidden sm:inline">
@@ -1201,7 +1225,7 @@ const ModerateCommentsDashboard = ({
                               ) : comment.reports &&
                                 comment.reports.length > 0 ? (
                                 <span
-                                  className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700"
+                                  className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-700"
                                   title={`${comment.reports.length} reports: ${comment.reports[0].report_reason}`}
                                 >
                                   <span className="hidden sm:inline">
@@ -1350,7 +1374,7 @@ const ModerateCommentsDashboard = ({
                             className="text-red-600 border-red-500 hover:bg-red-50 hover:text-red-700"
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleDeleteComment(comment.id);
+                              handleDeleteComment(comment);
                             }}
                           >
                             <span className="hidden sm:inline">Delete</span>
@@ -1361,7 +1385,9 @@ const ModerateCommentsDashboard = ({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="text-muted-foreground hover:text-foreground"
+                          className={`text-muted-foreground hover:text-foreground ${
+                            activeStatusTab === "deleted" ? "border" : ""
+                          }`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleCommentClickForModal(comment);
@@ -2068,6 +2094,55 @@ const ModerateCommentsDashboard = ({
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteConfirmOpen} onOpenChange={setIsDeleteConfirmOpen}>
+        <AlertDialogContent className="max-w-2xl w-[95vw] rounded-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Comment</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this comment? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          
+          {commentToDelete && (
+            <div className="bg-muted/50 rounded-lg p-4 my-4 max-h-48 overflow-y-auto">
+              <div className="flex items-start gap-3">
+                {commentToDelete.commenter?.user_pfp && (
+                  <Image
+                    src={commentToDelete.commenter.user_pfp}
+                    alt={commentToDelete.commenter.user_name}
+                    width={40}
+                    height={40}
+                    className="rounded-full flex-shrink-0"
+                  />
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-sm">
+                    {commentToDelete.commenter?.user_display_name || commentToDelete.commenter?.user_name}
+                  </div>
+                  <div className="text-xs text-muted-foreground mb-2">
+                    @{commentToDelete.commenter?.user_name}
+                  </div>
+                  <div className="text-sm text-foreground break-words">
+                    {commentToDelete.content}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Ban User Modal */}
       <BanUserModal
