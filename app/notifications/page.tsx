@@ -100,7 +100,15 @@ const AllNotificationsView = ({ notifications = [],  openImageModal }: { notific
                   </>
                 )}
               </p>
-              {(notif.comment.content || notif.comment.attachment) && <CommentCard comment={notif.comment} userData={notif.source_user} openImageModal={openImageModal} />}
+              {(notif.comment.content || notif.comment.attachment) && (
+                (notif.type === 'replied' || notif.type === 'mentioned') ? (
+                  <div className="sm:pl-1">
+                    <CommentCard comment={notif.comment} userData={notif.source_user} openImageModal={openImageModal} isNotificationReply={true} />
+                  </div>
+                ) : (
+                  <CommentCard comment={notif.comment} userData={notif.source_user} openImageModal={openImageModal} />
+                )
+              )}
               <p className="text-xs text-muted-foreground mt-1">
               </p>
             </div>

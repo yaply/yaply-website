@@ -36,7 +36,7 @@ interface UserDataType {
     frequent_communities?: string[] | null;
 }
 
-const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentType, userData: UserDataType, openImageModal: (imageUrl: string) => void; }) => {
+const CommentCard = ({ comment, userData, openImageModal, isNotificationReply = false }: { comment: CommentType, userData: UserDataType, openImageModal: (imageUrl: string) => void; isNotificationReply?: boolean }) => {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [isSpoilerRevealed, setIsSpoilerRevealed] = useState(false);
     const [isTouchDevice, setIsTouchDevice] = useState(false);
@@ -197,7 +197,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
               }}
               className="overflow-hidden w-full max-w-full"
             >
-                  <div className="pl-10 sm:pl-13 pt-2"> {/* Added pt-2 for spacing from header */}
+                  <div className={`pl-10 sm:pl-12 ${Number(comment.nested_level) > 0 ? 'sm:pl-13' : ''} pt-2`}> {/* Added pt-2 for spacing from header */}
                   {comment.content ? (
                       <MarkdownRenderer content={comment.content} />
                     ) : comment.is_deleted && comment.is_deleted === true ? (
@@ -252,7 +252,7 @@ const CommentCard = ({ comment, userData, openImageModal }: { comment: CommentTy
                   </div>
                   )}
                   </div>
-              <div className="pl-11"> {/* This div correctly indents the actions row */}
+              <div className={`pl-8 ${isNotificationReply ? 'sm:pl-10' : 'sm:pl-12'} ${Number(comment.nested_level) > 0 ? 'sm:pl-11' : ''}`}> {/* This div correctly indents the actions row */}
               <div className="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm mt-2"> {/* Added mt-2 for spacing from content/image */}
               <div className="flex items-center gap-0">
                   <button
