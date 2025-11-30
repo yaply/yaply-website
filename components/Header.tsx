@@ -349,12 +349,6 @@ export function Header({
                     About
                   </Link>
                   <Link
-                    href="/setup-guide"
-                    className="text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    Setup Guide
-                  </Link>
-                  <Link
                     href="/pricing"
                     className="text-muted-foreground transition-colors hover:text-foreground"
                   >

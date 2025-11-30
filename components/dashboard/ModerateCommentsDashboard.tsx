@@ -1985,58 +1985,62 @@ const ModerateCommentsDashboard = ({
 
               <div className="pt-3 mt-auto">
                 {activeModalView === "details" && (
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:flex-1 justify-start text-left"
-                      onClick={() => setActiveModalView("otherComments")}
-                    >
-                      View Other Comments
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:flex-1 justify-start text-left"
-                      onClick={() => setActiveModalView("moderationHistory")}
-                    >
-                      View Moderation History
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:flex-1 justify-start text-left"
-                      onClick={() => setActiveModalView("commentContext")}
-                    >
-                      View Context
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full sm:flex-1 justify-start text-left"
-                      onClick={() =>
-                        filterByUser(
-                          selectedCommentForModeration.commenter.user_name
-                        )
-                      }
-                    >
-                      View All Comments By User
-                    </Button>
+                  <>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:flex-1 justify-start text-left"
+                        onClick={() => setActiveModalView("otherComments")}
+                      >
+                        View Other Comments
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:flex-1 justify-start text-left"
+                        onClick={() => setActiveModalView("moderationHistory")}
+                      >
+                        View Moderation History
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:flex-1 justify-start text-left"
+                        onClick={() => setActiveModalView("commentContext")}
+                      >
+                        View Context
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:flex-1 justify-start text-left"
+                        onClick={() =>
+                          filterByUser(
+                            selectedCommentForModeration.commenter.user_name
+                          )
+                        }
+                      >
+                        View All Comments By User
+                      </Button>
+                    </div>
                     {/* Add View Reports button only if there are reports */}
                     {selectedCommentForModeration.reports &&
                       selectedCommentForModeration.reports.length > 0 && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="w-full sm:flex-1 justify-start text-left"
-                          onClick={() => setActiveModalView("reports")}
-                        >
-                          <Flag className="mr-1.5 h-3.5 w-3.5" />
-                          View Reports (
-                          {selectedCommentForModeration.reports.length})
-                        </Button>
+                        <div className="flex flex-col sm:flex-row gap-2 mt-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full sm:w-auto justify-start text-left"
+                            onClick={() => setActiveModalView("reports")}
+                          >
+                            <Flag className="mr-1.5 h-3.5 w-3.5" />
+                            View Reports (
+                            {selectedCommentForModeration.reports.length})
+                          </Button>
+                        </div>
                       )}
-                  </div>
+                  </>
                 )}
                 {(activeModalView === "otherComments" ||
                   activeModalView === "moderationHistory" ||

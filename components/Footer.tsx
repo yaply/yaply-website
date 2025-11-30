@@ -28,9 +28,6 @@ export function Footer() {
               <Link href="/pricing" className="text-muted-foreground hover:text-primary transition-colors">
                 Pricing
               </Link>
-              <Link href="/setup-guide" className="text-muted-foreground hover:text-primary transition-colors">
-                Setup Guide
-              </Link>
               <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors">
                 About
               </Link>
