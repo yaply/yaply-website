@@ -284,10 +284,6 @@ export function Header({
         showHeader ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="w-full bg-red-600 text-white text-center text-sm py-1">
-        Yaply is still in development. This is a public beta test.
-      </div>
-
       <header className="w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container relative flex h-14 items-center">
           {/* Desktop Header Layout */}
