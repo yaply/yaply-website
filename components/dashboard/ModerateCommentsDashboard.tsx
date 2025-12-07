@@ -1183,12 +1183,12 @@ const ModerateCommentsDashboard = ({
                                   title={comment.commenter?.user_name || "Deleted account"}
                                 >
                                   <Link
-                                    href={`/user/${comment.commenter.user_name || "404"}`}
+                                    href={`/user/${comment.commenter?.user_name || "404"}`}
                                     className="text-blue-500 hover:text-blue-600"
                                   >
                                     @
                                     {truncateUsername(
-                                      comment.commenter.user_name || "Deleted account"
+                                      comment.commenter?.user_name || "Deleted account"
                                     )}
                                   </Link>
                                 </span>
@@ -1199,7 +1199,7 @@ const ModerateCommentsDashboard = ({
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     copyToClipboard(
-                                      comment.commenter.user_name || "Deleted account"
+                                      comment.commenter?.user_name || "Deleted account"
                                     );
                                   }}
                                   title="Copy username"
