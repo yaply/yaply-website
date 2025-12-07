@@ -167,30 +167,40 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             }
 
             const loaderHTML = `
-                <div id="yaply-loader" style="font-family: 'Segoe UI', sans-serif; color: ${loaderTextColor}; text-align: center; padding: 24px;">
-                    <p style="font-size: 16px; margin-bottom: 16px;">
-                        <strong>Yaply is loading</strong><br>
+                <div id="yaply-loader" style="font-family: 'Segoe UI', sans-serif; color: ${loaderTextColor}; text-align: center; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <svg class="yaply-spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: ${refreshBtnBg};">
+                            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                        </svg>
+                        <span style="font-size: 15px; font-weight: 500;">Yaply is loading</span>
+                    </div>
+                    <p style="font-size: 13px; color: ${loaderTextColor}; opacity: 0.7; margin: 0;">
                         If this takes longer than a few seconds, try refreshing.
                     </p>
-
-                    <div style="position: relative; margin: 0 auto 20px; width: 80%; height: 8px; background: ${loaderBgColor}; border-radius: 4px; overflow: hidden;">
-                        <div class="yaply-loading-bar" style="position: absolute; top: 0; left: 0; height: 100%; width: 100%; background: ${loaderBarGradient}; animation: yaply-bar 1.5s linear infinite;"></div>
-                    </div>
-
                     <button id="yaply-refresh"
-                        style="background: ${refreshBtnBg}; color: ${loaderTextColor}; border: none; padding: 10px 20px; border-radius: 5px; font-size: 14px; cursor: pointer; transition: background 0.3s;">
-                        🔄 Refresh
+                        style="background: ${refreshBtnBg}; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                            <path d="M16 21h5v-5"/>
+                        </svg>
+                        Refresh
                     </button>
                 </div>
 
                 <style>
-                    @keyframes yaply-bar {
-                        0% {
-                            transform: translateX(-100%);
+                    @keyframes yaply-spin {
+                        from {
+                            transform: rotate(0deg);
                         }
-                        100% {
-                            transform: translateX(100%);
+                        to {
+                            transform: rotate(360deg);
                         }
+                    }
+
+                    .yaply-spinner {
+                        animation: yaply-spin 1s linear infinite;
                     }
 
                     #yaply-refresh:hover {

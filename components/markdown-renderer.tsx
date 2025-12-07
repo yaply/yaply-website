@@ -107,27 +107,35 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, mar
   
 
   return (
-      <div className="markdown-content text-text-primary/80  mb-3 whitespace-pre-wrap break-words text-sm sm:text-base overflow-x-auto max-w-full">
+    <div className="markdown-content text-foreground/90 mb-3 break-words text-sm sm:text-base overflow-hidden max-w-full">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
         components={{
-          // ... (other components like p, a, code, etc.) ...
-          p: ({ ...props }) => <p className="mb-2 last:mb-0" {...props} />,
-          a: ({ ...props }) => <a className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" {...props} />,
+          h1: ({ ...props }) => <h1 className="text-2xl font-bold mt-6 mb-4 pb-2 border-b border-border" {...props} />,
+          h2: ({ ...props }) => <h2 className="text-xl font-bold mt-5 mb-3" {...props} />,
+          h3: ({ ...props }) => <h3 className="text-lg font-semibold mt-4 mb-2" {...props} />,
+          h4: ({ ...props }) => <h4 className="text-base font-semibold mt-3 mb-2" {...props} />,
+          h5: ({ ...props }) => <h5 className="text-sm font-semibold mt-2 mb-1" {...props} />,
+          h6: ({ ...props }) => <h6 className="text-xs font-semibold mt-2 mb-1" {...props} />,
+          p: ({ ...props }) => <p className="mb-3 leading-relaxed last:mb-0" {...props} />,
+          a: ({ ...props }) => <a className="text-primary hover:underline font-medium" target="_blank" rel="noopener noreferrer" {...props} />,
           code: ({ ...props }) => {
             const inline = 'inline' in props ? props.inline as boolean : false;
             return inline
-              ? <code className="bg-foreground-hover px-1 py-0.5 rounded text-sm font-mono" {...props} />
-              : <code className="block bg-foreground-hover p-2 rounded text-sm font-mono my-2 overflow-x-auto" {...props} />;
+              ? <code className="bg-muted px-1.5 py-0.5 rounded text-sm font-mono text-foreground" {...props} />
+              : <div className="w-full overflow-x-auto my-3 rounded-md border border-border bg-muted/50"><code className="block p-3 text-sm font-mono" {...props} /></div>;
           },
-          blockquote: ({ ...props }) => <blockquote className="border-l-4 border-border pl-4 italic text-text-secondary my-2" {...props} />,
-          ul: ({ ...props }) => <ul className="list-disc pl-6 mb-2" {...props} />,
-          ol: ({ ...props }) => <ol className="list-decimal pl-6 mb-2" {...props} />,
-          li: ({ ...props }) => <li className="mb-1" {...props} />,
-          strong: ({ ...props }) => <strong className="font-bold" {...props} />,
+          blockquote: ({ ...props }) => <blockquote className="border-l-4 border-primary/50 pl-4 italic text-muted-foreground my-4" {...props} />,
+          ul: ({ ...props }) => <ul className="list-disc pl-6 mb-4 space-y-1" {...props} />,
+          ol: ({ ...props }) => <ol className="list-decimal pl-6 mb-4 space-y-1" {...props} />,
+          li: ({ ...props }) => <li className="pl-1" {...props} />,
+          strong: ({ ...props }) => <strong className="font-bold text-foreground" {...props} />,
           em: ({ ...props }) => <em className="italic" {...props} />,
-          hr: ({ ...props }) => <hr className="my-4 border-border" {...props} />,
+          hr: ({ ...props }) => <hr className="my-6 border-border" {...props} />,
+          table: ({ ...props }) => <div className="overflow-x-auto my-4"><table className="w-full border-collapse text-sm" {...props} /></div>,
+          th: ({ ...props }) => <th className="border border-border bg-muted px-4 py-2 text-left font-semibold" {...props} />,
+          td: ({ ...props }) => <td className="border border-border px-4 py-2" {...props} />,
           // Add component for the custom 'inline-spoiler' tag
           'inline-spoiler': InlineSpoiler,
           mark: ({ children, ...htmlProps }: { children?: React.ReactNode; [key: string]: unknown }) => (

@@ -44,10 +44,6 @@ export function MobileNav({ isLoggedIn, userData, handleLogout, hasNewNotificati
       label: "How It Works",
     },
     {
-      href: "/setup-guide",
-      label: "Setup Guide",
-    },
-    {
       href: "/pricing",
       label: "Pricing",
     },

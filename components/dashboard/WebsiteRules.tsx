@@ -160,6 +160,7 @@ const WebsiteRules = ({ websiteId }: SiteSettingsDashboardProps) => {
           <div className="mt-4 border-t pt-3 text-xs sm:text-sm text-muted-foreground space-y-1">
             <p className="font-medium text-foreground mb-1">✅ Supported Markdown:</p>
             <ul className="list-disc pl-5 space-y-1">
+              <li>Headings: <code># Title</code>, <code>## Section</code></li>
               <li>Bold: <code>**bold**</code></li>
               <li>Italic: <code>*italic*</code></li>
               <li>Underline (non-standard HTML tag): <code>&lt;u&gt;text&lt;/u&gt;</code></li>

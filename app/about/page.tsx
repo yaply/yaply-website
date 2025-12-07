@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Check, Lock, Globe, Puzzle, Zap } from "lucide-react";
 import { Header } from "@/components/Header";
 
 export default function AboutPage() {
@@ -53,12 +53,12 @@ export default function AboutPage() {
                   into your site without requiring complicated setup.
                 </p>
                 <ul className="space-y-3 text-muted-foreground">
-                  <li>✔️ Simple one‑line installation with a small JavaScript snippet</li>
-                  <li>✔️ A clean and responsive UI that matches any website</li>
-                  <li>✔️ Real‑time comment syncing powered by fast backend infrastructure</li>
-                  <li>✔️ Built‑in moderation tools and spam protection</li>
-                  <li>✔️ Secure storage of comments using scalable cloud hosting</li>
-                  <li>✔️ Designed to load fast and minimize impact on your site performance</li>
+                  <li><Check className="inline h-4 w-4 mr-2" /> Simple one‑line installation with a small JavaScript snippet</li>
+                  <li><Check className="inline h-4 w-4 mr-2" /> A clean and responsive UI that matches any website</li>
+                  <li><Check className="inline h-4 w-4 mr-2" /> Real‑time comment syncing powered by fast backend infrastructure</li>
+                  <li><Check className="inline h-4 w-4 mr-2" /> Built‑in moderation tools and spam protection</li>
+                  <li><Check className="inline h-4 w-4 mr-2" /> Secure storage of comments using scalable cloud hosting</li>
+                  <li><Check className="inline h-4 w-4 mr-2" /> Designed to load fast and minimize impact on your site performance</li>
                 </ul>
               </div>
 
@@ -80,10 +80,10 @@ export default function AboutPage() {
               <div className="space-y-6">
                 <h2 className="text-xl md:text-2xl font-bold">Our Values</h2>
                 <ul className="space-y-3 text-muted-foreground">
-                  <li>🔒 <strong>Privacy First</strong> — We do not track users unnecessarily or sell data.</li>
-                  <li>⚡ <strong>Performance</strong> — Every script is optimized for speed and minimal impact.</li>
-                  <li>🌍 <strong>Accessibility</strong> — Yaply aims to be usable by everyone, on any device.</li>
-                  <li>🧩 <strong>Simplicity</strong> — Integration should take minutes, not hours.</li>
+                  <li><Lock className="inline h-4 w-4 mr-2" /> <strong>Privacy First</strong> — We do not track users unnecessarily or sell data.</li>
+                  <li><Zap className="inline h-4 w-4 mr-2" /> <strong>Performance</strong> — Every script is optimized for speed and minimal impact.</li>
+                  <li><Globe className="inline h-4 w-4 mr-2" /> <strong>Accessibility</strong> — Yaply aims to be usable by everyone, on any device.</li>
+                  <li><Puzzle className="inline h-4 w-4 mr-2" /> <strong>Simplicity</strong> — Integration should take minutes, not hours.</li>
                 </ul>
               </div>
 
@@ -112,12 +112,6 @@ export default function AboutPage() {
                   <Link href="/dashboard">
                     Let's go
                     <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="px-8 w-full sm:w-auto" asChild>
-                  <Link href="/setup-guide">
-                    Setup Guide
-                    <ExternalLink className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
               </div>

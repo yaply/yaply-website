@@ -70,7 +70,7 @@ export default function HowItWorksPage() {
 <script>
   (function() {
     var d = document, s = d.createElement('script');
-    s.src = 'https://cdn.yaply.com/embed.js';
+    s.src = 'https://yaply.chat/embed/s.js';
     s.setAttribute('data-yaply-id', 'YOUR-SITE-ID');
     (d.head || d.body).appendChild(s);
   })();
@@ -273,12 +273,6 @@ export default function HowItWorksPage() {
                 <Button size="lg" className="px-8 w-full sm:w-auto">
                   Get Started for Free
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-                <Button size="lg" variant="outline" className="px-8 w-full sm:w-auto" asChild>
-                  <Link href="/setup-guide">
-                    View Setup Guide
-                    <ExternalLink className="ml-2 h-4 w-4" />
-                  </Link>
                 </Button>
               </div>
             </div>

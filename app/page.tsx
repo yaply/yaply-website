@@ -82,9 +82,9 @@ export default function Home() {
                       <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
                   </Link>
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto px-6 py-3 text-base border-2 hover:bg-primary hover:text-primary-foreground transition-colors">
+                  {/* <Button size="lg" variant="outline" className="w-full sm:w-auto px-6 py-3 text-base border-2 hover:bg-primary hover:text-primary-foreground transition-colors">
                     Watch Demo
-                  </Button>
+                  </Button> */}
                 </div>
               </div>
               <div className="flex-1 max-w-md w-full">
