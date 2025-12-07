@@ -1382,7 +1382,7 @@ const ModerateCommentsDashboard = ({
                             <Trash2 className="ml-1.5 h-3.5 w-3.5" />
                           </Button>
                         )}
-                        {comment.commenter !== undefined && (
+                        {comment.commenter && (
                           <Button
                             variant="ghost"
                             size="sm"
