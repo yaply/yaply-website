@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Search, MoreHorizontal, UserX, Clock, CheckCircle, XCircle as XCircleIcon, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
+import { Search, MoreHorizontal, UserX, Clock, CheckCircle, XCircle as XCircleIcon, ChevronLeft, ChevronRight, Copy, AlertTriangle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -46,7 +46,7 @@ interface ModeratedUser {
     user_display_name: string,
     user_pfp: string,
   },
-  status: 'muted' | 'banned',
+  status: 'muted' | 'banned' | 'warned',
 }
 
 const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashboardProps) => {
@@ -76,7 +76,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
 
   // Data fetching state
   const [fetchedUsers, setFetchedUsers] = useState<ModeratedUser[]>([]);
-  const [counts, setCounts] = useState<{ all: number; muted: number; banned: number } | null>(null);
+  const [counts, setCounts] = useState<{ all: number; muted: number; banned: number; warned: number } | null>(null);
   const [websiteId, setWebsiteId] = useState<string>("");
 
   useEffect(() => {
@@ -131,7 +131,15 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
   }, [currentPage, activeStatusTab, websiteId, fetchModeratedUsers, searchTerm]);
 
   // Pagination
-  const totalItems = counts?.all || 0;
+  const totalItems = (() => {
+    switch (activeStatusTab) {
+      case 'all': return counts?.all || 0;
+      case 'muted': return counts?.muted || 0;
+      case 'banned': return counts?.banned || 0;
+      case 'warned': return counts?.warned || 0;
+      default: return counts?.all || 0;
+    }
+  })();
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
@@ -140,11 +148,13 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
     { label: 'All', value: 'all', count: counts?.all },
     { label: 'Muted', value: 'muted', count: counts?.muted },
     { label: 'Banned', value: 'banned', count: counts?.banned },
+    { label: 'Warned', value: 'warned', count: counts?.warned || 0 },
   ];
 
   const statusColors = {
     'muted': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300',
     'banned': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+    'warned': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
   };
 
   const formatDate = (dateString: string) => {
@@ -376,6 +386,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                 className={`p-3 sm:p-4 border rounded-md bg-background shadow-sm transition-shadow relative
                     ${user.status === 'muted' ? 'border-yellow-200 bg-yellow-50/30 dark:border-yellow-800 dark:bg-yellow-900/10' : ''}
                     ${user.status === 'banned' ? 'border-red-200 bg-red-50/30 dark:border-red-800 dark:bg-red-900/10' : ''}
+                    ${user.status === 'warned' ? 'border-orange-200 bg-orange-50/30 dark:border-orange-800 dark:bg-orange-900/10' : ''}
                 `}
                 >
                 <div className="flex items-start gap-3">
@@ -444,6 +455,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                         >
                           {user.status === 'muted' && <Clock className="mr-1 h-3.5 w-3.5" />}
                           {user.status === 'banned' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
+                          {user.status === 'warned' && <AlertTriangle className="mr-1 h-3.5 w-3.5" />}
                           {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
                         </span>
                       </div>
@@ -540,6 +552,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                 <div className={`flex items-start gap-4 p-3 sm:p-4 border rounded-md relative
                     ${selectedUserForDetails.status === 'muted' ? 'border-yellow-200 bg-yellow-50/20 dark:border-yellow-800 dark:bg-yellow-900/10' : 'bg-muted/50'}
                     ${selectedUserForDetails.status === 'banned' ? 'border-red-200 bg-red-50/20 dark:border-red-800 dark:bg-red-900/10' : 'bg-muted/50'}
+                    ${selectedUserForDetails.status === 'warned' ? 'border-orange-200 bg-orange-50/20 dark:border-orange-800 dark:bg-orange-900/10' : 'bg-muted/50'}
                     `}>
                   <Image
                     src={selectedUserForDetails.user.user_pfp}
@@ -573,6 +586,7 @@ const ModeratedUsersDashboard = ({ websiteName, userData }: ModeratedUsersDashbo
                       <span className={`inline-flex items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusColors[selectedUserForDetails.status]}`}>
                         {selectedUserForDetails.status === 'muted' && <Clock className="mr-1 h-3.5 w-3.5" />}
                         {selectedUserForDetails.status === 'banned' && <XCircleIcon className="mr-1 h-3.5 w-3.5" />}
+                        {selectedUserForDetails.status === 'warned' && <AlertTriangle className="mr-1 h-3.5 w-3.5" />}
                         {selectedUserForDetails.status.charAt(0).toUpperCase() + selectedUserForDetails.status.slice(1)}
                       </span>
                     </div>
