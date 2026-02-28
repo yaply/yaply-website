@@ -28,6 +28,8 @@ import { useSearchParams } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
 import { Button } from "@/components/ui/button";
+import { AVATAR_BORDERS, getAvatarBorder, getAllBorderKeyframes } from "@/components/avatar-borders";
+import AvatarWithBorder from "@/components/avatar-with-border";
 
 interface SettingsNavItem {
   name: string;
@@ -77,6 +79,7 @@ const ProfileSettings = ({
   const [glowEnabled, setGlowEnabled] = useState(false);
   const [glowColor, setGlowColor] = useState("#ffffff");
   const [glowAnimation, setGlowAnimation] = useState("none");
+  const [avatarBorder, setAvatarBorder] = useState<string | null>(null);
 
   const initialDataLoaded = useRef(false);
 
@@ -194,6 +197,11 @@ const ProfileSettings = ({
     setFormChanged(true);
   };
 
+  const handleAvatarBorderChange = (borderId: string) => {
+    setAvatarBorder(borderId === "none" ? null : borderId);
+    setFormChanged(true);
+  };
+
   const handleSubmit = async () => {
     const formData = new FormData();
     if (userData) formData.append("userId", userData.userId);
@@ -213,6 +221,9 @@ const ProfileSettings = ({
       formData.append("glowColor", glowColor);
       formData.append("glowAnimation", glowAnimation);
     }
+
+    // Add avatar border
+    formData.append("avatarBorder", avatarBorder || "none");
 
     if (
       name === (userData?.userDisplayName || "") &&
@@ -294,6 +305,7 @@ const ProfileSettings = ({
         setGlowEnabled(data.glow_enabled || false);
         setGlowColor(data.glow_color || "#ffffff");
         setGlowAnimation(data.glow_animation || "none");
+        setAvatarBorder(data.avatar_border || null);
       } catch (err) {
         console.error("Error checking cosmetics:", err);
         setIsPaid(false);
@@ -383,15 +395,12 @@ const ProfileSettings = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Avatar Section */}
           <div className="flex flex-col items-center space-y-4">
-            <span className="relative flex h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-border">
-              <Image
-                className="aspect-square h-full w-full object-cover"
-                alt="User avatar"
-                src={avatarPreview}
-                width={64}
-                height={64}
-              />
-            </span>
+            <AvatarWithBorder
+              src={avatarPreview}
+              borderId={avatarBorder}
+              size={80}
+              alt="User avatar"
+            />
             <button
               type="button"
               onClick={() => avatarInputRef.current?.click()}
@@ -498,57 +507,89 @@ const ProfileSettings = ({
           <h3 className="text-xl font-semibold">Premium Features</h3>
         </div>
         <p className="text-sm text-muted-foreground mb-6">
-          Unlock custom name styling with a paid subscription.
+          Unlock custom name styling and avatar border decorations with a paid subscription.
         </p>
 
         {isPaid === false && (
-          <div className="w-full max-w-sm sm:w-80 bg-background border rounded-lg p-4 space-y-4">
-            {/* Preview comment box */}
-            <div className="border rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                {/* User avatar */}
-                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                  {userData?.userPfp ? (
-                    <Image
-                      src={userData?.userPfp}
-                      alt="User Profile"
-                      width={40}
-                      height={40}
-                      className="w-full h-full rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-muted-foreground font-semibold text-sm">
-                      ?
+          <div className="flex flex-wrap gap-4">
+            {/* Colored Name Effect card */}
+            <div className="w-full max-w-sm sm:w-80 bg-background border rounded-lg p-4 space-y-4">
+              {/* Preview comment box */}
+              <div className="border rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                    {userData?.userPfp ? (
+                      <Image
+                        src={userData?.userPfp}
+                        alt="User Profile"
+                        width={40}
+                        height={40}
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-muted-foreground font-semibold text-sm">
+                        ?
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span
+                      className="font-semibold text-base"
+                      style={getExampleDisplayNameStyle()}
+                    >
+                      {userData?.userDisplayName ||
+                        userData?.userName ||
+                        "Anonymous"}
                     </span>
-                  )}
+                    <p className="text-sm text-muted-foreground mt-1">
+                      This is a preview of your colored name cosmetic.
+                    </p>
+                  </div>
                 </div>
-
-                {/* Display name + sample comment */}
-                <div className="flex-1 min-w-0">
-                  <span
-                    className="font-semibold text-base"
-                    style={getExampleDisplayNameStyle()}
-                  >
-                    {userData?.userDisplayName ||
-                      userData?.userName ||
-                      "Anonymous"}
-                  </span>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    This is a preview of your colored name cosmetic.
-                  </p>
-                </div>
+              </div>
+              <div className="flex flex-col items-start space-y-2">
+                <p className="text-lg font-semibold text-card-foreground">
+                  Colored Name Effect
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  $1.49 Lifetime Access
+                </p>
+                <PurchaseButton userId={userData?.userId || ""} price={149} />
               </div>
             </div>
 
-            {/* Cosmetic info + price + action button */}
-            <div className="flex flex-col items-start space-y-2">
-              <p className="text-lg font-semibold text-card-foreground">
-                Colored Name Effect
-              </p>
-              <p className="text-sm text-muted-foreground">
-                $1.49 Lifetime Access
-              </p>
-              <PurchaseButton userId={userData?.userId || ""} price={149} />
+            {/* Avatar Border Decoration card */}
+            <div className="w-full max-w-sm sm:w-80 bg-background border rounded-lg p-4 space-y-4">
+              {/* Preview */}
+              <div className="border rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <AvatarWithBorder
+                    src={userData?.userPfp || null}
+                    borderId="rainbow"
+                    size={40}
+                    fallback="?"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <span className="font-semibold text-base">
+                      {userData?.userDisplayName ||
+                        userData?.userName ||
+                        "Anonymous"}
+                    </span>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      This is a preview of avatar border decorations.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col items-start space-y-2">
+                <p className="text-lg font-semibold text-card-foreground">
+                  Avatar Border Decoration
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  $1.49 Lifetime Access
+                </p>
+                <PurchaseButton userId={userData?.userId || ""} price={149} />
+              </div>
             </div>
           </div>
         )}
@@ -724,6 +765,79 @@ const ProfileSettings = ({
                 </div>
               </div>
             )}
+
+            {/* Avatar Border Decoration */}
+            <div className="border-t pt-6 space-y-6">
+              <div>
+                <h4 className="text-base font-semibold text-foreground mb-1">Avatar Border Decoration</h4>
+                <p className="text-sm text-muted-foreground">
+                  Choose a decorative border around your avatar. Visible on all your comments across Yaply sites.
+                </p>
+              </div>
+
+              {/* Live Preview */}
+              <div className="bg-muted/30 rounded-lg p-4">
+                <div className="flex items-center space-x-2 mb-3">
+                  <Eye className="h-5 w-5 text-muted-foreground" />
+                  <label className="text-sm font-medium text-foreground">
+                    Preview
+                  </label>
+                </div>
+                <div className="flex items-center space-x-4">
+                  <AvatarWithBorder
+                    src={avatarPreview}
+                    borderId={avatarBorder}
+                    size={48}
+                  />
+                  <div>
+                    <span className="text-base font-semibold text-foreground">
+                      {name || "Your Name"}
+                    </span>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      This is how your avatar border looks.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Border Picker Grid */}
+              <div>
+                <label className="text-sm font-medium text-foreground mb-3 block">
+                  Select a Border
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  {AVATAR_BORDERS.map((border) => {
+                    const isSelected =
+                      (avatarBorder === null && border.id === "none") ||
+                      avatarBorder === border.id;
+                    return (
+                      <button
+                        key={border.id}
+                        type="button"
+                        onClick={() => handleAvatarBorderChange(border.id)}
+                        className={`flex flex-col items-center p-4 rounded-lg border-2 transition-all hover:bg-accent/50 ${
+                          isSelected
+                            ? "border-primary bg-primary/5 shadow-md"
+                            : "border-input bg-background hover:border-primary/50"
+                        }`}
+                      >
+                        <AvatarWithBorder
+                          src={avatarPreview}
+                          borderId={border.id}
+                          size={48}
+                        />
+                        <span className="text-sm font-medium mt-3">
+                          {border.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground mt-1 text-center">
+                          {border.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>

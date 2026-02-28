@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { MarkdownRenderer } from "./markdown-renderer";
 import { RiEyeCloseLine } from "react-icons/ri";
 import Image from "next/image";
+import AvatarWithBorder from "./avatar-with-border";
 
 interface CommentType {
     id: string,
@@ -34,6 +35,7 @@ interface UserDataType {
     user_display_name: string;
     registered_at?: string;
     frequent_communities?: string[] | null;
+    avatar_border?: string | null;
 }
 
 const CommentCard = ({ comment, userData, openImageModal, isNotificationReply = false }: { comment: CommentType, userData: UserDataType, openImageModal: (imageUrl: string) => void; isNotificationReply?: boolean }) => {
@@ -110,19 +112,11 @@ const CommentCard = ({ comment, userData, openImageModal, isNotificationReply = 
                     className="relative flex-shrink-0"
                     style={{ cursor: isTouchDevice ? 'pointer' : 'default' }}
                 >
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-foreground-hover flex items-center justify-center">
-                    {userData.user_pfp ? (
-                        <Image
-                            src={userData.user_pfp}
-                            alt="User Profile"
-                            width={40}
-                            height={40}
-                            className="w-full h-full rounded-full object-cover"
-                        />
-                    ) : (
-                        <span className="text-primary/80 font-semibold text-sm sm:text-base">??</span>
-                    )}
-                </div>
+                <AvatarWithBorder
+                    src={userData.user_pfp}
+                    borderId={userData.avatar_border}
+                    size={40}
+                />
             </div>
                 {/* Username and Timestamp/Edited Block */}
                 <div className="flex-1 min-w-0">
