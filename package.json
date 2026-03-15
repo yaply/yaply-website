@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3001",
-    "build": "next build",
-    "start": "next start -p 3001",
+    "dev": "node tools/run-next.cjs dev -p 3001",
+    "build": "node tools/run-next.cjs build",
+    "start": "node tools/run-next.cjs start -p 3001",
     "lint": "next lint"
   },
   "dependencies": {

@@ -354,12 +354,6 @@ export function Header({
                   >
                     Pricing
                   </Link>
-                  <Link
-                    href="/status"
-                    className="text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    Status
-                  </Link>
                 </>
               )}
             </nav>
