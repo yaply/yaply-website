@@ -5,8 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Yaply } from "@/components/yaply-logo";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNav } from "@/components/mobile-nav";
+import { AppearanceMenu } from "@/components/appearance-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Copy, Check, Bell } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useI18n } from "@/components/i18n-provider";
 
 // Helper function to truncate strings
 const truncateString = (
@@ -54,6 +55,8 @@ export function Header({
   setReceivedData,
   activeSetting,
 }: HeaderProps) {
+  const { copy } = useI18n();
+  const headerCopy = copy.header;
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
   const [hasNewNotifications, setHasNewNotifications] =
@@ -289,7 +292,7 @@ export function Header({
           {/* Desktop Header Layout */}
           <div className="hidden md:flex w-full items-center">
             <div className="absolute left-6 top-1/2 -translate-y-1/2">
-              <Link href="/" aria-label="Yaply Home">
+              <Link href="/" aria-label={headerCopy.homeAriaLabel}>
                 <Yaply className="h-7 w-auto" />
               </Link>
             </div>
@@ -305,7 +308,7 @@ export function Header({
                         : "text-muted-foreground"
                     }`}
                   >
-                    Edit Profile
+                    {headerCopy.settingsNav.editProfile}
                   </Link>
                   <Link
                     href="/settings?tab=manage"
@@ -315,7 +318,7 @@ export function Header({
                         : "text-muted-foreground"
                     }`}
                   >
-                    Account
+                    {headerCopy.settingsNav.account}
                   </Link>
                   <Link
                     href="/notifications"
@@ -325,7 +328,7 @@ export function Header({
                         : "text-muted-foreground"
                     }`}
                   >
-                    Notifications
+                    {headerCopy.settingsNav.notifications}
                   </Link>
                 </>
               ) : (
@@ -334,25 +337,25 @@ export function Header({
                     href="/#features"
                     className="text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    Features
+                    {headerCopy.publicNav.features}
                   </Link>
                   <Link
                     href="/#how-it-works"
                     className="text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    How It Works
+                    {headerCopy.publicNav.howItWorks}
                   </Link>
                   <Link
                     href="/about"
                     className="text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    About
+                    {headerCopy.publicNav.about}
                   </Link>
                   <Link
                     href="/pricing"
                     className="text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    Pricing
+                    {headerCopy.publicNav.pricing}
                   </Link>
                 </>
               )}
@@ -377,7 +380,7 @@ export function Header({
                           alt={
                             userData.userDisplayName ||
                             userData.userName ||
-                            "User Profile"
+                            headerCopy.mobile.myAccount
                           }
                           width={32}
                           height={32}
@@ -413,7 +416,7 @@ export function Header({
                           </span>
                         )}
 
-                        <span className="sr-only">Open user menu</span>
+                        <span className="sr-only">{headerCopy.userMenu.openUserMenu}</span>
                       </Button>
                     </DropdownMenuTrigger>
 
@@ -449,7 +452,7 @@ export function Header({
                                       e.stopPropagation();
                                       handleCopyUsername();
                                     }}
-                                    aria-label="Copy username"
+                                    aria-label={headerCopy.userMenu.copyUsername}
                                   >
                                     {copiedUsername ? (
                                       <Check className="h-3 w-3 text-green-500" />
@@ -481,7 +484,7 @@ export function Header({
                           {hasNewNotifications && (
                             <span className="mr-2 h-2 w-2 flex-shrink-0 rounded-full bg-primary"></span>
                           )}
-                          <span>Notifications</span>
+                          <span>{headerCopy.userMenu.notifications}</span>
                         </Link>
                       </DropdownMenuItem>
 
@@ -490,14 +493,14 @@ export function Header({
                         asChild
                         className="text-right justify-end"
                       >
-                        <Link href="/settings?tab=edit">Edit</Link>
+                        <Link href="/settings?tab=edit">{headerCopy.userMenu.edit}</Link>
                       </DropdownMenuItem>
 
                       <DropdownMenuItem
                         asChild
                         className="text-right justify-end"
                       >
-                        <Link href="/settings?tab=manage">Manage</Link>
+                        <Link href="/settings?tab=manage">{headerCopy.userMenu.manage}</Link>
                       </DropdownMenuItem>
 
                       {/* ✨ NEW: Verify Email Link */}
@@ -511,7 +514,7 @@ export function Header({
                             className="w-full px-2 py-1.5 flex items-center justify-end text-red-600"
                           >
                             <span className="mr-2 h-2 w-2 flex-shrink-0 rounded-full bg-red-600"></span>
-                            <span>Verify Email</span>
+                            <span>{headerCopy.userMenu.verifyEmail}</span>
                           </Link>
                         </DropdownMenuItem>
                       )}
@@ -522,38 +525,37 @@ export function Header({
                         onClick={handleLogout}
                         className="text-red-600 hover:!text-red-600 hover:!bg-red-500/10 focus:!text-red-600 focus:!bg-red-500/10 dark:text-red-500 dark:hover:!text-red-500 dark:focus:!text-red-500 text-right justify-end"
                       >
-                        Log out
+                        {headerCopy.userMenu.logOut}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
 
                   <Button size="sm" asChild>
-                    <Link href="/dashboard">Dashboard</Link>
+                    <Link href="/dashboard">{headerCopy.userMenu.dashboard}</Link>
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="ghost" size="sm" asChild>
-                    <Link href="/login">Log in</Link>
+                    <Link href="/login">{headerCopy.auth.logIn}</Link>
                   </Button>
                   <Button size="sm" asChild>
-                    <Link href="/register">Sign up</Link>
+                    <Link href="/register">{headerCopy.auth.signUp}</Link>
                   </Button>
                 </>
               )}
-              <ThemeToggle />
+              <AppearanceMenu />
             </div>
           </div>
 
           {/* Mobile Layout */}
           <div className="md:hidden flex w-full items-center justify-between">
             <div className="flex items-center">
-              <Link href="/" aria-label="Yaply Home">
+              <Link href="/" aria-label={headerCopy.homeAriaLabel}>
                 <Yaply className="h-7 w-auto" />
               </Link>
             </div>
             <div className="flex items-center gap-2">
-              <ThemeToggle />
               <MobileNav
                 isLoggedIn={isLoggedIn}
                 userData={userData}

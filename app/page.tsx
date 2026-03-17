@@ -20,6 +20,7 @@ import { Yaply } from "@/components/yaply-logo";
 import Image from "next/image";
 import { ImageModal } from "@/components/image-modal";
 import { coreYaplyFeatures } from "@/lib/yaply-features";
+import { useI18n } from "@/components/i18n-provider";
 
 interface LoggedInUserProfile {
   userId: string;
@@ -43,7 +44,44 @@ declare global {
 }
 
 export default function Home() {
-  const features = coreYaplyFeatures;
+  const { copy } = useI18n();
+  const heroCopy = copy.hero;
+  const homeFeaturesCopy = copy.home.features;
+  const homeFeatureCardsCopy = copy.home.features.initialCards;
+  const features = coreYaplyFeatures.map(feature => {
+    if (feature.id === 1) {
+      return {
+        ...feature,
+        title: homeFeatureCardsCopy.blazingFast.title,
+        description: homeFeatureCardsCopy.blazingFast.description,
+        imageLabel: homeFeatureCardsCopy.blazingFast.imageLabel,
+        imageAlt: homeFeatureCardsCopy.blazingFast.imageAlt,
+        highlights: homeFeatureCardsCopy.blazingFast.highlights,
+      };
+    }
+
+    if (feature.id === 2) {
+      return {
+        ...feature,
+        title: homeFeatureCardsCopy.advancedModeration.title,
+        description: homeFeatureCardsCopy.advancedModeration.description,
+        imageLabel: homeFeatureCardsCopy.advancedModeration.imageLabel,
+        imageAlt: homeFeatureCardsCopy.advancedModeration.imageAlt,
+      };
+    }
+
+    if (feature.id === 3) {
+      return {
+        ...feature,
+        title: homeFeatureCardsCopy.inDepthAnalytics.title,
+        description: homeFeatureCardsCopy.inDepthAnalytics.description,
+        imageLabel: homeFeatureCardsCopy.inDepthAnalytics.imageLabel,
+        imageAlt: homeFeatureCardsCopy.inDepthAnalytics.imageAlt,
+      };
+    }
+
+    return feature;
+  });
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeStep, setActiveStep] = useState(features[0]?.id ?? 1);
   const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
@@ -100,12 +138,15 @@ export default function Home() {
   }, []);
 
   const href = userData ? "/dashboard" : "/login";
-  const text = userData ? "Go to Dashboard" : "Create Your Account";
+  const text = userData ? heroCopy.ctaGoToDashboard : heroCopy.ctaCreateAccount;
   const moderationImages = ["/preview/mod1.png", "/preview/mod2.png", "/preview/mod3.png"] as const;
   const analyticsImage = "/preview/analytics1.png";
   const blazingFeatureId = features[0]?.id ?? 1;
   const moderationFeatureId = features[1]?.id ?? 2;
   const analyticsFeatureId = features[2]?.id ?? 3;
+  const blazingFeature = features.find(feature => feature.id === blazingFeatureId) ?? features[0];
+  const moderationFeature = features.find(feature => feature.id === moderationFeatureId) ?? features[1];
+  const analyticsFeature = features.find(feature => feature.id === analyticsFeatureId) ?? features[2];
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -164,20 +205,20 @@ export default function Home() {
         <div className="h-full w-full rounded-2xl border bg-gradient-to-br from-emerald-50/70 via-background to-background dark:from-emerald-950/20 dark:via-background dark:to-background p-4 sm:p-5 md:p-6">
           <div className="flex items-center gap-3 text-emerald-500 mb-5 md:mb-6">
             <Rocket className="h-7 w-7" />
-            <span className="text-xl sm:text-2xl md:text-[1.65rem] font-semibold tracking-tight">Lightning Fast</span>
+            <span className="text-xl sm:text-2xl md:text-[1.65rem] font-semibold tracking-tight">{blazingFeature.title}</span>
           </div>
           <div className="space-y-3 sm:space-y-4">
             <div className="flex items-center gap-3 text-foreground bg-card/70 border rounded-xl p-3.5">
               <Clock className="h-5 w-5 text-blue-500" />
-              <span className="font-medium">Loads in under 2 seconds</span>
+              <span className="font-medium">{blazingFeature.highlights[0]}</span>
             </div>
             <div className="flex items-center gap-3 text-foreground bg-card/70 border rounded-xl p-3.5">
               <HardDrive className="h-5 w-5 text-purple-500" />
-              <span className="font-medium">Just 10KB embed script</span>
+              <span className="font-medium">{blazingFeature.highlights[1]}</span>
             </div>
             <div className="flex items-center gap-3 text-foreground bg-card/70 border rounded-xl p-3.5">
               <Zap className="h-5 w-5 text-yellow-500" />
-              <span className="font-medium">Zero performance impact</span>
+              <span className="font-medium">{blazingFeature.highlights[2]}</span>
             </div>
           </div>
         </div>
@@ -195,7 +236,7 @@ export default function Home() {
       >
         <Image
           src={moderationImages[moderationImageIndex]}
-          alt={features[1].imageAlt ?? "Advanced moderation dashboard preview"}
+          alt={moderationFeature.imageAlt ?? "Advanced moderation dashboard preview"}
           fill
           sizes="(max-width: 1023px) 100vw, 58vw"
           className="object-cover object-top"
@@ -237,9 +278,9 @@ export default function Home() {
 
       <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 pointer-events-none">
         <div className="inline-flex items-center rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-semibold text-white uppercase tracking-wide mb-2.5">
-          {features[1].imageLabel ?? "Moderation"}
+          {moderationFeature.imageLabel ?? "Moderation"}
         </div>
-        <h3 className="text-white text-2xl font-semibold tracking-tight">{features[1].title}</h3>
+        <h3 className="text-white text-2xl font-semibold tracking-tight">{moderationFeature.title}</h3>
       </div>
     </div>
   );
@@ -254,7 +295,7 @@ export default function Home() {
       >
         <Image
           src={analyticsImage}
-          alt={features[2].imageAlt ?? "In-depth analytics dashboard preview"}
+          alt={analyticsFeature.imageAlt ?? "In-depth analytics dashboard preview"}
           fill
           sizes="(max-width: 1023px) 100vw, 58vw"
           className="object-cover object-top"
@@ -272,9 +313,9 @@ export default function Home() {
       </button>
       <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6 pointer-events-none">
         <div className="inline-flex items-center rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-semibold text-white uppercase tracking-wide mb-2.5">
-          {features[2].imageLabel ?? "Analytics"}
+          {analyticsFeature.imageLabel ?? "Analytics"}
         </div>
-        <h3 className="text-white text-2xl font-semibold tracking-tight">{features[2].title}</h3>
+        <h3 className="text-white text-2xl font-semibold tracking-tight">{analyticsFeature.title}</h3>
       </div>
     </div>
   );
@@ -298,7 +339,7 @@ export default function Home() {
             </div>
             
             <p className="text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-              A lightning-fast, highly customizable commenting system that boosts engagement and builds community. Set it up in minutes.
+              {heroCopy.description}
             </p>
             
             <div className="flex gap-4 pt-4">
@@ -313,7 +354,7 @@ export default function Home() {
           <div className="container relative z-10 max-w-5xl px-4 mt-16 md:mt-20">
             <div className="bg-card rounded-2xl border shadow-2xl overflow-hidden ring-1 ring-black/5 dark:ring-white/5">
               <div className="flex items-center p-4 border-b bg-muted/40">
-                <span className="text-xs font-medium text-muted-foreground tracking-wider uppercase">Live Demo</span>
+                <span className="text-xs font-medium text-muted-foreground tracking-wider uppercase">{heroCopy.liveDemo}</span>
               </div>
               <div className="h-[450px] md:h-[550px] bg-background">
                 <div id="yaply" className="yaply-demo h-full w-full rounded-none" />
@@ -329,14 +370,14 @@ export default function Home() {
         <section id="features" className="py-24 border-t bg-muted/20">
           <div className="container px-4 md:px-6">
             <div className="text-center mb-16 space-y-4 max-w-2xl mx-auto">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Everything you need</h2>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">{homeFeaturesCopy.title}</h2>
               <p className="text-lg text-muted-foreground">
-                Explore the capabilities that make Yaply the most powerful and intuitive commenting platform.
+                {homeFeaturesCopy.description}
               </p>
               <div className="pt-2">
-                <Button variant="outline" className="rounded-full" asChild>
+                <Button variant="outline" className="rounded-lg" asChild>
                   <Link href="/features">
-                    More
+                    {homeFeaturesCopy.more}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
