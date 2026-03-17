@@ -67,7 +67,7 @@ export default function PrivacyPage() {
                 <section id="intro" className="scroll-mt-24 space-y-3">
                   <h2 className="text-2xl font-semibold">1. Introduction</h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    Yaply ("we", "our", "us") is committed to protecting personal data. This Policy applies to data
+                    Yaply (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) is committed to protecting personal data. This Policy applies to data
                     processed through Yaply products, integrations, and related support channels.
                   </p>
                 </section>
@@ -200,7 +200,7 @@ export default function PrivacyPage() {
                   <h2 className="text-2xl font-semibold">12. Changes to This Policy</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     We may update this Privacy Policy periodically. Material changes will be communicated through reasonable
-                    notice methods, and the "Last updated" date will be revised accordingly.
+                    notice methods, and the &quot;Last updated&quot; date will be revised accordingly.
                   </p>
                 </section>
 

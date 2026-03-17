@@ -1,24 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Yaply } from "@/components/yaply-logo";
 import { CookiePreferences } from "@/components/CookiePreferences";
 import { useI18n } from "@/components/i18n-provider";
-
-const COOKIE_CONSENT_KEY = "yaply-cookie-consent-given";
 
 export function Footer() {
   const { copy } = useI18n();
   const footerCopy = copy.footer;
   const [isCookieModalOpen, setIsCookieModalOpen] = useState(false);
-
-  useEffect(() => {
-    const consentGiven = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (!consentGiven) {
-      setIsCookieModalOpen(true);
-    }
-  }, []);
 
   return (
     <>

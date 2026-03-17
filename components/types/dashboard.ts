@@ -66,7 +66,7 @@ export interface Comment {
   commented_time: string;
   commenter_id: string;
   commenter: {
-    user_pfp?: any;
+    user_pfp?: string | null;
     user_name: string;
     user_display_name: string;
     user_id: string;
