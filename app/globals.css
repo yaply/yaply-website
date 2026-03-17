@@ -226,6 +226,13 @@
   background-color: var(--color-popover);
 }
 
+/* Keep homepage Yaply demo container square even if embed JS injects inline border-radius */
+.yaply-demo,
+.yaply-demo > div,
+.yaply-demo > div > div {
+  border-radius: 0 !important;
+}
+
 @media (max-width: 640px) {
   .cookie-modal {
     margin-right: 16px !important;

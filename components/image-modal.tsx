@@ -2,14 +2,18 @@ import React, { useEffect } from 'react';
 import Image from 'next/image';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Share2, ExternalLink, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, ExternalLink, Share2, X } from 'lucide-react';
 
 interface ImageModalProps {
   imageUrl: string | null;
   onClose: () => void;
+  showShare?: boolean;
+  onPrev?: () => void;
+  onNext?: () => void;
 }
 
-export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => {
+export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose, showShare = true, onPrev, onNext }) => {
+  const canNavigate = Boolean(onPrev && onNext);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -17,6 +21,18 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
         event.preventDefault();
         event.stopPropagation();
         onClose();
+      }
+
+      if (imageUrl && canNavigate && event.key === 'ArrowLeft') {
+        event.preventDefault();
+        event.stopPropagation();
+        onPrev?.();
+      }
+
+      if (imageUrl && canNavigate && event.key === 'ArrowRight') {
+        event.preventDefault();
+        event.stopPropagation();
+        onNext?.();
       }
     };
     
@@ -31,7 +47,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
       document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown, true);
     };
-  }, [onClose, imageUrl]);
+  }, [onClose, imageUrl, canNavigate, onPrev, onNext]);
 
   // Don't render anything if no image URL
   if (!imageUrl) {
@@ -60,26 +76,21 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
     }
   };
 
-  const handleShare = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!imageUrl) return;
-    copyLinkFallback();
-  };
-
-  const copyLinkFallback = () => {
-     if (!imageUrl) return;
-     navigator.clipboard.writeText(imageUrl).then(() => {
-       alert('Link copied to clipboard!');
-     }).catch(err => {
-       console.error('Failed to copy link:', err);
-       alert('Failed to copy link.');
-     });
-  }
-
   const handleOpenNewTab = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!imageUrl) return;
     window.open(imageUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleShare = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!imageUrl) return;
+    navigator.clipboard.writeText(imageUrl).then(() => {
+      alert('Link copied to clipboard!');
+    }).catch(err => {
+      console.error('Failed to copy link:', err);
+      alert('Failed to copy link.');
+    });
   };
 
   const handleBackdropClick = (e: React.MouseEvent) => {
@@ -97,7 +108,7 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.15 }}
-        className="fixed inset-0 bg-black/90 flex items-center justify-center p-4"
+        className="fixed inset-0 bg-black/90 flex items-center justify-center p-3"
         onClick={handleBackdropClick}
         style={{ 
           zIndex: 9999,
@@ -123,15 +134,42 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
           </button>
 
           {/* Image */}
-          <div className="relative block max-w-[95vw] max-h-[85vh]">
+          <div className="relative block max-w-[90vw] max-h-[78vh]">
             <Image
               src={imageUrl}
               alt="Enlarged attachment"
-              width={800}
-              height={600}
+              width={1920}
+              height={1080}
               className="rounded-lg shadow-2xl"
-              style={{ objectFit: 'contain', maxWidth: '95vw', maxHeight: '85vh' }}
+              style={{ objectFit: 'contain', maxWidth: '90vw', maxHeight: '78vh' }}
             />
+
+            {canNavigate && (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onPrev?.();
+                  }}
+                  className="absolute left-2 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-black/45 text-white hover:bg-black/70 transition-colors flex items-center justify-center"
+                  aria-label="Previous image"
+                  title="Previous image"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onNext?.();
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-black/45 text-white hover:bg-black/70 transition-colors flex items-center justify-center"
+                  aria-label="Next image"
+                  title="Next image"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
+            )}
           </div>
 
           {/* Control Bar */}
@@ -159,14 +197,15 @@ export const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, onClose }) => 
               <ExternalLink size={18} />
             </button>
 
-            {/* Share Button */}
-            <button
-              onClick={handleShare}
-              className="text-gray-300 hover:text-white transition-colors p-1.5 rounded-full hover:bg-white/10"
-              title="Share"
-            >
-              <Share2 size={18} />
-            </button>
+            {showShare && (
+              <button
+                onClick={handleShare}
+                className="text-gray-300 hover:text-white transition-colors p-1.5 rounded-full hover:bg-white/10"
+                title="Share"
+              >
+                <Share2 size={18} />
+              </button>
+            )}
 
             {/* Separator */}
             <div className="w-px h-5 bg-white/20"></div>
