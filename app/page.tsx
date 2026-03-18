@@ -7,6 +7,7 @@ import { FloatingComments } from "@/components/floating-comments";
 import { useEffect, useState, Suspense } from "react";
 import { Header } from "@/components/Header";
 import { Yaply } from "@/components/yaply-logo";
+import AdUnit from "@/components/ad-unit";
 
 interface LoggedInUserProfile {
   userId: string;
@@ -262,6 +263,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <AdUnit />
       </main>
 
       {showScrollTop && (
