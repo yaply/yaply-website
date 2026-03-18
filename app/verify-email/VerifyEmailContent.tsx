@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -23,7 +24,7 @@ export function VerifyEmail() {
       return;
     }
 
-    if (!turnstileToken) return; // ✅ wait for Turnstile before calling API
+    if (!turnstileToken) return;
 
     const verify = async () => {
       try {
@@ -58,7 +59,7 @@ export function VerifyEmail() {
     };
 
     verify();
-  }, [searchParams, turnstileToken]); // ✅ runs only when Turnstile succeeds
+  }, [searchParams, turnstileToken]);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -71,7 +72,6 @@ export function VerifyEmail() {
               Please complete verification to continue...
             </div>
 
-            {/* ✅ Turnstile widget */}
             <Turnstile
               siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
               onSuccess={(token) => setTurnstileToken(token)}
@@ -83,33 +83,33 @@ export function VerifyEmail() {
         {status === "success" && (
           <div className="flex flex-col items-center gap-3">
             <h1 className="text-2xl font-bold text-green-600">
-              You're verified! ✅
+              You&apos;re verified!
             </h1>
             <p className="text-gray-600">
               Your account is now active. You can close this page or continue
               using Yaply.
             </p>
-            <a
+            <Link
               href="/"
               className="mt-4 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md transition"
             >
               Go to homepage
-            </a>
+            </Link>
           </div>
         )}
 
         {status === "error" && (
           <div className="flex flex-col items-center gap-3">
             <h1 className="text-2xl font-bold text-red-600">
-              Verification failed ❌
+              Verification failed
             </h1>
             <p className="text-gray-600">{errorMessage}</p>
-            <a
+            <Link
               href="/"
               className="mt-4 bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded-md transition"
             >
               Go back
-            </a>
+            </Link>
           </div>
         )}
       </main>

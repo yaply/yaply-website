@@ -1,20 +1,37 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { Button } from "@/components/ui/button"
-import Link from "next/link"
-import { ArrowLeft, ArrowRight, Check, HelpCircle } from "lucide-react"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Check, HelpCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Header } from "@/components/Header";
 
 interface LoggedInUserProfile {
   userId: string;
-  userName: string | null; 
-  userDisplayName: string | null; 
+  userName: string | null;
+  userDisplayName: string | null;
   userPfp: string | null;
   hasNotifications?: boolean;
 }
 
+const coreFeatures = [
+  "Unlimited comments",
+  "Unlimited websites",
+  "Real-time updates",
+  "Threaded conversations",
+  "Media embeds",
+  "Reactions",
+];
+
+const advancedFeatures = [
+  "Moderation tools",
+  "Spam filtering",
+  "Customization options",
+  "Analytics dashboard",
+  "Email notifications",
+  "User management",
+];
 
 export default function PricingPage() {
   const [userData, setUserData] = useState<LoggedInUserProfile | null>(null);
@@ -27,111 +44,82 @@ export default function PricingPage() {
       <Suspense fallback={<div>Loading...</div>}>
         <Header setUserDataOutside={setUserData} />
       </Suspense>
+
       <main className="flex-1">
         <section className="py-10 md:py-16">
           <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center text-center space-y-4 mb-10 md:mb-12">
-              <Link href="/" className="text-sm text-muted-foreground hover:text-primary flex items-center mb-2">
+            <div className="mx-auto max-w-5xl space-y-8 md:space-y-10">
+              <Link
+                href="/"
+                className="inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
                 <ArrowLeft className="mr-1 h-4 w-4" />
                 Back to Home
               </Link>
-              <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tighter">
-                Simple, Transparent Pricing
-              </h1>
-              <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Yaply is completely free to use, powered by unobtrusive ads.
-              </p>
-            </div>
 
-            <div className="max-w-3xl mx-auto">
-              <div className="bg-background rounded-xl p-6 md:p-8 shadow-md border border-border">
-                <div className="flex flex-col items-center text-center mb-6">
-                  <div className="bg-primary/10 text-primary font-medium px-4 py-1 rounded-full text-sm mb-4">
+              <div className="rounded-2xl border bg-card p-6 md:p-10 text-center">
+                <h1 className="text-3xl md:text-5xl font-bold tracking-tight">Simple, Transparent Pricing</h1>
+                <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+                  Yaply is completely free to use, powered by unobtrusive ads.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border bg-card p-6 md:p-8">
+                <div className="text-center">
+                  <div className="inline-flex items-center rounded-full bg-primary/10 text-primary font-medium px-4 py-1 text-sm">
                     Free Forever
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-bold">Yaply Free</h2>
-                  <p className="text-muted-foreground mt-2">Everything you need to engage your audience</p>
-                  <div className="mt-4 flex items-baseline">
+                  <h2 className="mt-4 text-3xl font-bold tracking-tight">Yaply Free</h2>
+                  <p className="mt-2 text-muted-foreground">Everything you need to engage your audience</p>
+                  <div className="mt-4 flex items-baseline justify-center">
                     <span className="text-4xl md:text-5xl font-bold">$0</span>
                     <span className="text-muted-foreground ml-2">/month</span>
                   </div>
                 </div>
-                <div className="flex justify-center mb-8">
+
+                <div className="mt-6 flex justify-center">
                   <Link href={href}>
-                    <Button size="lg" className="px-8 w-full sm:w-auto">
+                    <Button size="lg" className="rounded-lg px-8 h-12">
                       {text}
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <h3 className="font-medium">Core Features</h3>
-                    <ul className="space-y-2">
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Unlimited comments</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Unlimited websites</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Real-time updates</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Threaded conversations</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Media embeds</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Reactions</span>
-                      </li>
+
+                <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="rounded-xl border bg-background p-5">
+                    <h3 className="font-semibold">Core Features</h3>
+                    <ul className="mt-4 space-y-2.5">
+                      {coreFeatures.map(feature => (
+                        <li key={feature} className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                          <span className="text-sm text-muted-foreground">{feature}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
-                  <div className="space-y-4">
-                    <h3 className="font-medium">Advanced Features</h3>
-                    <ul className="space-y-2">
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Moderation tools</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Spam filtering</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Customization options</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Analytics dashboard</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Email notifications</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span>User management</span>
-                      </li>
+
+                  <div className="rounded-xl border bg-background p-5">
+                    <h3 className="font-semibold">Advanced Features</h3>
+                    <ul className="mt-4 space-y-2.5">
+                      {advancedFeatures.map(feature => (
+                        <li key={feature} className="flex items-start gap-2">
+                          <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                          <span className="text-sm text-muted-foreground">{feature}</span>
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </div>
-                <div className="mt-8 pt-6 border-t border-border">
+
+                <div className="mt-6 rounded-xl border bg-background p-4 md:p-5">
                   <div className="flex items-start gap-3">
-                    <div className="bg-muted p-2 rounded-full">
-                      <HelpCircle className="h-5 w-5 text-muted-foreground" />
+                    <div className="bg-muted p-2 rounded-full shrink-0">
+                      <HelpCircle className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-medium">How is Yaply free?</h3>
-                      <p className="text-muted-foreground text-sm mt-1">
+                      <h3 className="font-semibold">How is Yaply free?</h3>
+                      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
                         Yaply is supported by small, unobtrusive ads that appear in the comment section. These ads are
                         designed to be non-disruptive to your users&apos; experience while allowing us to provide all
                         features for free.
@@ -141,9 +129,9 @@ export default function PricingPage() {
                 </div>
               </div>
 
-              <div className="mt-12 md:mt-16">
-                <h2 className="text-xl md:text-2xl font-bold mb-6">Frequently Asked Questions</h2>
-                <Accordion type="single" collapsible className="w-full">
+              <section className="rounded-2xl border bg-card p-6 md:p-8">
+                <h2 className="text-2xl font-bold tracking-tight">Frequently Asked Questions</h2>
+                <Accordion type="single" collapsible className="w-full mt-4">
                   <AccordionItem value="item-1">
                     <AccordionTrigger>Are there any hidden fees?</AccordionTrigger>
                     <AccordionContent>
@@ -182,25 +170,26 @@ export default function PricingPage() {
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
-              </div>
+              </section>
 
-              <div className="mt-12 md:mt-16 text-center">
-                <h2 className="text-xl md:text-2xl font-bold mb-4">Ready to get started?</h2>
-                <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
+              <section className="rounded-2xl border bg-card p-6 md:p-8 text-center">
+                <h2 className="text-2xl font-bold tracking-tight">Ready to get started?</h2>
+                <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
                   Join thousands of websites already using Yaply to build active communities and boost engagement.
                 </p>
-                <Link href={href}>
-                  <Button size="lg" className="px-8 w-full sm:w-auto">
-                    {text}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </div>
+                <div className="mt-6">
+                  <Link href={href}>
+                    <Button size="lg" className="rounded-lg px-8 h-12">
+                      {text}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </Link>
+                </div>
+              </section>
             </div>
           </div>
         </section>
       </main>
-      
     </div>
-  )
+  );
 }

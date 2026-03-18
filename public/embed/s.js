@@ -215,7 +215,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             container.innerHTML = loaderHTML;
 
             container.style.position = "relative";
-            container.style.borderRadius = "16px";
+            container.style.position = "relative";
             container.style.overflow = "hidden";
 
             const iframe = document.createElement("iframe");

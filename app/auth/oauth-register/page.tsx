@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { RiCloseLine, RiEyeLine, RiEyeOffLine } from "react-icons/ri";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 export default function OAuthRegisterPopup() {
   const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -9,7 +9,7 @@ export default function OAuthRegisterPopup() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const turnstileRef = useRef<any>(null);
+  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
 
   useEffect(() => {
     // Consistent theme application
