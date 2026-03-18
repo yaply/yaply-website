@@ -15,8 +15,8 @@ export default function AdUnit() {
           style={{
             border: "0",
             padding: "0",
-            width: "70%",
-            height: "auto",
+            width: "970px",
+            height: "250px",
             overflow: "hidden",
             display: "block",
             margin: "auto",
