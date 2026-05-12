@@ -2,7 +2,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
     let verify_section_response;
 
     try {
-        const response = await fetch("https://api.yaply.chat/api/comment_section/verify_section", {
+        const response = await fetch("https://api.yaply.net/api/comment_section/verify_section", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -117,7 +117,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             const highlightId = urlParams.get('yaply_highlight');
 
             // Build the embed URL
-            let embedUrl = `https://embed.yaply.chat/embed/comments?comment_section_id=${comment_section_id}&sort=best`;
+            let embedUrl = `https://embed.yaply.net/embed/comments?comment_section_id=${comment_section_id}&sort=best`;
 
             // Append highlight if it exists
             if (highlightId && typeof window !== 'undefined' && window.location && window.location.href) {
