@@ -141,7 +141,7 @@ export default function WebsiteDashboardPage() {
         content: <IntegrationGuideDashboard 
           websiteName={websiteDetails?.name} 
           websiteId={websiteId} 
-          websiteUrl={websiteDetails?.url || "yaply.chat"}
+          websiteUrl={websiteDetails?.url || "yaply.net"}
           onComplete={handleIntegrationComplete} 
         />,
         pathSuffix: 'integration'

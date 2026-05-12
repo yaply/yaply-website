@@ -40,7 +40,7 @@ export default function PrivacyPage() {
                   <li>We do not sell your personal information.</li>
                   <li>We use AADS for ad delivery in free usage scenarios.</li>
                   <li>You have rights to access, correct, delete, and object to certain processing.</li>
-                  <li>You can contact us at hey@yaply.chat for privacy requests.</li>
+                  <li>You can contact us at hey@yaply.net for privacy requests.</li>
                 </ul>
               </div>
 
@@ -208,8 +208,8 @@ export default function PrivacyPage() {
                   <h2 className="text-2xl font-semibold">13. Contact Us</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     For privacy questions or requests, contact us at{" "}
-                    <a href="mailto:hey@yaply.chat" className="text-primary hover:underline">
-                      hey@yaply.chat
+                    <a href="mailto:hey@yaply.net" className="text-primary hover:underline">
+                      hey@yaply.net
                     </a>
                     .
                   </p>

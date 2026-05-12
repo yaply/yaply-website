@@ -204,8 +204,8 @@ export default function TermsPage() {
                   <h2 className="text-2xl font-semibold">14. Contact Information</h2>
                   <p className="text-muted-foreground leading-relaxed">
                     If you have questions about these Terms, contact us at{" "}
-                    <a href="mailto:hey@yaply.chat" className="text-primary hover:underline">
-                      hey@yaply.chat
+                    <a href="mailto:hey@yaply.net" className="text-primary hover:underline">
+                      hey@yaply.net
                     </a>
                     .
                   </p>

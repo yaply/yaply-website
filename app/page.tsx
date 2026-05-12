@@ -120,7 +120,7 @@ export default function Home() {
     }
 
     const script = document.createElement("script");
-    script.src = "https://yaply.chat/embed/s.js";
+    script.src = "https://yaply.net/embed/s.js";
     script.async = true;
     script.setAttribute("data-yaply-embed", "true");
 

@@ -52,8 +52,8 @@ export default function Contact() {
       icon: <Mail className="h-6 w-6" />,
       title: "Email Support",
       description: "Get in touch via email",
-      value: "hey@yaply.chat",
-      href: "mailto:hey@yaply.chat",
+      value: "hey@yaply.net",
+      href: "mailto:hey@yaply.net",
     },
   ];
 

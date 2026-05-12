@@ -70,7 +70,7 @@ export default function HowItWorksPage() {
 <script>
   (function() {
     var d = document, s = d.createElement('script');
-    s.src = 'https://yaply.chat/embed/s.js';
+    s.src = 'https://yaply.net/embed/s.js';
     s.setAttribute('data-yaply-id', 'YOUR-SITE-ID');
     (d.head || d.body).appendChild(s);
   })();

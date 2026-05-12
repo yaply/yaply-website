@@ -26,7 +26,7 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
 <script>
   (function () {
     var script = document.createElement("script");
-    script.src = "https://yaply.chat/embed/s.js";
+    script.src = "https://yaply.net/embed/s.js";
     script.async = true;
 
     script.onload = function () {
@@ -263,7 +263,7 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
           <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200 dark:border-green-800">
             <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">Please read:</h4>
             <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
-              <li>• Learn how to get the most out of Yaply here: <a href="https://yaply.chat/help/get-the-most-out-of-yaply" className="text-blue-400">Click me</a></li>
+              <li>• Learn how to get the most out of Yaply here: <a href="https://yaply.net/help/get-the-most-out-of-yaply" className="text-blue-400">Click me</a></li>
               <li>• This includes: dynamically changing the color theme, including more than 1 comment section per page and more.</li>
               <li>• Thank YOU for choosing Yaply.</li>
             </ul>
@@ -423,23 +423,23 @@ const IntegrationGuideDashboard = ({ websiteName, websiteId, websiteUrl, onCompl
             <li>
               <span className="font-medium text-foreground">React → </span>
               <a
-                href="https://yaply.chat/help/react-docs"
+                href="https://yaply.net/help/react-docs"
                 className="text-primary underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                yaply.chat/help/react-docs
+                yaply.net/help/react-docs
               </a>
             </li>
             <li>
               <span className="font-medium text-foreground">Vue → </span>
               <a
-                href="https://yaply.chat/help/vue-docs"
+                href="https://yaply.net/help/vue-docs"
                 className="text-primary underline"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                yaply.chat/help/vue-docs
+                yaply.net/help/vue-docs
               </a>
             </li>
           </ul>
