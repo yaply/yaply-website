@@ -226,8 +226,9 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
             iframe.style.display = "block";
             iframe.style.borderRadius = "inherit";
 
+            iframe.setAttribute("allow", "clipboard-write");
             // Add sandbox attributes to allow popups, scripts, and same-origin access
-            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-forms clipboard-write");
+            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms");
 
             this.iframe = iframe;
 
@@ -284,12 +285,13 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
                         type: "SET_THEME",
                         theme: this.currentTheme,
                     },
-                    "*"
+                    "https://embed.yaply.net"
                 );
             }
         }
 
         _handleMessage(event) {
+            if (event.origin !== "https://embed.yaply.net" || event.source !== this.iframe?.contentWindow) return;
             // Ignore messages not from Yaply
             if (!event.data || typeof event.data !== "object") return;
             if (event.data?.source === "react-devtools-content-script") return;
@@ -303,44 +305,7 @@ async function verifySection(comment_section_id, website_id, currentUrl, title) 
                 navigator.clipboard.writeText(currentUrl.toString())
             }
 
-            // Handle OPEN_LOGIN — iframe asks us to redirect to login page
-            if (event.data.type === "OPEN_LOGIN" && event.data.url) {
-                if (this.iframe) this.iframe.src = event.data.url;
-                return;
-            }
 
-            if (event.data.type === "CANCEL_LOGIN") {
-                // Reload this iframe back to comments
-                if (this.lastInitOptions) this.reload();
-
-                // Reload other Yaply instances on the page
-                for (const instance of yaplyInstances) {
-                    if (instance !== this) instance.reload();
-                }
-                return;
-            }
-
-            // Handle LOGIN_SUCCESS — login page completed authentication
-            if (event.data.type === "LOGIN_SUCCESS") { // && event.data.tokens
-                /*try {
-                    const { accessToken, refreshToken } = event.data.tokens;
-                    localStorage.setItem("access_token", accessToken);
-                    localStorage.setItem("refresh_token", refreshToken);
-                    console.log("✅ Yaply tokens saved in localStorage");
-                } catch (err) {
-                    console.warn("⚠️ Could not store Yaply tokens:", err);
-                }*/
-
-                // Reload this iframe back to comments
-                if (this.lastInitOptions) this.reload();
-
-                // Reload other Yaply instances on the page
-                for (const instance of yaplyInstances) {
-                    if (instance !== this) instance.reload();
-                }
-
-                return;
-            }
         }
     }
 
