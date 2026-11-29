@@ -24,7 +24,7 @@
 
 Yaply makes it easy for websites to host their own discussions with a fast, clean and embeddable comment experience. This repository is the public-facing website and publisher control centre: it introduces Yaply, manages accounts and websites, and distributes the JavaScript embed loader.
 
-The actual comment interface and shared API live in the companion [`disqus-alternative`](https://github.com/Shikiiii/disqus-alternative) repository. Both applications are needed for a complete local platform.
+The actual comment interface and shared API live in the companion [`yaply-system`](https://github.com/yaply/yaply-system) repository. Both applications are needed for a complete local platform.
 
 > **In active development.** We're actively working on Yaply to make it even better for you. ❤️
 
@@ -173,6 +173,6 @@ Keep changes focused, use the existing component patterns, add tests for new beh
 
 ---
 
-<div align="center"><sub>Made for better conversations. &nbsp;·&nbsp; <a href="https://yaply.net">yaply.net</a></sub></div>
+<div align="center"><sub>made for better conversations. &nbsp;·&nbsp; <a href="https://yaply.net">yaply.net</a></sub></div>
 
 <div align="center"><sub>created by <a href="https://github.com/Shikiiii">ceco</a> & <a href="https://github.com/artixi-a">marko</a> with ❤️💕
